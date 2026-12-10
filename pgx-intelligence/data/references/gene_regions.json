@@ -1,0 +1,64 @@
+{
+  "source": "Ensembl REST /lookup/symbol",
+  "ensembl_release": [
+    116
+  ],
+  "assembly": "GRCh38",
+  "flank_bp": 2000,
+  "genes": {
+    "CYP2C19": {
+      "ensembl_id": "ENSG00000165841",
+      "chrom": "chr10",
+      "start": 94762536,
+      "end": 94922264,
+      "strand": 1,
+      "padded_start": 94760536,
+      "padded_end": 94924264
+    },
+    "CYP2C9": {
+      "ensembl_id": "ENSG00000138109",
+      "chrom": "chr10",
+      "start": 94938544,
+      "end": 94990149,
+      "strand": 1,
+      "padded_start": 94936544,
+      "padded_end": 94992149
+    },
+    "VKORC1": {
+      "ensembl_id": "ENSG00000167397",
+      "chrom": "chr16",
+      "start": 31090260,
+      "end": 31095980,
+      "strand": -1,
+      "padded_start": 31088260,
+      "padded_end": 31097980
+    },
+    "SLCO1B1": {
+      "ensembl_id": "ENSG00000134538",
+      "chrom": "chr12",
+      "start": 21127862,
+      "end": 21298065,
+      "strand": 1,
+      "padded_start": 21125862,
+      "padded_end": 21300065
+    },
+    "TPMT": {
+      "ensembl_id": "ENSG00000137364",
+      "chrom": "chr6",
+      "start": 18128311,
+      "end": 18155348,
+      "strand": -1,
+      "padded_start": 18126311,
+      "padded_end": 18157348
+    },
+    "NUDT15": {
+      "ensembl_id": "ENSG00000136159",
+      "chrom": "chr13",
+      "start": 48037514,
+      "end": 48054196,
+      "strand": 1,
+      "padded_start": 48035514,
+      "padded_end": 48056196
+    }
+  }
+}

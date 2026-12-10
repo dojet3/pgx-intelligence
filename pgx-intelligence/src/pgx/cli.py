@@ -1,0 +1,180 @@
+"""Command-line interface.
+
+    pgx setup                      stage 0: resolve gene coordinates (Ensembl)
+    pgx fetch giab HG002           download PGx regions of a public genome
+    pgx fetch 1kgp HG00096
+    pgx analyze -i <vcf> [-b bed]  run the whole pipeline
+    pgx validate / normalize       run single stages for inspection
+    pgx serve                      start the web API + frontend
+"""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+
+import typer
+import yaml
+
+from .ingestion import validate_vcf
+from .models import Status
+
+ROOT = Path(__file__).resolve().parents[2]
+app = typer.Typer(add_completion=False, help="PGx Intelligence - research pharmacogenomics pipeline",
+                  no_args_is_help=True)
+
+
+def _ca_bundle() -> None:
+    """htslib (remote VCF/FASTA access) reads CURL_CA_BUNDLE behind TLS-inspecting proxies."""
+    for cand in (os.getenv("CURL_CA_BUNDLE"), os.getenv("REQUESTS_CA_BUNDLE"),
+                 str(Path.home() / ".ccr/ca-bundle.crt")):
+        if cand and Path(cand).exists():
+            os.environ.setdefault("CURL_CA_BUNDLE", cand)
+            return
+
+
+@app.command()
+def setup() -> None:
+    """Stage 0: resolve GRCh38 gene coordinates from Ensembl and write the target BED."""
+    from .references import resolve_gene_regions, write_bed
+    _ca_bundle()
+    reg = resolve_gene_regions(ROOT / "config/genes.yaml", ROOT / "data/references/gene_regions.json")
+    write_bed(reg, ROOT / "data/references/pgx_targets.bed")
+    for g, r in reg["genes"].items():
+        typer.echo(f"  {g:8} {r['chrom']}:{r['start']:,}-{r['end']:,}  ({r['ensembl_id']})")
+    typer.echo(f"Ensembl release {reg['ensembl_release']} -> data/references/gene_regions.json")
+
+
+@app.command()
+def fetch(
+    source: str = typer.Argument(..., help="giab | 1kgp"),
+    sample: str = typer.Argument(..., help="GIAB: HG001-HG005; 1kgp: any of the 3,202 sample IDs"),
+    out_dir: Path = typer.Option(ROOT / "data/samples", "--out"),
+) -> None:
+    """Download only the PGx regions of a public genome (+ confident BED for GIAB)."""
+    import requests
+    from .references import extract_regions
+    from .sources import KGP_RAW, giab_urls
+    _ca_bundle()
+    regions_file = ROOT / "data/references/gene_regions.json"
+    if not regions_file.exists():
+        typer.echo("Run `pgx setup` first."); raise typer.Exit(1)
+    regions = json.loads(regions_file.read_text())
+    if source == "giab":
+        vcf_url, bed_url = giab_urls(sample)
+        out = extract_regions(vcf_url, regions, out_dir / f"{sample}_giab_pgx.vcf.gz")
+        bed = ROOT / f"data/references/{sample}_GRCh38_v4.2.1_benchmark.bed"
+        if not bed.exists():
+            r = requests.get(bed_url, timeout=300, verify=os.getenv("CURL_CA_BUNDLE", True))
+            r.raise_for_status()
+            bed.write_bytes(r.content)
+        typer.echo(f"VCF: {out}\nBED: {bed}\nNext: pgx analyze -i {out} -b {bed}")
+    elif source == "1kgp":
+        out = extract_regions(KGP_RAW, regions, out_dir / f"{sample}_1kgp_raw_pgx.vcf.gz", sample=sample)
+        typer.echo(f"VCF: {out}  (joint-called, VQSR filters kept; no confident BED)\n"
+                   f"Next: pgx analyze -i {out}")
+    else:
+        typer.echo("source must be giab or 1kgp"); raise typer.Exit(1)
+
+
+@app.command()
+def analyze(
+    input: Path = typer.Option(..., "--input", "-i", help="bgzipped, indexed VCF (GRCh38)"),
+    sample: str | None = typer.Option(None, "--sample", "-s"),
+    callable_bed: Path | None = typer.Option(None, "--callable-bed", "-b",
+                                             help="confident/callable regions (e.g. GIAB BED)"),
+    output: Path = typer.Option(Path("outputs"), "--output", "-o"),
+    no_annotation: bool = typer.Option(False, "--no-annotation", help="skip Ensembl VEP"),
+    no_pharmcat: bool = typer.Option(False, "--no-pharmcat", help="skip PharmCAT comparison"),
+    explain: str = typer.Option("template", help="template | llm | none"),
+    max_missing: float = typer.Option(0.5, help="no-call a gene above this fraction of missing positions"),
+) -> None:
+    """Run all stages and write report.html + findings.json."""
+    from .interpretation.matcher import short_name
+    from .pipeline import RunOptions, run
+    _ca_bundle()
+    manifest, findings = run(RunOptions(
+        input_vcf=input, sample=sample, output_dir=output, callable_bed=callable_bed,
+        annotate=not no_annotation, pharmcat=not no_pharmcat, explain=explain,
+        max_missing_fraction=max_missing))
+    if findings is None:
+        typer.echo("Pipeline stopped - see manifest.json"); raise typer.Exit(1)
+    typer.echo("")
+    for g in findings.genes:
+        pc = "" if g.concordant_with_pharmcat is None else (
+            "  [PharmCAT agrees]" if g.concordant_with_pharmcat
+            else f"  [PharmCAT: {', '.join(map(short_name, g.pharmcat_diplotypes or [])) or 'no call'}]")
+        dips = " or ".join(short_name(d) for d in g.diplotypes) or "-"
+        typer.echo(f"  {g.gene:8} {dips:34} {(g.phenotype or '-'):28} {g.status}{pc}")
+    typer.echo(f"\nReport: {output / findings.sample / 'report.html'}")
+
+
+@app.command()
+def validate(
+    input: Path = typer.Option(..., "--input", "-i"),
+    sample: str | None = typer.Option(None, "--sample", "-s"),
+    build: str = typer.Option("GRCh38", "--build"),
+    max_records: int = typer.Option(200_000, help="0 = scan whole file"),
+    output: Path = typer.Option(Path("outputs"), "--output", "-o"),
+) -> None:
+    """Stage 1 only: validate the input VCF and write 01_ingestion.json."""
+    report = validate_vcf(input, sample, build, max_records or None)
+    out_dir = output / (report.sample_id or "unknown_sample")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "01_ingestion.json").write_text(report.model_dump_json(indent=2))
+    typer.echo(f"Status: {report.validation_status.value}   ->  {out_dir / '01_ingestion.json'}")
+    for issue in report.issues:
+        typer.echo(f"  [{issue.level.value}] {issue.code}: {issue.message}")
+    if report.validation_status == Status.FAIL:
+        raise typer.Exit(code=1)
+
+
+@app.command()
+def normalize(
+    input: Path = typer.Option(..., "--input", "-i"),
+    sample: str = typer.Option(..., "--sample", "-s"),
+    output: Path = typer.Option(Path("outputs"), "--output", "-o"),
+) -> None:
+    """Stage 2 only: left-align, split multiallelics, flag het-alt genotypes, check REF."""
+    from .normalization import normalize_vcf
+    _ca_bundle()
+    ref = yaml.safe_load((ROOT / "config/pipeline.yaml").read_text())["reference"]["fasta"]
+    out_dir = output / sample
+    report = normalize_vcf(input, ref, out_dir / "normalized.vcf.gz", sample)
+    (out_dir / "02_normalization.json").write_text(report.model_dump_json(indent=2))
+    typer.echo(f"Status: {report.validation_status.value}   in={report.records_in} out={report.records_out} "
+               f"split={report.split_records} realigned={report.realigned_records} "
+               f"ref_mismatch={report.ref_mismatches}")
+    for issue in report.issues:
+        typer.echo(f"  [{issue.level.value}] {issue.code}: {issue.message}")
+
+
+@app.command()
+def benchmark(
+    truth: Path = typer.Option(..., help="truth VCF after stage 2 (e.g. outputs/HG001/normalized.vcf.gz)"),
+    query: Path = typer.Option(..., help="query VCF after stage 3 (e.g. outputs/NA12878/qc.vcf.gz)"),
+    bed: Path = typer.Option(..., help="confident-region BED of the truth set"),
+    sample: str | None = typer.Option(None, help="sample name in the query VCF"),
+    out: Path | None = typer.Option(None, help="write JSON here"),
+) -> None:
+    """Precision / recall of a call set against a GIAB truth set (inside confident regions)."""
+    from .benchmark import benchmark as bm
+    r = bm(truth, query, bed, sample)
+    typer.echo(f"TP={r.tp} FP={r.fp} FN={r.fn}  precision={r.precision} recall={r.recall} "
+               f"F1={r.f1}  genotype concordance={r.genotype_concordance}")
+    for k, v in r.by_type.items():
+        typer.echo(f"  {k:6} {v}")
+    if out:
+        out.write_text(r.model_dump_json(indent=2))
+
+
+@app.command()
+def serve(host: str = "127.0.0.1", port: int = 8000) -> None:
+    """Start the REST API and the web frontend (http://127.0.0.1:8000)."""
+    import uvicorn
+    _ca_bundle()
+    uvicorn.run("pgx.api.app:app", host=host, port=port)
+
+
+if __name__ == "__main__":
+    app()

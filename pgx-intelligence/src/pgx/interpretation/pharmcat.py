@@ -1,0 +1,75 @@
+"""Stage 6b - PharmCAT as the reference implementation.
+
+PharmCAT (ClinPGx: PharmGKB + CPIC + PharmCAT) is run on exactly the same
+PharmCAT-ready VCF that our matcher consumed (stage 4 output), so any
+disagreement comes from the algorithms, not the input.
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+from pydantic import BaseModel, Field
+
+
+class PharmcatCall(BaseModel):
+    gene: str
+    diplotypes: list[str] = Field(default_factory=list)
+    phenotypes: list[str] = Field(default_factory=list)
+    uncallable: bool = False
+    messages: list[str] = Field(default_factory=list)
+
+
+class PharmcatResult(BaseModel):
+    available: bool
+    version: str | None = None
+    calls: dict[str, PharmcatCall] = Field(default_factory=dict)
+    html_report: str | None = None
+    error: str | None = None
+
+
+def find_jar(explicit: str | Path | None = None) -> Path | None:
+    root = Path(__file__).resolve().parents[3]
+    for cand in [explicit, os.getenv("PHARMCAT_JAR"), root / "tools/pharmcat.jar"]:
+        if cand and Path(cand).exists():
+            return Path(cand)
+    return None
+
+
+def run_pharmcat(targets_vcf: Path, out_dir: Path, genes: list[str],
+                 jar: str | Path | None = None, timeout: int = 600) -> PharmcatResult:
+    jar = find_jar(jar)
+    if jar is None or shutil.which("java") is None:
+        return PharmcatResult(available=False,
+                              error="PharmCAT jar or Java not found (run scripts/install_pharmcat.sh)")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    cmd = ["java", "-jar", str(Path(jar).resolve()), "-vcf", str(Path(targets_vcf).resolve()),
+           "-o", str(out_dir.resolve()),
+           "-bf", "pharmcat", "-reporterJson", "-reporterHtml", "-matcher", "-phenotyper",
+           "-reporter", "-g", ",".join(genes)]
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout,
+                          cwd=out_dir)            # PharmCAT writes pharmcat.log into cwd
+    if proc.returncode != 0:
+        return PharmcatResult(available=True, error=(proc.stderr or proc.stdout)[-2000:])
+    return parse_report(out_dir / "pharmcat.report.json", genes, out_dir / "pharmcat.report.html")
+
+
+def parse_report(report_json: Path, genes: list[str], html: Path | None = None) -> PharmcatResult:
+    data = json.loads(report_json.read_text())
+    res = PharmcatResult(available=True, version=data.get("pharmcatVersion"),
+                         html_report=str(html) if html and html.exists() else None)
+    for gene, g in (data.get("genes") or {}).items():
+        if gene not in genes:
+            continue
+        call = PharmcatCall(gene=gene)
+        for d in g.get("sourceDiplotypes") or []:
+            call.diplotypes.append(d.get("label"))
+            call.phenotypes.extend(d.get("phenotypes") or [])
+        call.messages = [m.get("message", "") for m in g.get("messages") or []]
+        call.uncallable = (g.get("callSource") != "MATCHER" or not call.diplotypes
+                           or all("Unknown" in (x or "") for x in call.diplotypes))
+        res.calls[gene] = call
+    return res

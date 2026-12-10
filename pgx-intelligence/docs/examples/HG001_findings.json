@@ -1,0 +1,1442 @@
+{
+  "sample": "HG001",
+  "generated_at": "2026-12-10T19:42:16+00:00",
+  "pipeline_version": "0.1.0",
+  "research_only": true,
+  "provenance": {
+    "genome_build": "GRCh38",
+    "reference_fasta": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa",
+    "input_vcf": "data/samples/HG001_pgx.vcf.gz",
+    "callable_bed": "data/references/HG001_GRCh38_v4.2.1_benchmark.bed",
+    "pharmcat_knowledge": "v3.4.0 (41f21b7188)",
+    "pharmcat_data_version": "2026-07-13-11-40",
+    "pharmcat_jar": "3.4.0",
+    "ensembl_release": "[116]",
+    "bcftools": "1.24 (pysam)+htslib-1.24",
+    "qc_config": {
+      "require_pass_filter": true,
+      "min_qual": 30.0,
+      "min_depth": 10,
+      "min_genotype_quality": 20,
+      "ab_min": 0.25,
+      "ab_max": 0.75
+    }
+  },
+  "quality": {
+    "ingestion": {
+      "input_path": "data/samples/HG001_pgx.vcf.gz",
+      "sample_id": "HG001",
+      "samples_in_file": [
+        "HG001"
+      ],
+      "genome_build": "GRCh38",
+      "build_evidence": "contig chr1 length = 248,956,422",
+      "chrom_style": "chr",
+      "is_gvcf": false,
+      "is_indexed": true,
+      "format_fields": [
+        "DP",
+        "GQ",
+        "ADALL",
+        "AD",
+        "GT",
+        "PS"
+      ],
+      "info_fields": [
+        "DPSum",
+        "platforms",
+        "platformnames",
+        "platformbias",
+        "datasets",
+        "datasetnames",
+        "datasetsmissingcall",
+        "callsets",
+        "callsetnames",
+        "varType",
+        "filt",
+        "callable",
+        "difficultregion",
+        "arbitrated",
+        "callsetwiththisuniqgenopassing",
+        "callsetwithotheruniqgenopassing"
+      ],
+      "filters_defined": [
+        "PASS",
+        "GQlessthan70",
+        "allfilteredanddisagree",
+        "allfilteredbutagree",
+        "discordantunfiltered",
+        "discordanthet",
+        "questionableindel",
+        "cgonly",
+        "alleleimbalance",
+        "overlappingcall"
+      ],
+      "records_scanned": 764,
+      "scan_complete": true,
+      "variant_types": {
+        "SNV": 679,
+        "indel": 92
+      },
+      "filter_counts": {
+        "PASS": 764
+      },
+      "genotype_counts": {
+        "het": 593,
+        "hom_alt": 171
+      },
+      "phased_genotypes": 0,
+      "validation_status": "WARN"
+    },
+    "normalization": {
+      "input_path": "data/samples/HG001_pgx.vcf.gz",
+      "output_path": "outputs/HG001/normalized.vcf.gz",
+      "reference": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa",
+      "tool_version": "1.24 (pysam)+htslib-1.24",
+      "records_in": 764,
+      "records_out": 771,
+      "multiallelic_sites": 7,
+      "split_records": 14,
+      "realigned_records": 0,
+      "het_alt_sites": 7,
+      "ref_mismatches": 0,
+      "ref_mismatch_examples": [],
+      "validation_status": "WARN"
+    },
+    "qc": {
+      "input_path": "outputs/HG001/normalized.vcf.gz",
+      "output_path": "outputs/HG001/qc.vcf.gz",
+      "records": 771,
+      "status_counts": {
+        "PASS": 771
+      },
+      "reason_counts": {},
+      "pass_variant_genotypes": 771,
+      "snv_transitions": 446,
+      "snv_transversions": 233,
+      "ti_tv": 1.914,
+      "het": 586,
+      "hom_alt": 171,
+      "het_hom_ratio": 3.427,
+      "call_rate": 1.0,
+      "notes": [
+        "Ti/Tv and het/hom are computed on a few hundred kb of targeted genes; genome-wide expectations (Ti/Tv ~2.0-2.1 for WGS) do not apply directly."
+      ],
+      "validation_status": "PASS"
+    }
+  },
+  "genes": [
+    {
+      "gene": "CYP2C19",
+      "status": "CALLED",
+      "diplotypes": [
+        "*1/*2"
+      ],
+      "phenotype": "Intermediate Metabolizer",
+      "activity_score": null,
+      "allele_functions": {
+        "*1": "Normal function",
+        "*2": "No function"
+      },
+      "alternatives": [],
+      "evidence_variants": [
+        {
+          "position": 94775367,
+          "rsid": "rs12769205",
+          "genotype": [
+            "A",
+            "G"
+          ],
+          "source": "OBSERVED",
+          "consequence": "intron_variant",
+          "hgvsp": null,
+          "gnomad_af": 0.1733,
+          "clinvar": "G:drug_response"
+        },
+        {
+          "position": 94781859,
+          "rsid": "rs4244285",
+          "genotype": [
+            "G",
+            "A"
+          ],
+          "source": "OBSERVED",
+          "consequence": "synonymous_variant",
+          "hgvsp": "ENSP00000360372.3:p.Pro227=",
+          "gnomad_af": 0.1679,
+          "clinvar": "A:drug_response;A:likely_benign;T:drug_response"
+        },
+        {
+          "position": 94842866,
+          "rsid": "rs3758581",
+          "genotype": [
+            "G",
+            "G"
+          ],
+          "source": "OBSERVED",
+          "consequence": "missense_variant",
+          "hgvsp": "ENSP00000360372.3:p.Ile331Val",
+          "gnomad_af": 0.9523,
+          "clinvar": "G:benign"
+        }
+      ],
+      "positions_total": 35,
+      "position_sources": {
+        "OBSERVED": 3,
+        "REF_CALL": 0,
+        "INFERRED_REF": 32,
+        "FAILED_QC": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+      },
+      "alleles_not_excluded": [],
+      "messages": [],
+      "pharmcat_diplotypes": [
+        "*1/*2"
+      ],
+      "concordant_with_pharmcat": true
+    },
+    {
+      "gene": "CYP2C9",
+      "status": "CALLED",
+      "diplotypes": [
+        "*1/*2"
+      ],
+      "phenotype": "Intermediate Metabolizer",
+      "activity_score": "1.5",
+      "allele_functions": {
+        "*1": "1.0",
+        "*2": "0.5"
+      },
+      "alternatives": [],
+      "evidence_variants": [
+        {
+          "position": 94942290,
+          "rsid": "rs1799853",
+          "genotype": [
+            "C",
+            "T"
+          ],
+          "source": "OBSERVED",
+          "consequence": "missense_variant",
+          "hgvsp": "ENSP00000260682.6:p.Arg144Cys",
+          "gnomad_af": 0.08806,
+          "clinvar": "T:likely_benign;T:other;T:drug_response"
+        }
+      ],
+      "positions_total": 88,
+      "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 87,
+        "FAILED_QC": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+      },
+      "alleles_not_excluded": [],
+      "messages": [],
+      "pharmcat_diplotypes": [
+        "*1/*2"
+      ],
+      "concordant_with_pharmcat": true
+    },
+    {
+      "gene": "VKORC1",
+      "status": "CALLED",
+      "diplotypes": [
+        "rs9923231 reference (C)/rs9923231 variant (T)"
+      ],
+      "phenotype": "rs9923231 C/T",
+      "activity_score": null,
+      "allele_functions": {
+        "rs9923231 reference (C)": null,
+        "rs9923231 variant (T)": null
+      },
+      "alternatives": [],
+      "evidence_variants": [
+        {
+          "position": 31096368,
+          "rsid": "rs9923231",
+          "genotype": [
+            "C",
+            "T"
+          ],
+          "source": "OBSERVED",
+          "consequence": "upstream_gene_variant",
+          "hgvsp": null,
+          "gnomad_af": 0.319,
+          "clinvar": "T:protective;T:likely_benign;T:uncertain_significance;T:drug_response;T:pathogenic;T:benign"
+        }
+      ],
+      "positions_total": 1,
+      "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+      },
+      "alleles_not_excluded": [],
+      "messages": [],
+      "pharmcat_diplotypes": [
+        "rs9923231 reference (C)/rs9923231 variant (T)"
+      ],
+      "concordant_with_pharmcat": true
+    },
+    {
+      "gene": "SLCO1B1",
+      "status": "CALLED_WITH_MISSING",
+      "diplotypes": [
+        "*1/*15",
+        "*1/*45"
+      ],
+      "phenotype": "Decreased Function",
+      "activity_score": null,
+      "allele_functions": {
+        "*1": "Normal function",
+        "*15": "No function",
+        "*45": "No function"
+      },
+      "alternatives": [
+        "*5/*37 (score 2)"
+      ],
+      "evidence_variants": [
+        {
+          "position": 21176804,
+          "rsid": "rs2306283",
+          "genotype": [
+            "A",
+            "G"
+          ],
+          "source": "OBSERVED",
+          "consequence": "missense_variant",
+          "hgvsp": "ENSP00000256958.2:p.Asn130Asp",
+          "gnomad_af": 0.5322,
+          "clinvar": "G:benign"
+        },
+        {
+          "position": 21178615,
+          "rsid": "rs4149056",
+          "genotype": [
+            "T",
+            "C"
+          ],
+          "source": "OBSERVED",
+          "consequence": "missense_variant",
+          "hgvsp": "ENSP00000256958.2:p.Val174Ala",
+          "gnomad_af": 0.1204,
+          "clinvar": "C:benign;C:pathogenic;C:likely_benign;C:drug_response"
+        }
+      ],
+      "positions_total": 35,
+      "position_sources": {
+        "OBSERVED": 2,
+        "REF_CALL": 0,
+        "INFERRED_REF": 32,
+        "FAILED_QC": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 1
+      },
+      "alleles_not_excluded": [],
+      "messages": [
+        "1 definition positions not called; 0 alleles could not be excluded",
+        "Unphased data: other phasings give lower-scoring diplotypes (listed as alternatives)"
+      ],
+      "pharmcat_diplotypes": [
+        "*1/*15",
+        "*1/*45"
+      ],
+      "concordant_with_pharmcat": true
+    },
+    {
+      "gene": "TPMT",
+      "status": "CALLED",
+      "diplotypes": [
+        "*1/*1"
+      ],
+      "phenotype": "Normal Metabolizer",
+      "activity_score": null,
+      "allele_functions": {
+        "*1": "Normal function"
+      },
+      "alternatives": [],
+      "evidence_variants": [],
+      "positions_total": 45,
+      "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 45,
+        "FAILED_QC": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+      },
+      "alleles_not_excluded": [],
+      "messages": [],
+      "pharmcat_diplotypes": [
+        "*1/*1"
+      ],
+      "concordant_with_pharmcat": true
+    },
+    {
+      "gene": "NUDT15",
+      "status": "CALLED",
+      "diplotypes": [
+        "*1/*1"
+      ],
+      "phenotype": "Normal Metabolizer",
+      "activity_score": null,
+      "allele_functions": {
+        "*1": "Normal function"
+      },
+      "alternatives": [],
+      "evidence_variants": [],
+      "positions_total": 20,
+      "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 20,
+        "FAILED_QC": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+      },
+      "alleles_not_excluded": [],
+      "messages": [],
+      "pharmcat_diplotypes": [
+        "*1/*1"
+      ],
+      "concordant_with_pharmcat": true
+    }
+  ],
+  "drug_guidance": {
+    "matched": [
+      {
+        "drug": "amitriptyline",
+        "guideline": "CPIC Guideline for amitriptyline and CYP2C19, CYP2D6",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166105006",
+        "genes": {
+          "CYP2D6": "No Result",
+          "CYP2C19": "Intermediate Metabolizer"
+        },
+        "population": "general",
+        "strength": "Strong",
+        "implications": [
+          "CYP2C19: Reduced metabolism of tertiary amines compared to normal metabolizers",
+          "CYP2D6: n/a"
+        ],
+        "text": "Initiate therapy with recommended starting dose.",
+        "citations": [
+          {
+            "pmid": "27997040",
+            "title": "Clinical pharmacogenetics implementation consortium guideline (CPIC) for CYP2D6 and CYP2C19 genotypes and dosing of tricyclic antidepressants: 2016 update.",
+            "year": 2017
+          },
+          {
+            "pmid": "23486447",
+            "title": "Clinical Pharmacogenetics Implementation Consortium guideline for CYP2D6 and CYP2C19 genotypes and dosing of tricyclic antidepressants.",
+            "year": 2013
+          }
+        ]
+      },
+      {
+        "drug": "atorvastatin",
+        "guideline": "CPIC Guideline for atorvastatin and SLCO1B1",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166262221",
+        "genes": {
+          "SLCO1B1": "Decreased Function"
+        },
+        "population": "general",
+        "strength": "Moderate",
+        "implications": [
+          "SLCO1B1: Increased atorvastatin exposure as compared to normal function which may translate to increased myopathy risk"
+        ],
+        "text": "Prescribe ≤40mg as a starting dose and adjust doses of atorvastatin based on disease-specific guidelines. Prescriber should be aware of possible increased risk for myopathy especially for 40mg dose. If dose >40mg needed for desired efficacy, consider combination therapy (i.e., atorvastatin plus non-statin guideline directed medical therapy) (PMID: 30423391).",
+        "citations": [
+          {
+            "pmid": "35152405",
+            "title": "The Clinical Pharmacogenetics Implementation Consortium Guideline for SLCO1B1, ABCG2, and CYP2C9 genotypes and Statin-Associated Musculoskeletal Symptoms.",
+            "year": 2022
+          }
+        ]
+      },
+      {
+        "drug": "azathioprine",
+        "guideline": "CPIC Guideline for azathioprine and NUDT15, TPMT",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166104933",
+        "genes": {
+          "TPMT": "Normal Metabolizer",
+          "NUDT15": "Normal Metabolizer"
+        },
+        "population": "general",
+        "strength": "Strong",
+        "implications": [
+          "Normal risk of thiopurine-related leukopenia, neutropenia and myelosuppression.",
+          "TPMT NMs have lower erythrocyte concentrations of TGN metabolites and higher concentrations of MeMPNs compared to TPMT IMs and TPMT PMs. This is the 'normal' pattern."
+        ],
+        "text": "Initiate therapy with standard starting dose (e.g., 2 mg/kg/day for autoimmune diseases). During therapy, adjust doses of azathioprine based on disease-specific guidelines. It usually takes at least 2 weeks to reach steady state after each dose adjustment.",
+        "citations": [
+          {
+            "pmid": "41618934",
+            "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for Thiopurine Dosing Based on TPMT and NUDT15 Genotypes: 2025 Update.",
+            "year": 2026
+          },
+          {
+            "pmid": "30447069",
+            "title": "Clinical Pharmacogenetics Implementation Consortium Guideline for Thiopurine Dosing Based on TPMT and NUDT15 Genotypes: 2018 Update.",
+            "year": 2019
+          },
+          {
+            "pmid": "23422873",
+            "title": "Clinical pharmacogenetics implementation consortium guidelines for thiopurine methyltransferase genotype and thiopurine dosing: 2013 update.",
+            "year": 2013
+          }
+        ]
+      },
+      {
+        "drug": "flurbiprofen",
+        "guideline": "CPIC Guideline for celecoxib, flurbiprofen, ibuprofen, lornoxicam and CYP2C9",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166191841",
+        "genes": {
+          "CYP2C9": "1.5"
+        },
+        "population": "general",
+        "strength": "Moderate",
+        "implications": [
+          "CYP2C9: Mildly reduced metabolism"
+        ],
+        "text": "Initiate therapy with recommended starting dose. In accordance with the prescribing information, use the lowest effective dosage for shortest duration consistent with individual patient treatment goals.",
+        "citations": [
+          {
+            "pmid": "32189324",
+            "title": "Clinical Pharmacogenetics Implementation Consortium Guideline (CPIC) for CYP2C9 and Nonsteroidal Anti-Inflammatory Drugs.",
+            "year": 2020
+          }
+        ]
+      },
+      {
+        "drug": "ibuprofen",
+        "guideline": "CPIC Guideline for celecoxib, flurbiprofen, ibuprofen, lornoxicam and CYP2C9",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166191841",
+        "genes": {
+          "CYP2C9": "1.5"
+        },
+        "population": "general",
+        "strength": "Moderate",
+        "implications": [
+          "CYP2C9: Mildly reduced metabolism"
+        ],
+        "text": "Initiate therapy with recommended starting dose. In accordance with the prescribing information, use the lowest effective dosage for shortest duration consistent with individual patient treatment goals.",
+        "citations": [
+          {
+            "pmid": "32189324",
+            "title": "Clinical Pharmacogenetics Implementation Consortium Guideline (CPIC) for CYP2C9 and Nonsteroidal Anti-Inflammatory Drugs.",
+            "year": 2020
+          }
+        ]
+      },
+      {
+        "drug": "lornoxicam",
+        "guideline": "CPIC Guideline for celecoxib, flurbiprofen, ibuprofen, lornoxicam and CYP2C9",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166191841",
+        "genes": {
+          "CYP2C9": "1.5"
+        },
+        "population": "general",
+        "strength": "Moderate",
+        "implications": [
+          "CYP2C9: Mildly reduced metabolism"
+        ],
+        "text": "Initiate therapy with recommended starting dose. In accordance with the prescribing information, use the lowest effective dosage for shortest duration consistent with individual patient treatment goals.",
+        "citations": [
+          {
+            "pmid": "32189324",
+            "title": "Clinical Pharmacogenetics Implementation Consortium Guideline (CPIC) for CYP2C9 and Nonsteroidal Anti-Inflammatory Drugs.",
+            "year": 2020
+          }
+        ]
+      },
+      {
+        "drug": "celecoxib",
+        "guideline": "CPIC Guideline for celecoxib, flurbiprofen, ibuprofen, lornoxicam and CYP2C9",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166191841",
+        "genes": {
+          "CYP2C9": "1.5"
+        },
+        "population": "general",
+        "strength": "Moderate",
+        "implications": [
+          "CYP2C9: Mildly reduced metabolism"
+        ],
+        "text": "Initiate therapy with recommended starting dose. In accordance with the prescribing information, use the lowest effective dosage for shortest duration consistent with individual patient treatment goals.",
+        "citations": [
+          {
+            "pmid": "32189324",
+            "title": "Clinical Pharmacogenetics Implementation Consortium Guideline (CPIC) for CYP2C9 and Nonsteroidal Anti-Inflammatory Drugs.",
+            "year": 2020
+          }
+        ]
+      },
+      {
+        "drug": "citalopram",
+        "guideline": "CPIC Guideline for citalopram, escitalopram and CYP2C19",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166127638",
+        "genes": {
+          "CYP2C19": "Intermediate Metabolizer"
+        },
+        "population": "general",
+        "strength": "Moderate",
+        "implications": [
+          "CYP2C19: Reduced metabolism when compared to CYP2C19 normal metabolizers. Higher plasma concentrations may increase the probability of side effects."
+        ],
+        "text": "Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose than normal metabolizers.",
+        "citations": [
+          {
+            "pmid": "37032427",
+            "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2D6, CYP2C19, CYP2B6, SLC6A4, and HTR2A Genotypes and Serotonin Reuptake Inhibitor Antidepressants.",
+            "year": 2023
+          },
+          {
+            "pmid": "25974703",
+            "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2D6 and CYP2C19 Genotypes and Dosing of Selective Serotonin Reuptake Inhibitors.",
+            "year": 2015
+          }
+        ]
+      },
+      {
+        "drug": "escitalopram",
+        "guideline": "CPIC Guideline for citalopram, escitalopram and CYP2C19",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166127638",
+        "genes": {
+          "CYP2C19": "Intermediate Metabolizer"
+        },
+        "population": "general",
+        "strength": "Moderate",
+        "implications": [
+          "CYP2C19: Reduced metabolism when compared to CYP2C19 normal metabolizers. Higher plasma concentrations may increase the probability of side effects."
+        ],
+        "text": "Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose than normal metabolizers.",
+        "citations": [
+          {
+            "pmid": "37032427",
+            "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2D6, CYP2C19, CYP2B6, SLC6A4, and HTR2A Genotypes and Serotonin Reuptake Inhibitor Antidepressants.",
+            "year": 2023
+          },
+          {
+            "pmid": "25974703",
+            "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2D6 and CYP2C19 Genotypes and Dosing of Selective Serotonin Reuptake Inhibitors.",
+            "year": 2015
+          }
+        ]
+      },
+      {
+        "drug": "clomipramine",
+        "guideline": "CPIC Guideline for clomipramine and CYP2C19, CYP2D6",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166105007",
+        "genes": {
+          "CYP2D6": "No Result",
+          "CYP2C19": "Intermediate Metabolizer"
+        },
+        "population": "general",
+        "strength": "Optional",
+        "implications": [
+          "CYP2C19: Reduced metabolism of tertiary amines compared to normal metabolizers",
+          "CYP2D6: n/a"
+        ],
+        "text": "Initiate therapy with recommended starting dose.",
+        "citations": [
+          {
+            "pmid": "27997040",
+            "title": "Clinical pharmacogenetics implementation consortium guideline (CPIC) for CYP2D6 and CYP2C19 genotypes and dosing of tricyclic antidepressants: 2016 update.",
+            "year": 2017
+          },
+          {
+            "pmid": "23486447",
+            "title": "Clinical Pharmacogenetics Implementation Consortium guideline for CYP2D6 and CYP2C19 genotypes and dosing of tricyclic antidepressants.",
+            "year": 2013
+          }
+        ]
+      },
+      {
+        "drug": "clopidogrel",
+        "guideline": "CPIC Guideline for clopidogrel and CYP2C19",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166104948",
+        "genes": {
+          "CYP2C19": "Intermediate Metabolizer"
+        },
+        "population": "CVI ACS PCI",
+        "strength": "Strong",
+        "implications": [
+          "CYP2C19: Reduced clopidogrel active metabolite formation; increased on-treatment platelet reactivity; increased risk for adverse cardiac and cerebrovascular events"
+        ],
+        "text": "Avoid standard dose (75 mg) clopidogrel if possible. Use prasugrel or ticagrelor at standard dose if no contraindication.",
+        "citations": [
+          {
+            "pmid": "35034351",
+            "title": "Clinical Pharmacogenetics Implementation Consortium Guideline for CYP2C19 Genotype and Clopidogrel Therapy: 2022 Update.",
+            "year": 2022
+          },
+          {
+            "pmid": "23698643",
+            "title": "Clinical Pharmacogenetics Implementation Consortium guidelines for CYP2C19 genotype and clopidogrel therapy: 2013 update.",
+            "year": 2013
+          },
+          {
+            "pmid": "21716271",
+            "title": "Clinical Pharmacogenetics Implementation Consortium guidelines for cytochrome P450-2C19 (CYP2C19) genotype and clopidogrel therapy.",
+            "year": 2011
+          }
+        ]
+      },
+      {
+        "drug": "clopidogrel",
+        "guideline": "CPIC Guideline for clopidogrel and CYP2C19",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166104948",
+        "genes": {
+          "CYP2C19": "Intermediate Metabolizer"
+        },
+        "population": "CVI non-ACS non-PCI",
+        "strength": "No recommendation",
+        "implications": [
+          "CYP2C19: Reduced clopidogrel active metabolite formation; increased on-treatment platelet reactivity; increased risk for adverse cardiac and cerebrovascular events"
+        ],
+        "text": "No recommendation",
+        "citations": [
+          {
+            "pmid": "35034351",
+            "title": "Clinical Pharmacogenetics Implementation Consortium Guideline for CYP2C19 Genotype and Clopidogrel Therapy: 2022 Update.",
+            "year": 2022
+          },
+          {
+            "pmid": "23698643",
+            "title": "Clinical Pharmacogenetics Implementation Consortium guidelines for CYP2C19 genotype and clopidogrel therapy: 2013 update.",
+            "year": 2013
+          },
+          {
+            "pmid": "21716271",
+            "title": "Clinical Pharmacogenetics Implementation Consortium guidelines for cytochrome P450-2C19 (CYP2C19) genotype and clopidogrel therapy.",
+            "year": 2011
+          }
+        ]
+      },
+      {
+        "drug": "clopidogrel",
+        "guideline": "CPIC Guideline for clopidogrel and CYP2C19",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166104948",
+        "genes": {
+          "CYP2C19": "Intermediate Metabolizer"
+        },
+        "population": "NVI",
+        "strength": "Moderate",
+        "implications": [
+          "CYP2C19: Reduced clopidogrel active metabolite formation; increased on-treatment platelet reactivity; increased risk for adverse cardiac and cerebrovascular events"
+        ],
+        "text": "Consider an alternative P2Y12 inhibitor at standard dose if clinically indicated and no contraindication.",
+        "citations": [
+          {
+            "pmid": "35034351",
+            "title": "Clinical Pharmacogenetics Implementation Consortium Guideline for CYP2C19 Genotype and Clopidogrel Therapy: 2022 Update.",
+            "year": 2022
+          },
+          {
+            "pmid": "23698643",
+            "title": "Clinical Pharmacogenetics Implementation Consortium guidelines for CYP2C19 genotype and clopidogrel therapy: 2013 update.",
+            "year": 2013
+          },
+          {
+            "pmid": "21716271",
+            "title": "Clinical Pharmacogenetics Implementation Consortium guidelines for cytochrome P450-2C19 (CYP2C19) genotype and clopidogrel therapy.",
+            "year": 2011
+          }
+        ]
+      },
+      {
+        "drug": "dexlansoprazole",
+        "guideline": "CPIC Guideline for dexlansoprazole and CYP2C19",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166219301",
+        "genes": {
+          "CYP2C19": "Intermediate Metabolizer"
+        },
+        "population": "general",
+        "strength": "Optional",
+        "implications": [
+          "CYP2C19: Increased plasma concentration of PPI compared to CYP2C19 NMs; increased chance of efficacy and potentially toxicity"
+        ],
+        "text": "Initiate standard starting daily dose. For chronic therapy (>12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.",
+        "citations": [
+          {
+            "pmid": "32770672",
+            "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2C19 and Proton Pump Inhibitor Dosing.",
+            "year": 2021
+          }
+        ]
+      },
+      {
+        "drug": "doxepin",
+        "guideline": "CPIC Guideline for doxepin and CYP2C19, CYP2D6",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166105000",
+        "genes": {
+          "CYP2D6": "No Result",
+          "CYP2C19": "Intermediate Metabolizer"
+        },
+        "population": "general",
+        "strength": "Optional",
+        "implications": [
+          "CYP2C19: Reduced metabolism of tertiary amines compared to normal metabolizers",
+          "CYP2D6: n/a"
+        ],
+        "text": "Initiate therapy with recommended starting dose.",
+        "citations": [
+          {
+            "pmid": "27997040",
+            "title": "Clinical pharmacogenetics implementation consortium guideline (CPIC) for CYP2D6 and CYP2C19 genotypes and dosing of tricyclic antidepressants: 2016 update.",
+            "year": 2017
+          },
+          {
+            "pmid": "23486447",
+            "title": "Clinical Pharmacogenetics Implementation Consortium guideline for CYP2D6 and CYP2C19 genotypes and dosing of tricyclic antidepressants.",
+            "year": 2013
+          }
+        ]
+      },
+      {
+        "drug": "fluvastatin",
+        "guideline": "CPIC Guideline for fluvastatin and CYP2C9, SLCO1B1",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166262341",
+        "genes": {
+          "CYP2C9": "1.5",
+          "SLCO1B1": "Decreased Function"
+        },
+        "population": "general",
+        "strength": "Optional",
+        "implications": [
+          "CYP2C9: Increased fluvastatin exposure as compared to normal metabolizer which may translate to increased myopathy risk.",
+          "SLCO1B1: Increased fluvastatin exposure as compared to normal function; Typical myopathy risk with ≤40 mg."
+        ],
+        "text": "Prescribe ≤20mg per day as a starting dose and adjust doses of fluvastatin based on disease-specific guidelines. If dose >20mg needed for desired efficacy, consider an alternative statin or combination therapy (i.e., fluvastatin plus non-statin guideline directed medical therapy) (PMID: 30423391).",
+        "citations": [
+          {
+            "pmid": "35152405",
+            "title": "The Clinical Pharmacogenetics Implementation Consortium Guideline for SLCO1B1, ABCG2, and CYP2C9 genotypes and Statin-Associated Musculoskeletal Symptoms.",
+            "year": 2022
+          }
+        ]
+      },
+      {
+        "drug": "fosphenytoin",
+        "guideline": "CPIC Guideline for fosphenytoin, phenytoin and CYP2C9, HLA-B",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166122806",
+        "genes": {
+          "HLA-B": "No Result",
+          "CYP2C9": "1.5"
+        },
+        "population": "PHT use >3mos",
+        "strength": "Moderate",
+        "implications": [
+          "CYP2C9: Slightly reduced phenytoin metabolism; however, this does not appear to translate into increased side effects.",
+          "HLA-B: n/a"
+        ],
+        "text": "No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted according to therapeutic drug monitoring, response and side effects. An HLA-B*15:02 negative test does not eliminate the risk of phenytoin-induced SJS/TEN and patients should be carefully monitored according to a usual standard.",
+        "citations": [
+          {
+            "pmid": "32779747",
+            "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2C9 and HLA-B Genotypes and Phenytoin Dosing: 2020 Update.",
+            "year": 2021
+          },
+          {
+            "pmid": "25099164",
+            "title": "Clinical pharmacogenetics implementation consortium guidelines for CYP2C9 and HLA-B genotypes and phenytoin dosing.",
+            "year": 2014
+          }
+        ]
+      },
+      {
+        "drug": "fosphenytoin",
+        "guideline": "CPIC Guideline for fosphenytoin, phenytoin and CYP2C9, HLA-B",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166122806",
+        "genes": {
+          "HLA-B": "No Result",
+          "CYP2C9": "1.5"
+        },
+        "population": "PHT naive",
+        "strength": "Moderate",
+        "implications": [
+          "CYP2C9: Slightly reduced phenytoin metabolism; however, this does not appear to translate into increased side effects.",
+          "HLA-B: n/a"
+        ],
+        "text": "No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted according to therapeutic drug monitoring, response and side effects. An HLA-B*15:02 negative test does not eliminate the risk of phenytoin-induced SJS/TEN and patients should be carefully monitored according to a usual standard.",
+        "citations": [
+          {
+            "pmid": "32779747",
+            "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2C9 and HLA-B Genotypes and Phenytoin Dosing: 2020 Update.",
+            "year": 2021
+          },
+          {
+            "pmid": "25099164",
+            "title": "Clinical pharmacogenetics implementation consortium guidelines for CYP2C9 and HLA-B genotypes and phenytoin dosing.",
+            "year": 2014
+          }
+        ]
+      },
+      {
+        "drug": "phenytoin",
+        "guideline": "CPIC Guideline for fosphenytoin, phenytoin and CYP2C9, HLA-B",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166122806",
+        "genes": {
+          "HLA-B": "No Result",
+          "CYP2C9": "1.5"
+        },
+        "population": "PHT use >3mos",
+        "strength": "Moderate",
+        "implications": [
+          "CYP2C9: Slightly reduced phenytoin metabolism; however, this does not appear to translate into increased side effects.",
+          "HLA-B: n/a"
+        ],
+        "text": "No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted according to therapeutic drug monitoring, response and side effects. An HLA-B*15:02 negative test does not eliminate the risk of phenytoin-induced SJS/TEN and patients should be carefully monitored according to a usual standard.",
+        "citations": [
+          {
+            "pmid": "32779747",
+            "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2C9 and HLA-B Genotypes and Phenytoin Dosing: 2020 Update.",
+            "year": 2021
+          },
+          {
+            "pmid": "25099164",
+            "title": "Clinical pharmacogenetics implementation consortium guidelines for CYP2C9 and HLA-B genotypes and phenytoin dosing.",
+            "year": 2014
+          }
+        ]
+      },
+      {
+        "drug": "phenytoin",
+        "guideline": "CPIC Guideline for fosphenytoin, phenytoin and CYP2C9, HLA-B",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166122806",
+        "genes": {
+          "HLA-B": "No Result",
+          "CYP2C9": "1.5"
+        },
+        "population": "PHT naive",
+        "strength": "Moderate",
+        "implications": [
+          "CYP2C9: Slightly reduced phenytoin metabolism; however, this does not appear to translate into increased side effects.",
+          "HLA-B: n/a"
+        ],
+        "text": "No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted according to therapeutic drug monitoring, response and side effects. An HLA-B*15:02 negative test does not eliminate the risk of phenytoin-induced SJS/TEN and patients should be carefully monitored according to a usual standard.",
+        "citations": [
+          {
+            "pmid": "32779747",
+            "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2C9 and HLA-B Genotypes and Phenytoin Dosing: 2020 Update.",
+            "year": 2021
+          },
+          {
+            "pmid": "25099164",
+            "title": "Clinical pharmacogenetics implementation consortium guidelines for CYP2C9 and HLA-B genotypes and phenytoin dosing.",
+            "year": 2014
+          }
+        ]
+      },
+      {
+        "drug": "imipramine",
+        "guideline": "CPIC Guideline for imipramine and CYP2C19, CYP2D6",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166104999",
+        "genes": {
+          "CYP2D6": "No Result",
+          "CYP2C19": "Intermediate Metabolizer"
+        },
+        "population": "general",
+        "strength": "Optional",
+        "implications": [
+          "CYP2C19: Reduced metabolism of tertiary amines compared to normal metabolizers",
+          "CYP2D6: n/a"
+        ],
+        "text": "Initiate therapy with recommended starting dose.",
+        "citations": [
+          {
+            "pmid": "27997040",
+            "title": "Clinical pharmacogenetics implementation consortium guideline (CPIC) for CYP2D6 and CYP2C19 genotypes and dosing of tricyclic antidepressants: 2016 update.",
+            "year": 2017
+          },
+          {
+            "pmid": "23486447",
+            "title": "Clinical Pharmacogenetics Implementation Consortium guideline for CYP2D6 and CYP2C19 genotypes and dosing of tricyclic antidepressants.",
+            "year": 2013
+          }
+        ]
+      },
+      {
+        "drug": "lansoprazole",
+        "guideline": "CPIC Guideline for lansoprazole, omeprazole, pantoprazole and CYP2C19",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166219103",
+        "genes": {
+          "CYP2C19": "Intermediate Metabolizer"
+        },
+        "population": "general",
+        "strength": "Optional",
+        "implications": [
+          "CYP2C19: Increased plasma concentration of PPI compared to CYP2C19 NMs; increased chance of efficacy and potentially toxicity"
+        ],
+        "text": "Initiate standard starting daily dose. For chronic therapy (>12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.",
+        "citations": [
+          {
+            "pmid": "32770672",
+            "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2C19 and Proton Pump Inhibitor Dosing.",
+            "year": 2021
+          }
+        ]
+      },
+      {
+        "drug": "omeprazole",
+        "guideline": "CPIC Guideline for lansoprazole, omeprazole, pantoprazole and CYP2C19",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166219103",
+        "genes": {
+          "CYP2C19": "Intermediate Metabolizer"
+        },
+        "population": "general",
+        "strength": "Optional",
+        "implications": [
+          "CYP2C19: Increased plasma concentration of PPI compared to CYP2C19 NMs; increased chance of efficacy and potentially toxicity"
+        ],
+        "text": "Initiate standard starting daily dose. For chronic therapy (>12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.",
+        "citations": [
+          {
+            "pmid": "32770672",
+            "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2C19 and Proton Pump Inhibitor Dosing.",
+            "year": 2021
+          }
+        ]
+      },
+      {
+        "drug": "pantoprazole",
+        "guideline": "CPIC Guideline for lansoprazole, omeprazole, pantoprazole and CYP2C19",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166219103",
+        "genes": {
+          "CYP2C19": "Intermediate Metabolizer"
+        },
+        "population": "general",
+        "strength": "Optional",
+        "implications": [
+          "CYP2C19: Increased plasma concentration of PPI compared to CYP2C19 NMs; increased chance of efficacy and potentially toxicity"
+        ],
+        "text": "Initiate standard starting daily dose. For chronic therapy (>12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.",
+        "citations": [
+          {
+            "pmid": "32770672",
+            "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2C19 and Proton Pump Inhibitor Dosing.",
+            "year": 2021
+          }
+        ]
+      },
+      {
+        "drug": "lovastatin",
+        "guideline": "CPIC Guideline for lovastatin and SLCO1B1",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166262241",
+        "genes": {
+          "SLCO1B1": "Decreased Function"
+        },
+        "population": "general",
+        "strength": "Moderate",
+        "implications": [
+          "SLCO1B1: Increased lovastatin acid exposure as compared to normal function which may translate to increased myopathy risk"
+        ],
+        "text": "Prescribe an alternative statin depending on the desired potency (see Figure 1 of PMID: 35152405 for recommendations for alternative statins). If lovastatin therapy is warranted, limit dose to ≤20mg/day.",
+        "citations": [
+          {
+            "pmid": "35152405",
+            "title": "The Clinical Pharmacogenetics Implementation Consortium Guideline for SLCO1B1, ABCG2, and CYP2C9 genotypes and Statin-Associated Musculoskeletal Symptoms.",
+            "year": 2022
+          }
+        ]
+      },
+      {
+        "drug": "meloxicam",
+        "guideline": "CPIC Guideline for meloxicam and CYP2C9",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166192301",
+        "genes": {
+          "CYP2C9": "1.5"
+        },
+        "population": "general",
+        "strength": "Moderate",
+        "implications": [
+          "CYP2C9: Mildly reduced metabolism"
+        ],
+        "text": "Initiate therapy with recommended starting dose. In accordance with the meloxicam prescribing information, use the lowest effective dosage for shortest duration consistent with individual patient treatment goals.",
+        "citations": [
+          {
+            "pmid": "32189324",
+            "title": "Clinical Pharmacogenetics Implementation Consortium Guideline (CPIC) for CYP2C9 and Nonsteroidal Anti-Inflammatory Drugs.",
+            "year": 2020
+          }
+        ]
+      },
+      {
+        "drug": "mercaptopurine",
+        "guideline": "CPIC Guideline for mercaptopurine and NUDT15, TPMT",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166104945",
+        "genes": {
+          "TPMT": "Normal Metabolizer",
+          "NUDT15": "Normal Metabolizer"
+        },
+        "population": "general",
+        "strength": "Strong",
+        "implications": [
+          "Normal risk of thiopurine-related leukopenia, neutropenia and myelosuppression.",
+          "TPMT NMs have lower erythrocyte concentrations of TGN metabolites and higher concentrations of MeMPNs compared to TPMT IMs and TPMT PMs. This is the 'normal' pattern."
+        ],
+        "text": "Initiate therapy with standard starting dose of mecaptopurine (e.g., 75 mg/m2/day for malignancy or 1.5 mg/kg/day for nonmalignancy). During therapy, adjust the doses of myelosuppressive agents, as per standard clinical practice. It usually takes at least 2 weeks of stable dosing to reach steady state after each dose adjustment.",
+        "citations": [
+          {
+            "pmid": "41618934",
+            "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for Thiopurine Dosing Based on TPMT and NUDT15 Genotypes: 2025 Update.",
+            "year": 2026
+          },
+          {
+            "pmid": "30447069",
+            "title": "Clinical Pharmacogenetics Implementation Consortium Guideline for Thiopurine Dosing Based on TPMT and NUDT15 Genotypes: 2018 Update.",
+            "year": 2019
+          },
+          {
+            "pmid": "23422873",
+            "title": "Clinical pharmacogenetics implementation consortium guidelines for thiopurine methyltransferase genotype and thiopurine dosing: 2013 update.",
+            "year": 2013
+          }
+        ]
+      },
+      {
+        "drug": "piroxicam",
+        "guideline": "CPIC Guideline for piroxicam and CYP2C9",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166192321",
+        "genes": {
+          "CYP2C9": "1.5"
+        },
+        "population": "general",
+        "strength": "Moderate",
+        "implications": [
+          "CYP2C9: Mildly reduced metabolism"
+        ],
+        "text": "Initiate therapy with recommended starting dose. In accordance with the prescribing information, use the lowest effective dosage for shortest duration consistent with individual patient treatment goals.",
+        "citations": [
+          {
+            "pmid": "32189324",
+            "title": "Clinical Pharmacogenetics Implementation Consortium Guideline (CPIC) for CYP2C9 and Nonsteroidal Anti-Inflammatory Drugs.",
+            "year": 2020
+          }
+        ]
+      },
+      {
+        "drug": "pitavastatin",
+        "guideline": "CPIC Guideline for pitavastatin and SLCO1B1",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166262261",
+        "genes": {
+          "SLCO1B1": "Decreased Function"
+        },
+        "population": "general",
+        "strength": "Moderate",
+        "implications": [
+          "SLCO1B1: Increased pitavastatin exposure as compared to normal function which may translate to increased myopathy risk"
+        ],
+        "text": "Prescribe ≤ 2mg as a starting dose and adjust doses of pitavastatin based on disease-specific guidelines. Prescriber should be aware of possible increased risk for myopathy especially for doses >1mg. If dose >2mg needed for desired efficacy, consider an alternative statin (see Figure 1 of PMID: 35152405 for recommendations for alternative statins) or combination therapy (i.e. pitavastatin plus non-statin guideline directed medical therapy) (PMID: 30423391).",
+        "citations": [
+          {
+            "pmid": "35152405",
+            "title": "The Clinical Pharmacogenetics Implementation Consortium Guideline for SLCO1B1, ABCG2, and CYP2C9 genotypes and Statin-Associated Musculoskeletal Symptoms.",
+            "year": 2022
+          }
+        ]
+      },
+      {
+        "drug": "pravastatin",
+        "guideline": "CPIC Guideline for pravastatin and SLCO1B1",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166262281",
+        "genes": {
+          "SLCO1B1": "Decreased Function"
+        },
+        "population": "general",
+        "strength": "Moderate",
+        "implications": [
+          "SLCO1B1: Increased pravastatin exposure as compared to normal function; Typical myopathy risk with doses ≤40 mg."
+        ],
+        "text": "Prescribe desired starting dose and adjust doses of pravastatin based on disease-specific guidelines. Prescriber should be aware of possible increased risk for myopathy with pravastatin especially with doses >40mg per day.",
+        "citations": [
+          {
+            "pmid": "35152405",
+            "title": "The Clinical Pharmacogenetics Implementation Consortium Guideline for SLCO1B1, ABCG2, and CYP2C9 genotypes and Statin-Associated Musculoskeletal Symptoms.",
+            "year": 2022
+          }
+        ]
+      },
+      {
+        "drug": "rosuvastatin",
+        "guideline": "CPIC Guideline for rosuvastatin and ABCG2, SLCO1B1",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166262321",
+        "genes": {
+          "ABCG2": "No Result",
+          "SLCO1B1": "Decreased Function"
+        },
+        "population": "general",
+        "strength": "Strong",
+        "implications": [
+          "ABCG2: n/a",
+          "SLCO1B1: Increased rosuvastatin exposure as compared to normal function; Typical myopathy risk with doses ≤20 mg."
+        ],
+        "text": "Based on SLCO1B1 status, prescribe desired starting dose and adjust doses of rosuvastatin based on disease-specific and specific population guidelines. Prescriber should be aware of possible increased risk for myopathy especially for doses >20mg. ABCG2 genotype result is not available.",
+        "citations": [
+          {
+            "pmid": "35152405",
+            "title": "The Clinical Pharmacogenetics Implementation Consortium Guideline for SLCO1B1, ABCG2, and CYP2C9 genotypes and Statin-Associated Musculoskeletal Symptoms.",
+            "year": 2022
+          }
+        ]
+      },
+      {
+        "drug": "sertraline",
+        "guideline": "CPIC Guideline for sertraline and CYP2B6, CYP2C19",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166127639",
+        "genes": {
+          "CYP2B6": "No Result",
+          "CYP2C19": "Intermediate Metabolizer"
+        },
+        "population": "general",
+        "strength": "Moderate",
+        "implications": [
+          "CYP2B6: n/a",
+          "CYP2C19: Reduced metabolism of sertraline to less active compounds when compared to CYP2C19 normal metabolizers."
+        ],
+        "text": "Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose than CYP2C19 normal metabolizers.",
+        "citations": [
+          {
+            "pmid": "37032427",
+            "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2D6, CYP2C19, CYP2B6, SLC6A4, and HTR2A Genotypes and Serotonin Reuptake Inhibitor Antidepressants.",
+            "year": 2023
+          },
+          {
+            "pmid": "25974703",
+            "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2D6 and CYP2C19 Genotypes and Dosing of Selective Serotonin Reuptake Inhibitors.",
+            "year": 2015
+          }
+        ]
+      },
+      {
+        "drug": "simvastatin",
+        "guideline": "CPIC Guideline for simvastatin and SLCO1B1",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166105005",
+        "genes": {
+          "SLCO1B1": "Decreased Function"
+        },
+        "population": "general",
+        "strength": "Strong",
+        "implications": [
+          "SLCO1B1: Increased simvastatin acid exposure as compared to normal function; increased risk of myopathy"
+        ],
+        "text": "Prescribe an alternative statin depending on the desired potency (see Figure 1 of PMID: 35152405 for recommendations for alternative statins). If simvastatin therapy is warranted, limit dose to <20mg/day.",
+        "citations": [
+          {
+            "pmid": "35152405",
+            "title": "The Clinical Pharmacogenetics Implementation Consortium Guideline for SLCO1B1, ABCG2, and CYP2C9 genotypes and Statin-Associated Musculoskeletal Symptoms.",
+            "year": 2022
+          },
+          {
+            "pmid": "24918167",
+            "title": "The clinical pharmacogenetics implementation consortium guideline for SLCO1B1 and simvastatin-induced myopathy: 2014 update.",
+            "year": 2014
+          },
+          {
+            "pmid": "22617227",
+            "title": "The clinical pharmacogenomics implementation consortium: CPIC guideline for SLCO1B1 and simvastatin-induced myopathy.",
+            "year": 2012
+          }
+        ]
+      },
+      {
+        "drug": "tenoxicam",
+        "guideline": "CPIC Guideline for tenoxicam and CYP2C9",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166192341",
+        "genes": {
+          "CYP2C9": "1.5"
+        },
+        "population": "general",
+        "strength": "Moderate",
+        "implications": [
+          "CYP2C9: Mildly reduced metabolism"
+        ],
+        "text": "Initiate therapy with recommended starting dose. In accordance with the prescribing information, use the lowest effective dosage for shortest duration consistent with individual patient treatment goals.",
+        "citations": [
+          {
+            "pmid": "32189324",
+            "title": "Clinical Pharmacogenetics Implementation Consortium Guideline (CPIC) for CYP2C9 and Nonsteroidal Anti-Inflammatory Drugs.",
+            "year": 2020
+          }
+        ]
+      },
+      {
+        "drug": "thioguanine",
+        "guideline": "CPIC Guideline for thioguanine and NUDT15, TPMT",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166104965",
+        "genes": {
+          "TPMT": "Normal Metabolizer",
+          "NUDT15": "Normal Metabolizer"
+        },
+        "population": "general",
+        "strength": "Strong",
+        "implications": [
+          "Normal risk of thiopurine-related leukopenia, neutropenia and myelosuppression.",
+          "TPMT NMs have lower erythrocyte concentrations of TGN metabolites compared to TPMT IMs and TPMT PMs. This is the 'normal' pattern."
+        ],
+        "text": "Initiate therapy with standard starting dose of thioguanine (e.g., 40 mg/m2/day for malignancy). During therapy, adjust the doses of myelosuppressive agents, as per standard clinical practice. It usually takes at least 2 weeks of stable dosing to reach steady state after each dose adjustment.",
+        "citations": [
+          {
+            "pmid": "41618934",
+            "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for Thiopurine Dosing Based on TPMT and NUDT15 Genotypes: 2025 Update.",
+            "year": 2026
+          },
+          {
+            "pmid": "30447069",
+            "title": "Clinical Pharmacogenetics Implementation Consortium Guideline for Thiopurine Dosing Based on TPMT and NUDT15 Genotypes: 2018 Update.",
+            "year": 2019
+          },
+          {
+            "pmid": "23422873",
+            "title": "Clinical pharmacogenetics implementation consortium guidelines for thiopurine methyltransferase genotype and thiopurine dosing: 2013 update.",
+            "year": 2013
+          }
+        ]
+      },
+      {
+        "drug": "trimipramine",
+        "guideline": "CPIC Guideline for trimipramine and CYP2C19, CYP2D6",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166105001",
+        "genes": {
+          "CYP2D6": "No Result",
+          "CYP2C19": "Intermediate Metabolizer"
+        },
+        "population": "general",
+        "strength": "Optional",
+        "implications": [
+          "CYP2C19: Reduced metabolism of tertiary amines compared to normal metabolizers",
+          "CYP2D6: n/a"
+        ],
+        "text": "Initiate therapy with recommended starting dose.",
+        "citations": [
+          {
+            "pmid": "27997040",
+            "title": "Clinical pharmacogenetics implementation consortium guideline (CPIC) for CYP2D6 and CYP2C19 genotypes and dosing of tricyclic antidepressants: 2016 update.",
+            "year": 2017
+          },
+          {
+            "pmid": "23486447",
+            "title": "Clinical Pharmacogenetics Implementation Consortium guideline for CYP2D6 and CYP2C19 genotypes and dosing of tricyclic antidepressants.",
+            "year": 2013
+          }
+        ]
+      },
+      {
+        "drug": "voriconazole",
+        "guideline": "CPIC Guideline for voriconazole and CYP2C19",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166161537",
+        "genes": {
+          "CYP2C19": "Intermediate Metabolizer"
+        },
+        "population": "pediatrics",
+        "strength": "Moderate",
+        "implications": [
+          "CYP2C19: Higher dose-adjusted trough concentrations of voriconazole compared with normal metabolizers"
+        ],
+        "text": "Initiate therapy with recommended standard of care dosing",
+        "citations": [
+          {
+            "pmid": "27981572",
+            "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guidelines for CYP2C19 and Voriconazole Therapy.",
+            "year": 2017
+          }
+        ]
+      },
+      {
+        "drug": "voriconazole",
+        "guideline": "CPIC Guideline for voriconazole and CYP2C19",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166161537",
+        "genes": {
+          "CYP2C19": "Intermediate Metabolizer"
+        },
+        "population": "adults",
+        "strength": "Moderate",
+        "implications": [
+          "CYP2C19: Higher dose-adjusted trough concentrations of voriconazole compared with normal metabolizers"
+        ],
+        "text": "Initiate therapy with recommended standard of care dosing",
+        "citations": [
+          {
+            "pmid": "27981572",
+            "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guidelines for CYP2C19 and Voriconazole Therapy.",
+            "year": 2017
+          }
+        ]
+      },
+      {
+        "drug": "warfarin",
+        "guideline": "CPIC Guideline for warfarin and CYP2C9, CYP4F2, VKORC1",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166104949",
+        "genes": {
+          "CYP2C9": "Any Result",
+          "CYP4F2": "No Result",
+          "VKORC1": "Any Result",
+          "rs12777823": "No Result"
+        },
+        "population": null,
+        "strength": null,
+        "implications": [],
+        "text": "CPIC Guideline for Pharmacogenetics-Guided Warfarin Dosing: 2017 Update [Article: 28198005 ] recommends that pharmacogenetic warfarin dosing be accomplished through the use of one of the pharmacogenetic dosing algorithms, as summarized in Figure 2. See CPIC guideline annotation for details.",
+        "citations": [
+          {
+            "pmid": "28198005",
+            "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for Pharmacogenetics-Guided Warfarin Dosing: 2017 Update.",
+            "year": 2017
+          },
+          {
+            "pmid": "21900891",
+            "title": "Clinical Pharmacogenetics Implementation Consortium Guidelines for CYP2C9 and VKORC1 genotypes and warfarin dosing.",
+            "year": 2011
+          }
+        ]
+      }
+    ],
+    "not_evaluable": []
+  },
+  "conflicts": [],
+  "limitations": [
+    "Research use only. Not clinically validated; must not be used for treatment decisions.",
+    "CYP2D6 is not analysed: its structural variants, copy-number changes and CYP2D7 hybrids cannot be called from a SNV/indel VCF.",
+    "Only star alleles in the PharmVar/CPIC definitions (via PharmCAT) can be identified; novel alleles appear as no-call or ambiguous.",
+    "Guidance that also depends on genes outside this panel (e.g. CYP2D6, CYP4F2, HLA-B, ABCG2, CYP2B6) is evaluated with those genes as 'No Result', as CPIC specifies.",
+    "Input is a variant-only VCF: reference genotypes at absent positions were inferred only where a callable-region BED was supplied.",
+    "Genotypes are unphased: when several heterozygous variants occur in a gene, the reported diplotype is the highest-scoring phasing."
+  ],
+  "explanations": {
+    "CYP2C19": {
+      "summary": "The sample's CYP2C19 diplotype is *1/*2 (*1 = Normal function, *2 = No function). CPIC classifies this as: Intermediate Metabolizer.",
+      "uncertainty": "All defining positions were called; no phase ambiguity affects the result.",
+      "source": "template"
+    },
+    "CYP2C9": {
+      "summary": "The sample's CYP2C9 diplotype is *1/*2 (*1 = 1.0, *2 = 0.5). CPIC classifies this as: Intermediate Metabolizer.",
+      "uncertainty": "All defining positions were called; no phase ambiguity affects the result.",
+      "source": "template"
+    },
+    "VKORC1": {
+      "summary": "The sample's VKORC1 diplotype is rs9923231 reference (C)/rs9923231 variant (T) (rs9923231 reference (C) = function not assigned, rs9923231 variant (T) = function not assigned). CPIC classifies this as: rs9923231 C/T.",
+      "uncertainty": "All defining positions were called; no phase ambiguity affects the result.",
+      "source": "template"
+    },
+    "SLCO1B1": {
+      "summary": "The sample's SLCO1B1 diplotype is *1/*15 or *1/*45 (*1 = Normal function, *15 = No function, *45 = No function). CPIC classifies this as: Decreased Function.",
+      "uncertainty": "Genotypes are unphased, other lower-scoring phasings exist: *5/*37 (score 2).",
+      "source": "template"
+    },
+    "TPMT": {
+      "summary": "The sample's TPMT diplotype is *1/*1 (*1 = Normal function). CPIC classifies this as: Normal Metabolizer.",
+      "uncertainty": "All defining positions were called; no phase ambiguity affects the result.",
+      "source": "template"
+    },
+    "NUDT15": {
+      "summary": "The sample's NUDT15 diplotype is *1/*1 (*1 = Normal function). CPIC classifies this as: Normal Metabolizer.",
+      "uncertainty": "All defining positions were called; no phase ambiguity affects the result.",
+      "source": "template"
+    }
+  }
+}

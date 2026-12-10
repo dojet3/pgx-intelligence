@@ -1,0 +1,5 @@
+reference:
+  build: GRCh38
+  # Read remotely by htslib through its .fai index (HTTP range requests) - no 3 GB download.
+  # The 1000 Genomes analysis set is identical to the GIAB GRCh38 reference on chr1-22.
+  fasta: https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa

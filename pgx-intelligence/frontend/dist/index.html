@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PGx Intelligence</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>PGx Intelligence</h1>
+      <p>From genomic variants to pharmacogenomic insights &middot; research use only</p>
+    </div>
+    <div id="health" class="health">checking API...</div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <section class="panel">
+        <h2>New analysis</h2>
+        <div class="tabs">
+          <button class="tab active" data-tab="public">Public genome</button>
+          <button class="tab" data-tab="upload">Upload VCF</button>
+        </div>
+
+        <form id="public-form" class="tabpane">
+          <label>Source
+            <select name="source" id="source">
+              <option value="giab">GIAB benchmark (truth set + confident BED)</option>
+              <option value="1kgp">1000 Genomes 30x (raw GATK calls)</option>
+            </select>
+          </label>
+          <label>Sample
+            <input name="sample" id="public-sample" list="giab-samples" placeholder="HG002" required>
+            <datalist id="giab-samples"></datalist>
+          </label>
+          <p class="hint" id="source-hint">Only the PGx gene regions are downloaded (range queries).</p>
+          <button type="submit">Fetch &amp; analyse</button>
+        </form>
+
+        <form id="upload-form" class="tabpane hidden">
+          <label>VCF (.vcf or bgzipped .vcf.gz, GRCh38)
+            <input type="file" name="vcf" accept=".vcf,.gz,.bgz" required>
+          </label>
+          <label>Callable / confident BED (optional)
+            <input type="file" name="bed" accept=".bed">
+          </label>
+          <label>Sample name (multi-sample VCFs)
+            <input name="sample" placeholder="optional">
+          </label>
+          <label class="inline"><input type="checkbox" name="annotate" checked> Ensembl VEP annotation</label>
+          <label class="inline"><input type="checkbox" name="pharmcat" checked> Compare with PharmCAT</label>
+          <button type="submit">Upload &amp; analyse</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>Jobs</h2>
+        <div id="jobs" class="empty">No jobs yet.</div>
+      </section>
+
+      <section class="panel">
+        <h2>Analysed samples</h2>
+        <div id="samples" class="empty">Loading...</div>
+      </section>
+    </aside>
+
+    <main id="main">
+      <div class="placeholder">
+        <h2>Select a sample</h2>
+        <p>Pick an analysed sample on the left, or start a new analysis.</p>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

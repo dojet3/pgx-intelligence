@@ -1,0 +1,220 @@
+"""Stage 10 - REST API + static frontend (FastAPI).
+
+GET  /api/health
+GET  /api/genomes                     public genomes that can be fetched
+GET  /api/samples                     analysed samples (summary)
+GET  /api/samples/{s}/findings        findings.json
+GET  /api/samples/{s}/manifest        manifest.json (stage status, timings)
+GET  /api/samples/{s}/report          report.html
+POST /api/runs                        upload a VCF (+ optional BED) and analyse it
+POST /api/runs/public                 fetch a public genome (GIAB / 1000G) and analyse it
+GET  /api/runs/{job_id}               job status and current stage
+Jobs run in a background thread; a single-worker queue keeps the demo simple.
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import threading
+import traceback
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import pysam
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from .. import __version__
+from ..pipeline import RunOptions, run
+from ..sources import GIAB_CORIELL, GIAB_SAMPLES
+
+ROOT = Path(__file__).resolve().parents[3]
+OUTPUTS = Path(os.getenv("PGX_OUTPUTS", ROOT / "outputs")).resolve()
+UPLOADS = Path(os.getenv("PGX_UPLOADS", ROOT / "data/uploads")).resolve()
+FRONTEND = ROOT / "frontend/dist"
+
+app = FastAPI(title="PGx Intelligence API", version=__version__)
+_executor = ThreadPoolExecutor(max_workers=1)
+_jobs: dict[str, dict] = {}
+_lock = threading.Lock()
+STAGE_ORDER = ["1_ingestion", "2_normalization", "3_quality_control", "4_pgx_targets", "5_annotation",
+               "6_interpretation", "7_evidence_integration", "8_explanations", "9_report"]
+
+
+def _next_stage(done: str) -> str:
+    i = STAGE_ORDER.index(done) if done in STAGE_ORDER else -1
+    return STAGE_ORDER[i + 1] if i + 1 < len(STAGE_ORDER) else "finishing"
+
+
+class PublicRun(BaseModel):
+    source: str            # giab | 1kgp
+    sample: str
+    annotate: bool = True
+    pharmcat: bool = True
+
+
+def _set(job_id: str, **kw) -> None:
+    with _lock:
+        _jobs[job_id].update(kw)
+
+
+def _execute(job_id: str, opts: RunOptions) -> None:
+    try:
+        _set(job_id, status="running", stage="1_ingestion")
+        manifest, findings = run(opts, progress=lambda s: _set(job_id, stage=_next_stage(s)))
+        _set(job_id, status="done" if findings else "failed", sample=manifest.sample,
+             stage="finished" if findings else manifest.stages[-1].stage,
+             detail=None if findings else manifest.stages[-1].detail)
+    except Exception as exc:                                   # surface errors to the UI
+        _set(job_id, status="failed", detail=f"{type(exc).__name__}: {exc}",
+             trace=traceback.format_exc()[-1500:])
+
+
+def _new_job(kind: str, label: str) -> str:
+    job_id = uuid.uuid4().hex[:10]
+    with _lock:
+        _jobs[job_id] = {"id": job_id, "kind": kind, "label": label, "status": "queued", "stage": None}
+    return job_id
+
+
+def _sample_dir(sample: str) -> Path:
+    d = (OUTPUTS / sample).resolve()
+    if OUTPUTS not in d.parents or not d.is_dir():
+        raise HTTPException(404, f"Unknown sample {sample}")
+    return d
+
+
+@app.get("/api/health")
+def health() -> dict:
+    return {"status": "ok", "version": __version__,
+            "pharmcat": (ROOT / "tools/pharmcat.jar").exists() and shutil.which("java") is not None}
+
+
+@app.get("/api/genomes")
+def genomes() -> dict:
+    return {"giab": [{"sample": s, "coriell": GIAB_CORIELL[s]} for s in GIAB_SAMPLES],
+            "1kgp": {"note": "any of the 3,202 1000 Genomes 30x samples, e.g. HG00096, NA12878, NA19240"}}
+
+
+@app.get("/api/samples")
+def samples() -> list[dict]:
+    out = []
+    for d in sorted(OUTPUTS.glob("*/findings.json")):
+        f = json.loads(d.read_text())
+        out.append({"sample": f["sample"], "generated_at": f["generated_at"],
+                    "genes": [{"gene": g["gene"], "diplotypes": g["diplotypes"], "phenotype": g["phenotype"],
+                               "status": g["status"], "concordant": g["concordant_with_pharmcat"]}
+                              for g in f["genes"]],
+                    "conflicts": len(f["conflicts"]), "recommendations": len(f["drug_guidance"]["matched"])})
+    return out
+
+
+@app.get("/api/samples/{sample}/findings")
+def findings(sample: str) -> dict:
+    p = _sample_dir(sample) / "findings.json"
+    if not p.exists():
+        raise HTTPException(404, "No findings yet")
+    return json.loads(p.read_text())
+
+
+@app.get("/api/samples/{sample}/manifest")
+def manifest(sample: str) -> dict:
+    p = _sample_dir(sample) / "manifest.json"
+    if not p.exists():
+        raise HTTPException(404, "No manifest")
+    return json.loads(p.read_text())
+
+
+@app.get("/api/samples/{sample}/report", response_class=HTMLResponse)
+def report(sample: str):
+    p = _sample_dir(sample) / "report.html"
+    if not p.exists():
+        raise HTTPException(404, "No report")
+    return FileResponse(p, media_type="text/html")
+
+
+@app.post("/api/runs")
+async def create_run(vcf: UploadFile = File(...), bed: UploadFile | None = File(None),
+                     sample: str | None = Form(None), annotate: bool = Form(True),
+                     pharmcat: bool = Form(True)) -> dict:
+    name = Path(vcf.filename or "input.vcf.gz").name
+    if not name.endswith((".vcf.gz", ".vcf.bgz", ".vcf")):
+        raise HTTPException(400, "Upload a .vcf or bgzipped .vcf.gz file")
+    job_id = _new_job("upload", name)
+    work = UPLOADS / job_id
+    work.mkdir(parents=True, exist_ok=True)
+    raw = work / name
+    raw.write_bytes(await vcf.read())
+    vcf_path = work / "input.vcf.gz"
+    if name.endswith(".vcf"):
+        pysam.tabix_compress(str(raw), str(vcf_path), force=True)
+    else:
+        vcf_path = raw
+    try:
+        pysam.tabix_index(str(vcf_path), preset="vcf", force=True)
+    except Exception as exc:
+        raise HTTPException(400, f"Could not index VCF (must be sorted and bgzipped): {exc}")
+    bed_path = None
+    if bed is not None and bed.filename:
+        bed_path = work / "callable.bed"
+        bed_path.write_bytes(await bed.read())
+    opts = RunOptions(input_vcf=vcf_path, sample=sample or None, output_dir=OUTPUTS,
+                      callable_bed=bed_path, annotate=annotate, pharmcat=pharmcat)
+    _executor.submit(_execute, job_id, opts)
+    return _jobs[job_id]
+
+
+@app.post("/api/runs/public")
+def create_public_run(req: PublicRun) -> dict:
+    from ..references import extract_regions
+    from ..sources import KGP_RAW, giab_urls
+
+    job_id = _new_job("public", f"{req.source}:{req.sample}")
+
+    def task():
+        try:
+            _set(job_id, status="running", stage="0_fetch")
+            regions = json.loads((ROOT / "data/references/gene_regions.json").read_text())
+            samples_dir = ROOT / "data/samples"
+            if req.source == "giab":
+                import requests
+                vcf_url, bed_url = giab_urls(req.sample)
+                vcf = extract_regions(vcf_url, regions, samples_dir / f"{req.sample}_giab_pgx.vcf.gz")
+                bed = ROOT / f"data/references/{req.sample}_GRCh38_v4.2.1_benchmark.bed"
+                if not bed.exists():
+                    r = requests.get(bed_url, timeout=300, verify=os.getenv("CURL_CA_BUNDLE", True))
+                    r.raise_for_status()
+                    bed.write_bytes(r.content)
+            elif req.source == "1kgp":
+                vcf = extract_regions(KGP_RAW, regions, samples_dir / f"{req.sample}_1kgp_raw_pgx.vcf.gz",
+                                      sample=req.sample)
+                bed = None
+            else:
+                raise ValueError("source must be giab or 1kgp")
+            _execute(job_id, RunOptions(input_vcf=vcf, output_dir=OUTPUTS, callable_bed=bed,
+                                        annotate=req.annotate, pharmcat=req.pharmcat))
+        except Exception as exc:
+            _set(job_id, status="failed", detail=f"{type(exc).__name__}: {exc}")
+
+    _executor.submit(task)
+    return _jobs[job_id]
+
+
+@app.get("/api/runs/{job_id}")
+def get_run(job_id: str) -> dict:
+    if job_id not in _jobs:
+        raise HTTPException(404, "Unknown job")
+    return _jobs[job_id]
+
+
+@app.get("/api/runs")
+def list_runs() -> list[dict]:
+    return list(_jobs.values())
+
+
+if FRONTEND.exists():
+    app.mount("/", StaticFiles(directory=FRONTEND, html=True), name="frontend")

@@ -1,0 +1,44 @@
+{
+  "truth": "outputs/HG001/normalized.vcf.gz",
+  "query": "outputs/NA12878/qc.vcf.gz",
+  "region_bed": "data/references/HG001_GRCh38_v4.2.1_benchmark.bed",
+  "tp": 725,
+  "fp": 1,
+  "fn": 23,
+  "precision": 0.9986,
+  "recall": 0.9693,
+  "f1": 0.9837,
+  "genotype_concordance": 1.0,
+  "by_type": {
+    "SNV": {
+      "tp": 651,
+      "fp": 0,
+      "fn": 16
+    },
+    "indel": {
+      "tp": 74,
+      "fp": 1,
+      "fn": 7
+    }
+  },
+  "examples_fp": [
+    "chr10:94920831 AT>A"
+  ],
+  "examples_fn": [
+    "chr10:94811953 G>GT",
+    "chr10:94814902 T>C",
+    "chr10:94819488 A>G",
+    "chr10:94820445 C>G",
+    "chr10:94829705 C>T",
+    "chr10:94878586 A>AT",
+    "chr10:94914195 TATA>T",
+    "chr10:94988738 A>T",
+    "chr10:94990825 C>CAT",
+    "chr12:21127774 C>CAAA",
+    "chr12:21210087 T>G",
+    "chr12:21210107 T>C",
+    "chr12:21211919 G>A",
+    "chr12:21211976 C>T",
+    "chr12:21212203 T>A"
+  ]
+}

@@ -1,0 +1,22 @@
+# Target pharmacogenes for the MVP.
+# Coordinates are NOT hard-coded here: they are resolved from Ensembl (GRCh38)
+# at runtime and cached in data/references/gene_regions.json, so the source of
+# every coordinate is traceable.
+genome_build: GRCh38
+flank_bp: 2000          # padding around each gene (promoter variants, e.g. CYP2C19*17, VKORC1 -1639)
+genes:
+  - symbol: CYP2C19
+    drugs: [clopidogrel, voriconazole, citalopram]
+  - symbol: CYP2C9
+    drugs: [warfarin, phenytoin, NSAIDs]
+  - symbol: VKORC1
+    drugs: [warfarin]
+  - symbol: SLCO1B1
+    drugs: [simvastatin, other statins]
+  - symbol: TPMT
+    drugs: [azathioprine, mercaptopurine, thioguanine]
+  - symbol: NUDT15          # CPIC thiopurine guideline covers TPMT + NUDT15 together
+    drugs: [azathioprine, mercaptopurine, thioguanine]
+deferred:
+  - symbol: CYP2D6
+    reason: Structural variants / CNVs / CYP2D7 hybrids are not callable from a SNV VCF

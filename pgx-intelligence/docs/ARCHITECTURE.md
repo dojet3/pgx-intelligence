@@ -1,0 +1,75 @@
+# Architecture and design decisions
+
+## Shape: a modular monolith
+
+```mermaid
+flowchart TD
+  A[Public VCF / upload] --> S1[1 Ingestion & validation]
+  S1 --> S2[2 Normalisation<br/>bcftools norm + het-alt flags]
+  S2 --> S3[3 QC rule engine]
+  S3 --> S4[4 PGx target extraction<br/>evidence per position]
+  S4 --> S5[5 Annotation<br/>Ensembl VEP REST + SQLite cache]
+  S4 --> S6a[6a Own star-allele matcher]
+  S4 --> S6b[6b PharmCAT reference run]
+  S6a --> S6c[6c CPIC phenotype + drug guidance]
+  S5 --> S7[7 Evidence integration<br/>findings.json]
+  S6b --> S7
+  S6c --> S7
+  S7 --> S8[8 Explanations<br/>LLM validated or template]
+  S8 --> S9[9 HTML + JSON report]
+  S7 --> API[10 FastAPI + TypeScript UI]
+  KB[(Pinned knowledge<br/>PharmCAT v3.4.0 snapshot)] --> S4 & S6a & S6c
+```
+
+Each stage is a plain function with typed (Pydantic) inputs and outputs. All stages run in one process with a synchronous orchestrator (`pipeline.py`). Every intermediate file is written to disk and listed in `manifest.json`.
+
+- **Why not microservices or a queue?** One sample takes under a minute, and the bottleneck is remote I/O, not CPU. Distributing it would add operational cost without solving a real problem.
+- **How would it scale?** The stage boundaries are already the seams. You would shard by sample (or chromosome), move the job runner to a queue (Celery or a workflow engine such as Nextflow), replace remote FASTA reads with a local cached reference and replace VEP REST with a local VEP cache. For cohorts, per-sample `findings.json` files can be flattened into Parquet or DuckDB.
+
+## Key decisions
+
+### 1. Separate computation, interpretation and explanation
+Three kinds of logic are kept apart on purpose:
+
+- **Data processing** (stages 1–4) is deterministic and rule-based.
+- **Scientific interpretation** (stage 6) is driven only by curated knowledge: PharmVar/CPIC through PharmCAT.
+- **Explanation** (stage 8) is the only place an LLM may appear. It receives the immutable findings and is validated against them. It never computes or changes a genotype, diplotype, phenotype or dose.
+
+### 2. A missing position is not a reference genotype
+A variant-only VCF lists only differences from the reference. An absent position can mean "reference" or "not sequenced / filtered". Stage 4 records the evidence for every defining position:
+
+| Source | Meaning | Used as genotype? |
+|---|---|---|
+| `OBSERVED` | variant record, QC PASS | yes |
+| `REF_CALL` | explicit `0/0` (joint-called VCF), QC PASS | yes |
+| `INFERRED_REF` | absent, but inside a callable/confident BED | yes (with a note) |
+| `FAILED_QC` | record present but failed QC | no → missing |
+| `AMBIGUOUS` | undefined allele, or overlapped by an upstream deletion (`*`) | no |
+| `MISSING` | absent and no evidence | no |
+
+### 3. After a multiallelic split, `0` means "not this ALT"
+`bcftools norm -m -any` turns a `1/2` genotype into `1/0` and `0/1`. Sibling ALTs at the same site become `0/0`, even though the person carries no reference copy. Stage 2 stores `INFO/ORIG_GT` and `INFO/HET_ALT` so later stages never read that `0` as REF. QC also skips the allele-balance check for these records.
+
+### 4. Our own matcher *and* PharmCAT
+- **The matcher** (`interpretation/matcher.py`) is a transparent re-implementation of the core idea. It enumerates the 2^(h−1) phasings of the heterozygous positions and matches each haplotype against every named allele, where a null cell means the reference base. Each candidate is scored by the number of *observed* defining positions, and the top-scoring diplotypes are kept. Other phasings are listed as alternatives.
+- **PharmCAT 3.4.0** runs on the *identical* PharmCAT-ready VCF produced by stage 4. Any disagreement therefore comes from the algorithms, not the input, and it is written to `findings.conflicts`.
+- **Deliberate difference:** above `--max-missing` (50%) unknown positions, our matcher returns a no-call, whereas PharmCAT reports `*1`. This is the conservative choice for research data without a callable BED.
+
+### 5. VEP consequence ≠ pharmacogenomic function
+rs4244285 (CYP2C19\*2) is a *synonymous* variant (p.Pro227=) according to VEP. It is nevertheless a no-function allele, because it creates a cryptic splice site. The report shows both views side by side, and allele function always comes from the allele definitions.
+
+### 6. Reproducibility and provenance
+- **Pinned knowledge:** the PharmCAT knowledge snapshot is pinned (tag, commit and data version in `VERSION.json`).
+- **Recorded versions:** the Ensembl release, bcftools version, reference FASTA, QC thresholds and input paths are all recorded in `findings.provenance`.
+- **Cached annotation:** VEP results are cached by input plus parameter hash, so re-runs are offline and identical.
+
+### 7. External API hygiene (Ensembl REST)
+- **Batching:** requests are sent in batches of 200 (the endpoint limit).
+- **Retries:** `Retry-After` is honoured on HTTP 429, with exponential back-off on 5xx errors.
+- **Failure isolation:** a VEP failure marks those variants with an error but does not stop the pipeline. Annotation is informative, not decisive.
+
+## Known limitations
+- **No CYP2D6.** Supporting it would need copy-number and structural-variant calling from BAM/CRAM (e.g. Cyrius, StellarPGx, Aldy).
+- **Unphased input** is resolved by scoring, so phase ambiguity is reported rather than solved. Read-backed phasing (WhatsHap) or long reads would resolve it.
+- **Simple benchmarking.** `pgx benchmark` compares alleles after normalisation. Haplotype-aware tools (hap.py, vcfeval) are the standard for full benchmarking.
+- **Untuned QC thresholds.** The thresholds are teaching defaults, not tuned per platform or caller.

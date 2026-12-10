@@ -1,0 +1,88 @@
+"""Stage 6 matcher on a toy gene with three defining positions.
+
+TOY gene definition (ref genome = *1):
+    pos    100  200  300
+    *1     A    C    G      (reference)
+    *2     T    .    .      ('.' = reference base)
+    *3     T    T    .
+    *4     .    .    S      (IUPAC S = C or G -> matches G and C)
+"""
+from pgx.interpretation.matcher import GeneDefinition, match_gene, short_name
+from pgx.targets import GeneTargets, PositionCall
+
+TRANSLATION = {
+    "gene": "TOY", "suballelesMap": {"*3.002": "*3"},
+    "variants": [{"position": 100, "ref": "A", "alts": ["T"]},
+                 {"position": 200, "ref": "C", "alts": ["T"]},
+                 {"position": 300, "ref": "G", "alts": ["C"]}],
+    "namedAlleles": [
+        {"name": "*1", "alleles": ["A", "C", "G"], "reference": True, "score": 3},
+        {"name": "*2", "alleles": ["T", None, None], "reference": False, "score": 1},
+        {"name": "*3", "alleles": ["T", "T", None], "reference": False, "score": 2},
+        {"name": "*4", "alleles": [None, None, "C"], "reference": False, "score": 1},
+    ],
+}
+PHENO = {"haplotypes": {"*1": "Normal function", "*2": "No function", "*3": "No function",
+                        "*4": "Decreased function"},
+         "diplotypes": [
+             {"diplotypekey": {"*1": 2}, "phenotype": "Normal Metabolizer", "lookupkey": "NM"},
+             {"diplotypekey": {"*1": 1, "*2": 1}, "phenotype": "Intermediate Metabolizer", "lookupkey": "IM"},
+             {"diplotypekey": {"*1": 1, "*3": 1}, "phenotype": "Intermediate Metabolizer", "lookupkey": "IM"},
+             {"diplotypekey": {"*2": 1, "*2": 1}, "phenotype": "Poor Metabolizer", "lookupkey": "PM"}]}
+
+
+def _targets(g100, g200, g300):
+    calls = []
+    for pos, ref, alt, g in ((100, "A", "T", g100), (200, "C", "T", g200), (300, "G", "C", g300)):
+        if g is None:
+            calls.append(PositionCall(gene="TOY", chrom="chr1", position=pos, rsid=None, ref=ref,
+                                      alts=[alt], source="MISSING"))
+        else:
+            calls.append(PositionCall(gene="TOY", chrom="chr1", position=pos, rsid=None, ref=ref,
+                                      alts=[alt], source="OBSERVED", alleles=list(g)))
+    return GeneTargets(gene="TOY", positions=3, counts={}, calls=calls)
+
+
+DEFN = GeneDefinition(TRANSLATION, PHENO)
+
+
+def test_reference():
+    r = match_gene(DEFN, _targets("AA", "CC", "GG"))
+    assert [d.name for d in r.diplotypes] == ["*1/*1"] and r.status == "CALLED"
+    assert r.diplotypes[0].phenotype == "Normal Metabolizer"
+
+
+def test_single_het():
+    r = match_gene(DEFN, _targets("AT", "CC", "GG"))
+    assert [d.name for d in r.diplotypes] == ["*1/*2"]
+    assert r.diplotypes[0].function2 == "No function"
+
+
+def test_phasing_prefers_more_specific_allele():
+    # two hets: cis = *1/*3 (score 3+2), trans = *2 + (200T alone matches nothing) -> invalid
+    r = match_gene(DEFN, _targets("AT", "CT", "GG"))
+    assert [d.name for d in r.diplotypes] == ["*1/*3"]
+    assert r.heterozygous_positions == 2
+
+
+def test_missing_positions_are_wildcards_but_reported():
+    r = match_gene(DEFN, _targets("AT", None, "GG"), max_missing_fraction=0.5)
+    assert r.status in ("CALLED_WITH_MISSING", "AMBIGUOUS")
+    assert 200 in r.missing_positions
+    assert "*3" in r.alleles_not_excluded or "*1/*3" in [d.name for d in r.diplotypes]
+
+
+def test_too_many_missing_is_no_call():
+    r = match_gene(DEFN, _targets("AT", None, None), max_missing_fraction=0.5)
+    assert r.status == "NO_CALL" and not r.diplotypes
+
+
+def test_novel_allele_is_no_call():
+    # 200T without 100T is not in any definition
+    r = match_gene(DEFN, _targets("AA", "TT", "GG"))
+    assert r.status == "NO_CALL"
+
+
+def test_short_name():
+    assert short_name("rs9923231 reference (C)/rs9923231 variant (T)") == "rs9923231 C/T"
+    assert short_name("*1/*2") == "*1/*2"

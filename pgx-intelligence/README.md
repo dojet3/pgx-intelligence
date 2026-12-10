@@ -1,0 +1,96 @@
+# PGx Intelligence
+
+**From genomic variants to pharmacogenomic insights: a research pipeline that takes a public VCF, filters variants by quality, annotates them and produces a CPIC-based pharmacogenomic report.**
+
+> **Research use only.** The pipeline isn't clinically validated, and its output must not be used to make treatment decisions.
+
+![Web UI](docs/img/frontend_sample.png)
+
+## What it does
+
+| Stage | Module | What happens |
+|---|---|---|
+| 0 | `references.py`, `sources.py` | Resolves GRCh38 gene coordinates from the **Ensembl REST API**. It then range-queries only the PGx regions of a public genome (GIAB or 1000 Genomes), so no whole-genome download is needed. |
+| 1 | `ingestion.py` | Validates the VCF. It checks the genome build from the contig lengths, the sample, the required FORMAT fields, whether the file is indexed, and gVCF versus variant-only input. |
+| 2 | `normalization.py` | Runs `bcftools norm` to left-align indels and split multiallelic records. It then flags **het-alt genotypes**, where a `0` no longer means REF, and checks every REF base independently. |
+| 3 | `quality.py` | A deterministic QC rule engine (`FILTER`, `QUAL`, `DP`, `GQ`, allele balance). Every call gets a status, and nothing is deleted. |
+| 4 | `targets.py` | Determines the genotype at every star-allele-defining position and records *how we know it*: `OBSERVED`, `REF_CALL`, `INFERRED_REF`, `FAILED_QC`, `AMBIGUOUS` or `MISSING`. |
+| 5 | `annotation.py` | **Ensembl VEP REST** in batches of 200, with a SQLite cache, retry and back-off. It returns consequence, HGVS, MANE transcript, gnomAD AF and ClinVar. |
+| 6 | `interpretation/` | Our own star-allele **matcher**, which enumerates phasings and scores them. It then looks up the CPIC phenotype and the CPIC drug guidance. **PharmCAT** runs on the identical input as a reference implementation. |
+| 7 | `evidence.py` | Merges everything into `findings.json`, the single source of truth. Conflicts with PharmCAT are kept, not resolved. |
+| 8 | `ai_explainer.py` | An optional LLM explanation layer. Its output is validated against the computed findings, and the pipeline falls back to a deterministic template if validation fails. |
+| 9 | `reporting/` | A self-contained HTML report plus JSON. |
+| 10 | `api/`, `frontend/` | A FastAPI REST API and a dependency-free TypeScript UI. |
+
+The panel covers CYP2C19, CYP2C9, VKORC1, SLCO1B1, TPMT and NUDT15. **CYP2D6 is deliberately excluded**: its structural variants and CYP2D7 hybrids can't be called from a SNV VCF.
+
+## Results on public genomes
+
+| Genome | Input | CYP2C19 | CYP2C9 | VKORC1 | SLCO1B1 | TPMT | NUDT15 | Matches PharmCAT |
+|---|---|---|---|---|---|---|---|---|
+| HG001 / NA12878 | GIAB truth set + confident BED | \*1/\*2 IM | \*1/\*2 IM (AS 1.5) | C/T | \*1/\*15 or \*1/\*45, Decreased | \*1/\*1 | \*1/\*1 | **6/6** |
+| HG002 / NA24385 | GIAB truth set + confident BED | \*1/\*1 NM | \*1/\*1 NM | T/T | \*1/\*1 Normal | \*1/\*1 | \*1/\*1 | **6/6** |
+| HG003 / NA24149 | GIAB truth set + confident BED | \*1/\*17 RM | \*1/\*1 NM | T/T | \*1/\*1 Normal | \*1/\*1 | \*1/\*1 | **6/6** |
+| NA19240 (Yoruba) | 1000G raw GATK calls, no BED | \*1/\*17 RM | no call | C/C | ambiguous (6 diplotypes) | no call | no call | 3/6 † |
+| NA12878 | 1000G raw GATK calls, no BED | \*1/\*2 IM | no call | C/T | \*1/\*15 Decreased | no call | no call | 3/6 † |
+| NA12878 | same raw calls + GIAB BED | \*1/\*2 IM | \*1/\*2 IM | C/T | \*1/\*15 Decreased | \*1/\*1 | \*1/\*1 | **6/6** |
+
+† This difference is a design decision, not an error. Without a callable-region BED, a variant-only VCF can't distinguish "reference" from "not sequenced". When more than 50% of a gene's defining positions are unknown, our matcher returns a no-call (`--max-missing`), whereas PharmCAT still reports `*1`. See [use case 2](docs/USE_CASES.md#2-same-person-two-call-sets-why-missing-is-not-reference).
+
+**Call-set benchmark** (`pgx benchmark`): raw 1000G NA12878 PASS calls against the GIAB HG001 truth set, inside confident regions of the six genes, give precision 0.9986, recall 0.9693 and genotype concordance 1.000.
+
+## Quick start
+
+```bash
+# Python 3.11+, Java 17+ (for PharmCAT), Node 18+ (only to rebuild the UI)
+pip install -e ".[dev,api]"
+./scripts/install_pharmcat.sh          # optional but recommended
+pytest -q                              # 34 tests, offline
+
+pgx setup                              # gene coordinates from Ensembl
+pgx fetch giab HG002                   # PGx regions + confident BED of a GIAB genome
+pgx analyze -i data/samples/HG002_giab_pgx.vcf.gz \
+            -b data/references/HG002_GRCh38_v4.2.1_benchmark.bed
+open outputs/HG002/report.html
+
+pgx serve                              # UI + API on http://127.0.0.1:8000
+```
+
+Docker: `docker build -t pgx-intelligence . && docker run -p 8000:8000 pgx-intelligence`
+
+To test it on your own genome, see the **[tutorial](docs/TUTORIAL.md)**, the **[use cases](docs/USE_CASES.md)** and the **[architecture and design decisions](docs/ARCHITECTURE.md)**.
+
+## Repository layout
+
+```
+src/pgx/
+  cli.py              Typer CLI (setup, fetch, analyze, validate, normalize, benchmark, serve)
+  pipeline.py         orchestration + manifest.json
+  models.py           shared data contracts (Pydantic)
+  ingestion.py        stage 1        normalization.py   stage 2
+  quality.py          stage 3        targets.py         stage 4
+  annotation.py       stage 5        interpretation/    stage 6 (matcher, pharmcat, recommendations)
+  evidence.py         stage 7        ai_explainer.py    stage 8
+  reporting/          stage 9        api/               stage 10 (FastAPI)
+  references.py, sources.py, benchmark.py
+config/               genes.yaml, quality.yaml, pipeline.yaml
+data/references/      pinned PharmCAT knowledge snapshot, gene regions
+data/samples/         HG001 PGx subset (28 KB) for demos
+frontend/             TypeScript UI (src/ -> dist/)
+tests/                unit + offline integration (incl. PharmCAT concordance)
+```
+
+Each run writes every intermediate file to `outputs/<sample>/`, together with a `manifest.json` (stage, status and duration) and a `pipeline.log`, so any stage can be inspected or re-run.
+
+## Data sources and licences
+
+| Component | Source | Licence / terms |
+|---|---|---|
+| This project's code | this repository | MIT (`LICENSE`) |
+| Allele definitions, phenotype tables, guideline recommendations | [PharmCAT](https://github.com/PharmGKB/PharmCAT) v3.4.0 snapshot in `data/references/pharmcat/` | MPL-2.0 (file-level, unmodified; licence copy included) |
+| Underlying PGx knowledge | [CPIC](https://cpicpgx.org) / [ClinPGx](https://www.clinpgx.org) (PharmGKB) | CPIC content CC0 1.0 (attribution requested); PharmGKB content CC BY-SA 4.0 |
+| Variant annotation | [Ensembl VEP REST](https://rest.ensembl.org) | queried at runtime, not redistributed |
+| HG001 demo subset (`data/samples/`) and example reports | [Genome in a Bottle](https://www.nist.gov/programs-projects/genome-bottle) (NIST), [1000 Genomes](https://www.internationalgenome.org/) | public reference data, consented for open release |
+| PharmCAT jar | downloaded by `scripts/install_pharmcat.sh` | MPL-2.0, not committed |
+
+CPIC guidelines are updated over time, so check [cpicpgx.org](https://cpicpgx.org) for the current version. This project is independent and is not affiliated with or endorsed by ClinPGx, PharmGKB, CPIC, PharmCAT, PharmVar, NIST or Ensembl. PharmGKB and CPIC are registered marks of the U.S. Department of Health & Human Services.

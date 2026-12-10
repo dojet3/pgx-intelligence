@@ -1,0 +1,145 @@
+# Tutorial: from a public genome to a PGx report, stage by stage
+
+This walkthrough takes about 15 minutes. You will run every stage on **HG001 (NA12878)**, look at what each stage produced, and then repeat the analysis on a genome of your choice.
+
+## 0. Install
+
+```bash
+git clone <this repo> && cd pgx-intelligence
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev,api]"
+./scripts/install_pharmcat.sh      # Java 17+; optional, enables the PharmCAT comparison
+pytest -q                          # should print "34 passed"
+```
+
+Network access is needed for: Ensembl REST (`rest.ensembl.org`), GIAB (`ftp-trace.ncbi.nlm.nih.gov`), 1000 Genomes (`ftp.1000genomes.ebi.ac.uk`) and GitHub (PharmCAT jar).
+If you are behind a TLS-inspecting proxy, export `CURL_CA_BUNDLE=/path/to/ca.pem` so htslib can read remote files.
+
+## 1. Reference data (stage 0)
+
+```bash
+pgx setup
+```
+This resolves GRCh38 coordinates of the six genes from Ensembl in one batched REST call and writes `data/references/gene_regions.json` and `pgx_targets.bed`. Check the Ensembl release that is printed: it is stored in every report's provenance.
+
+```bash
+pgx fetch giab HG001
+```
+This range-queries only the PGx regions (a few hundred kb) of the 4 GB GIAB VCF via its tabix index, and downloads the confident-region BED.
+
+## 2. Validate the input (stage 1)
+
+```bash
+pgx validate -i data/samples/HG001_giab_pgx.vcf.gz
+cat outputs/HG001/01_ingestion.json
+```
+
+What to look at:
+- **`genome_build` / `build_evidence`**: the build is detected from the chr1 length (248,956,422 = GRCh38), not from free text.
+- **`VARIANT_ONLY_VCF` warning**: this is the most important warning in the whole pipeline (see stage 4).
+- **`phased_genotypes: 0`**: diplotypes will need phase inference.
+
+Try breaking it: run `pgx validate` on a GRCh37 file. You get `BUILD_MISMATCH` and exit code 1.
+
+## 3. Normalise (stage 2)
+
+```bash
+pgx normalize -i data/samples/HG001_giab_pgx.vcf.gz -s HG001
+```
+
+What to look at in `02_normalization.json`:
+- **`split_records` / `het_alt_sites`**: HG001 has 7 sites where the person carries two different ALT alleles. Inspect one:
+
+```bash
+python - <<'EOF'
+import pysam
+for r in pysam.VariantFile("outputs/HG001/normalized.vcf.gz"):
+    if "HET_ALT" in r.info:
+        print(r.pos, r.ref, r.alts, r.samples[0]["GT"], "ORIG_GT =", r.info["ORIG_GT"]); break
+EOF
+```
+- **`ref_mismatches: 0`**: every REF base was checked against GRCh38. A non-zero count would mean the wrong build or a corrupt file, and the pipeline would stop.
+
+## 4. Run everything
+
+```bash
+pgx analyze -i data/samples/HG001_giab_pgx.vcf.gz -b data/references/HG001_GRCh38_v4.2.1_benchmark.bed
+```
+
+`outputs/HG001/` now contains one file per stage:
+
+| File | Open it to see |
+|---|---|
+| `manifest.json` | status and duration of each stage |
+| `03_quality.json`, `rejected_calls.tsv` | QC status counts, Ti/Tv, het/hom, every rejected genotype and why |
+| `04_targets.json` | for each defining position: genotype **and evidence source** |
+| `05_annotations.json` | VEP consequence, HGVS, gnomAD AF, ClinVar per variant |
+| `06_diplotypes.json` | matcher output incl. alternatives and alleles not excluded |
+| `pharmcat/pharmcat.report.html` | PharmCAT's own report on the same input |
+| `findings.json` | the integrated result (single source of truth) |
+| `report.html` | the human-readable report |
+
+Checks to make in `report.html`:
+1. **CYP2C19 `*1/*2`**: rs4244285 is listed as `synonymous_variant` by VEP, yet `*2` is a no-function allele. Annotation and PGx function are different layers.
+2. **SLCO1B1 `*1/*15 or *1/*45`**: one defining position lies outside the GIAB confident regions, so `*45` cannot be excluded. PharmCAT reports the same two.
+3. **Drug guidance**: CPIC text, strength and population for clopidogrel, statins, NSAIDs, thiopurines and others.
+
+## 5. The QC stage on real caller output
+
+The GIAB truth set is pre-filtered (all PASS). To see QC at work, use raw GATK calls for the same person:
+
+```bash
+pgx fetch 1kgp NA12878                  # ~8 min: the source VCF has 3,202 samples
+pgx analyze -i data/samples/NA12878_1kgp_raw_pgx.vcf.gz
+```
+In `03_quality.json`, look for `FILTERED` (VQSR), `LOW_GQ`, `INSUFFICIENT_DEPTH`, `ALLELE_IMBALANCE` and `UNSUPPORTED` (spanning deletions `*`).
+
+Three genes come back as **NO_CALL** and are flagged as conflicts with PharmCAT. Re-run with the confident BED of the same person and all six genes match PharmCAT:
+
+```bash
+pgx analyze -i data/samples/NA12878_1kgp_raw_pgx.vcf.gz \
+            -b data/references/HG001_GRCh38_v4.2.1_benchmark.bed -o outputs_with_bed
+```
+
+Then benchmark the raw call set against the truth set:
+
+```bash
+pgx benchmark --truth outputs/HG001/normalized.vcf.gz --query outputs/NA12878/qc.vcf.gz \
+              --bed data/references/HG001_GRCh38_v4.2.1_benchmark.bed
+```
+
+## 6. Your own genome
+
+Any GRCh38 VCF works (single- or multi-sample, plain or bgzipped):
+
+```bash
+bgzip -c my.vcf > my.vcf.gz && tabix -p vcf my.vcf.gz      # or let the web UI do it
+pgx analyze -i my.vcf.gz -s MY_SAMPLE [-b my_callable_regions.bed]
+```
+- **gVCF input** is the best option, because reference blocks give real evidence for `0/0`.
+- **A callable BED** from your caller or coverage analysis (e.g. `mosdepth --quantize`) turns `MISSING` positions into `INFERRED_REF`.
+- **`--max-missing 0.8`** relaxes the no-call threshold if you accept more uncertainty.
+
+## 7. Web UI and API
+
+```bash
+pgx serve        # http://127.0.0.1:8000  ·  API docs at /docs
+```
+- **Public genome:** choose a GIAB sample (HG001 to HG005) or any 1000 Genomes ID (e.g. `HG00096`, `NA19240`) and watch the job move through the stages.
+- **Upload VCF:** upload a VCF and optional BED.
+- **Inspect results:** click a gene to see its evidence variants, and filter the drug guidance by drug or gene.
+
+```bash
+curl -X POST localhost:8000/api/runs/public -H 'Content-Type: application/json' \
+     -d '{"source":"giab","sample":"HG003"}'
+curl localhost:8000/api/runs/<job_id>
+curl localhost:8000/api/samples/HG003/findings | jq '.genes[] | {gene, diplotypes, phenotype}'
+```
+
+## 8. Optional: LLM explanations
+
+```bash
+export ANTHROPIC_API_KEY=...            # PGX_LLM_MODEL to override the model
+pgx analyze -i ... --explain llm
+```
+The model receives only the computed findings. Its JSON answer is validated before use: it must not name unknown star alleles, phenotypes that differ from the computed ones, or doses. A gene whose explanation fails validation gets the deterministic template, and the reason is shown in the report.

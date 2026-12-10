@@ -1,0 +1,11 @@
+# Stage 3 QC thresholds.
+# These are teaching defaults, NOT clinically validated cut-offs. Real thresholds
+# depend on sequencing technology, coverage and variant caller.
+quality_control:
+  require_pass_filter: true      # site-level FILTER must be PASS (VQSR / hard filters)
+  min_qual: 30                   # site QUAL; applied only to non-reference genotypes
+  min_depth: 10                  # FORMAT/DP for the sample
+  min_genotype_quality: 20       # FORMAT/GQ for the sample (applies to 0/0 calls too)
+  heterozygous_allele_balance:   # ALT / (REF + ALT) from FORMAT/AD, het calls only
+    min: 0.25
+    max: 0.75

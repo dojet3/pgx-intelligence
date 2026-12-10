@@ -1,0 +1,1738 @@
+{
+  "formatVersion": "2",
+  "source": "CLINPGX",
+  "version": "2026-07-13-11-40",
+  "modificationDate": "2026-06-06T00:04:34.543Z",
+  "gene": "NUDT15",
+  "orientation": null,
+  "chromosome": "chr13",
+  "genomeBuild": "GRCh38.p14",
+  "refSeqChromosomeId": "NC_000013.11",
+  "variants": [
+    {
+      "chromosome": "chr13",
+      "position": 48037748,
+      "cpicPosition": 48037748,
+      "rsid": "rs769369441",
+      "chromosomeHgvsName": "g.48037748T>C",
+      "cpicAlleles": [
+        "C",
+        "T"
+      ],
+      "cpicToVcfAlleleMap": {
+        "C": "C",
+        "T": "T"
+      },
+      "ref": "T",
+      "alts": [
+        "C"
+      ]
+    },
+    {
+      "chromosome": "chr13",
+      "position": 48037749,
+      "cpicPosition": 48037749,
+      "rsid": null,
+      "chromosomeHgvsName": "g.48037749G>C",
+      "cpicAlleles": [
+        "C",
+        "G"
+      ],
+      "cpicToVcfAlleleMap": {
+        "C": "C",
+        "G": "G"
+      },
+      "ref": "G",
+      "alts": [
+        "C"
+      ]
+    },
+    {
+      "chromosome": "chr13",
+      "position": 48037782,
+      "cpicPosition": 48037784,
+      "rsid": "rs746071566",
+      "chromosomeHgvsName": "g.48037784GAGTCG[2]; g.48037784GAGTCG[4]",
+      "cpicAlleles": [
+        "GAGTCG(2)",
+        "GAGTCG(3)",
+        "GAGTCG(3) or GAGTCG(4)",
+        "GAGTCG(4)"
+      ],
+      "cpicToVcfAlleleMap": {
+        "GAGTCG(3)": "AGGAGTC",
+        "GAGTCG(4)": "AGGAGTCGGAGTC",
+        "GAGTCG(2)": "A"
+      },
+      "ref": "AGGAGTC",
+      "alts": [
+        "A",
+        "AGGAGTCGGAGTC"
+      ]
+    },
+    {
+      "chromosome": "chr13",
+      "position": 48037798,
+      "cpicPosition": 48037798,
+      "rsid": "rs186364861",
+      "chromosomeHgvsName": "g.48037798G>A",
+      "cpicAlleles": [
+        "A",
+        "G"
+      ],
+      "cpicToVcfAlleleMap": {
+        "A": "A",
+        "G": "G"
+      },
+      "ref": "G",
+      "alts": [
+        "A"
+      ]
+    },
+    {
+      "chromosome": "chr13",
+      "position": 48037825,
+      "cpicPosition": 48037826,
+      "rsid": "rs777311140",
+      "chromosomeHgvsName": "g.48037826_48037827insCGGG",
+      "cpicAlleles": [
+        "del",
+        "insCGGG"
+      ],
+      "cpicToVcfAlleleMap": {
+        "insCGGG": "CGCGG",
+        "del": "C"
+      },
+      "ref": "C",
+      "alts": [
+        "CGCGG"
+      ]
+    },
+    {
+      "chromosome": "chr13",
+      "position": 48037834,
+      "cpicPosition": 48037834,
+      "rsid": "rs1202487323",
+      "chromosomeHgvsName": "g.48037834C>T",
+      "cpicAlleles": [
+        "C",
+        "T"
+      ],
+      "cpicToVcfAlleleMap": {
+        "C": "C",
+        "T": "T"
+      },
+      "ref": "C",
+      "alts": [
+        "T"
+      ]
+    },
+    {
+      "chromosome": "chr13",
+      "position": 48037845,
+      "cpicPosition": 48037845,
+      "rsid": "rs150241065",
+      "chromosomeHgvsName": "g.48037845G>T",
+      "cpicAlleles": [
+        "G",
+        "T"
+      ],
+      "cpicToVcfAlleleMap": {
+        "T": "T",
+        "G": "G"
+      },
+      "ref": "G",
+      "alts": [
+        "T"
+      ]
+    },
+    {
+      "chromosome": "chr13",
+      "position": 48037847,
+      "cpicPosition": 48037847,
+      "rsid": "rs766023281",
+      "chromosomeHgvsName": "g.48037847G>C",
+      "cpicAlleles": [
+        "C",
+        "G"
+      ],
+      "cpicToVcfAlleleMap": {
+        "C": "C",
+        "G": "G"
+      },
+      "ref": "G",
+      "alts": [
+        "C"
+      ]
+    },
+    {
+      "chromosome": "chr13",
+      "position": 48037849,
+      "cpicPosition": 48037849,
+      "rsid": null,
+      "chromosomeHgvsName": "g.48037849A>G",
+      "cpicAlleles": [
+        "A",
+        "G"
+      ],
+      "cpicToVcfAlleleMap": {
+        "A": "A",
+        "G": "G"
+      },
+      "ref": "A",
+      "alts": [
+        "G"
+      ]
+    },
+    {
+      "chromosome": "chr13",
+      "position": 48037852,
+      "cpicPosition": 48037852,
+      "rsid": "rs753319151",
+      "chromosomeHgvsName": "g.48037852G>T",
+      "cpicAlleles": [
+        "G",
+        "T"
+      ],
+      "cpicToVcfAlleleMap": {
+        "T": "T",
+        "G": "G"
+      },
+      "ref": "G",
+      "alts": [
+        "T"
+      ]
+    },
+    {
+      "chromosome": "chr13",
+      "position": 48037885,
+      "cpicPosition": 48037885,
+      "rsid": "rs1950545307",
+      "chromosomeHgvsName": "g.48037885G>A",
+      "cpicAlleles": [
+        "A",
+        "G"
+      ],
+      "cpicToVcfAlleleMap": {
+        "A": "A",
+        "G": "G"
+      },
+      "ref": "G",
+      "alts": [
+        "A"
+      ]
+    },
+    {
+      "chromosome": "chr13",
+      "position": 48037902,
+      "cpicPosition": 48037902,
+      "rsid": "rs149436418",
+      "chromosomeHgvsName": "g.48037902C>G",
+      "cpicAlleles": [
+        "C",
+        "G"
+      ],
+      "cpicToVcfAlleleMap": {
+        "C": "C",
+        "G": "G"
+      },
+      "ref": "C",
+      "alts": [
+        "G"
+      ]
+    },
+    {
+      "chromosome": "chr13",
+      "position": 48040977,
+      "cpicPosition": 48040982,
+      "rsid": "rs1457579126",
+      "chromosomeHgvsName": "g.48040982del",
+      "cpicAlleles": [
+        "A",
+        "delA"
+      ],
+      "cpicToVcfAlleleMap": {
+        "A": "GA",
+        "delA": "G"
+      },
+      "ref": "GA",
+      "alts": [
+        "G"
+      ]
+    },
+    {
+      "chromosome": "chr13",
+      "position": 48041103,
+      "cpicPosition": 48041104,
+      "rsid": "rs761191455",
+      "chromosomeHgvsName": "g.48041104dup",
+      "cpicAlleles": [
+        "G",
+        "GG"
+      ],
+      "cpicToVcfAlleleMap": {
+        "GG": "TG",
+        "G": "T"
+      },
+      "ref": "T",
+      "alts": [
+        "TG"
+      ]
+    },
+    {
+      "chromosome": "chr13",
+      "position": 48041113,
+      "cpicPosition": 48041113,
+      "rsid": "rs1368252918",
+      "chromosomeHgvsName": "g.48041113G>T",
+      "cpicAlleles": [
+        "G",
+        "T"
+      ],
+      "cpicToVcfAlleleMap": {
+        "T": "T",
+        "G": "G"
+      },
+      "ref": "G",
+      "alts": [
+        "T"
+      ]
+    },
+    {
+      "chromosome": "chr13",
+      "position": 48045690,
+      "cpicPosition": 48045690,
+      "rsid": "rs768324690",
+      "chromosomeHgvsName": "g.48045690C>G",
+      "cpicAlleles": [
+        "C",
+        "G"
+      ],
+      "cpicToVcfAlleleMap": {
+        "C": "C",
+        "G": "G"
+      },
+      "ref": "C",
+      "alts": [
+        "G"
+      ]
+    },
+    {
+      "chromosome": "chr13",
+      "position": 48045714,
+      "cpicPosition": 48045714,
+      "rsid": "rs1185228044",
+      "chromosomeHgvsName": "g.48045714G>C",
+      "cpicAlleles": [
+        "C",
+        "G"
+      ],
+      "cpicToVcfAlleleMap": {
+        "C": "C",
+        "G": "G"
+      },
+      "ref": "G",
+      "alts": [
+        "C"
+      ]
+    },
+    {
+      "chromosome": "chr13",
+      "position": 48045719,
+      "cpicPosition": 48045719,
+      "rsid": "rs116855232",
+      "chromosomeHgvsName": "g.48045719C>T",
+      "cpicAlleles": [
+        "C",
+        "T"
+      ],
+      "cpicToVcfAlleleMap": {
+        "C": "C",
+        "T": "T"
+      },
+      "ref": "C",
+      "alts": [
+        "T"
+      ]
+    },
+    {
+      "chromosome": "chr13",
+      "position": 48045720,
+      "cpicPosition": 48045720,
+      "rsid": "rs147390019",
+      "chromosomeHgvsName": "g.48045720G>A",
+      "cpicAlleles": [
+        "A",
+        "G"
+      ],
+      "cpicToVcfAlleleMap": {
+        "A": "A",
+        "G": "G"
+      },
+      "ref": "G",
+      "alts": [
+        "A"
+      ]
+    },
+    {
+      "chromosome": "chr13",
+      "position": 48045771,
+      "cpicPosition": 48045771,
+      "rsid": "rs139551410",
+      "chromosomeHgvsName": "g.48045771T>A",
+      "cpicAlleles": [
+        "A",
+        "T"
+      ],
+      "cpicToVcfAlleleMap": {
+        "A": "A",
+        "T": "T"
+      },
+      "ref": "T",
+      "alts": [
+        "A"
+      ]
+    }
+  ],
+  "namedAlleles": [
+    {
+      "name": "*1",
+      "id": "PA166131619",
+      "alleles": [
+        "T",
+        "G",
+        "AGGAGTC",
+        "G",
+        "C",
+        "C",
+        "G",
+        "G",
+        "A",
+        "G",
+        "G",
+        "C",
+        "GA",
+        "T",
+        "G",
+        "C",
+        "G",
+        "C",
+        "G",
+        "T"
+      ],
+      "cpicAlleles": [
+        "T",
+        "G",
+        "GAGTCG(3)",
+        "G",
+        "del",
+        "C",
+        "G",
+        "G",
+        "A",
+        "G",
+        "G",
+        "C",
+        "A",
+        "G",
+        "G",
+        "C",
+        "G",
+        "C",
+        "G",
+        "T"
+      ],
+      "reference": true,
+      "structuralVariant": false,
+      "corePositions": [],
+      "score": 20,
+      "numCombinations": 0,
+      "numPartials": 0
+    },
+    {
+      "name": "*3",
+      "id": "PA166131621",
+      "alleles": [
+        null,
+        null,
+        "AGGAGTC or AGGAGTCGGAGTC",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "T",
+        null,
+        null
+      ],
+      "cpicAlleles": [
+        null,
+        null,
+        "GAGTCG(3) or GAGTCG(4)",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "T",
+        null,
+        null
+      ],
+      "reference": false,
+      "structuralVariant": false,
+      "corePositions": [
+        48037782,
+        48045719
+      ],
+      "score": 2,
+      "numCombinations": 0,
+      "numPartials": 0
+    },
+    {
+      "name": "*4",
+      "id": "PA166131622",
+      "alleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "A",
+        null
+      ],
+      "cpicAlleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "A",
+        null
+      ],
+      "reference": false,
+      "structuralVariant": false,
+      "corePositions": [
+        48045720
+      ],
+      "score": 1,
+      "numCombinations": 0,
+      "numPartials": 0
+    },
+    {
+      "name": "*5",
+      "id": "PA166131623",
+      "alleles": [
+        null,
+        null,
+        null,
+        "A",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "cpicAlleles": [
+        null,
+        null,
+        null,
+        "A",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "reference": false,
+      "structuralVariant": false,
+      "corePositions": [
+        48037798
+      ],
+      "score": 1,
+      "numCombinations": 0,
+      "numPartials": 0
+    },
+    {
+      "name": "*6",
+      "id": "PA166151814",
+      "alleles": [
+        null,
+        null,
+        "AGGAGTCGGAGTC",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "cpicAlleles": [
+        null,
+        null,
+        "GAGTCG(4)",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "reference": false,
+      "structuralVariant": false,
+      "corePositions": [
+        48037782
+      ],
+      "score": 1,
+      "numCombinations": 0,
+      "numPartials": 0
+    },
+    {
+      "name": "*7",
+      "id": "PA166215985",
+      "alleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "C",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "cpicAlleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "C",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "reference": false,
+      "structuralVariant": false,
+      "corePositions": [
+        48037847
+      ],
+      "score": 1,
+      "numCombinations": 0,
+      "numPartials": 0
+    },
+    {
+      "name": "*8",
+      "id": "PA166215986",
+      "alleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "G",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "cpicAlleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "G",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "reference": false,
+      "structuralVariant": false,
+      "corePositions": [
+        48037849
+      ],
+      "score": 1,
+      "numCombinations": 0,
+      "numPartials": 0
+    },
+    {
+      "name": "*9",
+      "id": "PA166215987",
+      "alleles": [
+        null,
+        null,
+        "A",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "cpicAlleles": [
+        null,
+        null,
+        "GAGTCG(2)",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "reference": false,
+      "structuralVariant": false,
+      "corePositions": [
+        48037782
+      ],
+      "score": 1,
+      "numCombinations": 0,
+      "numPartials": 0
+    },
+    {
+      "name": "*10",
+      "id": "PA166215988",
+      "alleles": [
+        "C",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "cpicAlleles": [
+        "C",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "reference": false,
+      "structuralVariant": false,
+      "corePositions": [
+        48037748
+      ],
+      "score": 1,
+      "numCombinations": 0,
+      "numPartials": 0
+    },
+    {
+      "name": "*11",
+      "id": "PA166215989",
+      "alleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "A",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "cpicAlleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "A",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "reference": false,
+      "structuralVariant": false,
+      "corePositions": [
+        48037885
+      ],
+      "score": 1,
+      "numCombinations": 0,
+      "numPartials": 0
+    },
+    {
+      "name": "*12",
+      "id": "PA166215990",
+      "alleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "G",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "cpicAlleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "G",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "reference": false,
+      "structuralVariant": false,
+      "corePositions": [
+        48037902
+      ],
+      "score": 1,
+      "numCombinations": 0,
+      "numPartials": 0
+    },
+    {
+      "name": "*13",
+      "id": "PA166215991",
+      "alleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "TG",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "cpicAlleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "GG",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "reference": false,
+      "structuralVariant": false,
+      "corePositions": [
+        48041103
+      ],
+      "score": 1,
+      "numCombinations": 0,
+      "numPartials": 0
+    },
+    {
+      "name": "*14",
+      "id": "PA166215992",
+      "alleles": [
+        null,
+        null,
+        null,
+        null,
+        "CGCGG",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "cpicAlleles": [
+        null,
+        null,
+        null,
+        null,
+        "insCGGG",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "reference": false,
+      "structuralVariant": false,
+      "corePositions": [
+        48037825
+      ],
+      "score": 1,
+      "numCombinations": 0,
+      "numPartials": 0
+    },
+    {
+      "name": "*15",
+      "id": "PA166215993",
+      "alleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "A"
+      ],
+      "cpicAlleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "A"
+      ],
+      "reference": false,
+      "structuralVariant": false,
+      "corePositions": [
+        48045771
+      ],
+      "score": 1,
+      "numCombinations": 0,
+      "numPartials": 0
+    },
+    {
+      "name": "*16",
+      "id": "PA166215994",
+      "alleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        "T",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "cpicAlleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        "T",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "reference": false,
+      "structuralVariant": false,
+      "corePositions": [
+        48037834
+      ],
+      "score": 1,
+      "numCombinations": 0,
+      "numPartials": 0
+    },
+    {
+      "name": "*17",
+      "id": "PA166215995",
+      "alleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "T",
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "cpicAlleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "T",
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "reference": false,
+      "structuralVariant": false,
+      "corePositions": [
+        48041113
+      ],
+      "score": 1,
+      "numCombinations": 0,
+      "numPartials": 0
+    },
+    {
+      "name": "*18",
+      "id": "PA166215996",
+      "alleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "G",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "cpicAlleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "delA",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "reference": false,
+      "structuralVariant": false,
+      "corePositions": [
+        48040977
+      ],
+      "score": 1,
+      "numCombinations": 0,
+      "numPartials": 0
+    },
+    {
+      "name": "*19",
+      "id": "PA166215997",
+      "alleles": [
+        null,
+        "C",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "cpicAlleles": [
+        null,
+        "C",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "reference": false,
+      "structuralVariant": false,
+      "corePositions": [
+        48037749
+      ],
+      "score": 1,
+      "numCombinations": 0,
+      "numPartials": 0
+    },
+    {
+      "name": "*20",
+      "id": "PA166224163",
+      "alleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "G",
+        null,
+        null,
+        null,
+        null
+      ],
+      "cpicAlleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "G",
+        null,
+        null,
+        null,
+        null
+      ],
+      "reference": false,
+      "structuralVariant": false,
+      "corePositions": [
+        48045690
+      ],
+      "score": 1,
+      "numCombinations": 0,
+      "numPartials": 0
+    },
+    {
+      "name": "*21",
+      "id": "PA166367462",
+      "alleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "C",
+        null,
+        null,
+        null
+      ],
+      "cpicAlleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "C",
+        null,
+        null,
+        null
+      ],
+      "reference": false,
+      "structuralVariant": false,
+      "corePositions": [
+        48045714
+      ],
+      "score": 1,
+      "numCombinations": 0,
+      "numPartials": 0
+    },
+    {
+      "name": "*22",
+      "id": "PA166443023",
+      "alleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "T",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "cpicAlleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "T",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "reference": false,
+      "structuralVariant": false,
+      "corePositions": [
+        48037845
+      ],
+      "score": 1,
+      "numCombinations": 0,
+      "numPartials": 0
+    },
+    {
+      "name": "*23",
+      "id": "PA166443024",
+      "alleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "T",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "cpicAlleles": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        "T",
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "reference": false,
+      "structuralVariant": false,
+      "corePositions": [
+        48037852
+      ],
+      "score": 1,
+      "numCombinations": 0,
+      "numPartials": 0
+    }
+  ],
+  "singularVariants": [
+    48037748,
+    48037749,
+    48037798,
+    48037825,
+    48037834,
+    48037845,
+    48037847,
+    48037849,
+    48037852,
+    48037885,
+    48037902,
+    48040977,
+    48041103,
+    48041113,
+    48045690,
+    48045714,
+    48045720,
+    48045771
+  ],
+  "positionToAlleles": {
+    "48037748": [
+      "*10"
+    ],
+    "48037749": [
+      "*19"
+    ],
+    "48037782": [
+      "*3",
+      "*6",
+      "*9"
+    ],
+    "48037798": [
+      "*5"
+    ],
+    "48037825": [
+      "*14"
+    ],
+    "48037834": [
+      "*16"
+    ],
+    "48037845": [
+      "*22"
+    ],
+    "48037847": [
+      "*7"
+    ],
+    "48037849": [
+      "*8"
+    ],
+    "48037852": [
+      "*23"
+    ],
+    "48037885": [
+      "*11"
+    ],
+    "48037902": [
+      "*12"
+    ],
+    "48040977": [
+      "*18"
+    ],
+    "48041103": [
+      "*13"
+    ],
+    "48041113": [
+      "*17"
+    ],
+    "48045690": [
+      "*20"
+    ],
+    "48045714": [
+      "*21"
+    ],
+    "48045719": [
+      "*3"
+    ],
+    "48045720": [
+      "*4"
+    ],
+    "48045771": [
+      "*15"
+    ]
+  },
+  "positionToLocus": {
+    "48037748": 0,
+    "48037749": 1,
+    "48037782": 2,
+    "48037798": 3,
+    "48037825": 4,
+    "48037834": 5,
+    "48037845": 6,
+    "48037847": 7,
+    "48037849": 8,
+    "48037852": 9,
+    "48037885": 10,
+    "48037902": 11,
+    "48040977": 12,
+    "48041103": 13,
+    "48041113": 14,
+    "48045690": 15,
+    "48045714": 16,
+    "48045719": 17,
+    "48045720": 18,
+    "48045771": 19
+  },
+  "hiddenCoreAlleles": [],
+  "suballelesMap": {}
+}

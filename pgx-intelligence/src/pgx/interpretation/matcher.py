@@ -1,0 +1,201 @@
+"""Stage 6a - our own star-allele matcher (a transparent, simplified re-implementation
+of the idea behind PharmCAT's Named Allele Matcher).
+
+Algorithm
+1. Build the sample's genotype at every definition position (stage 4 calls).
+2. Unphased VCF: enumerate every way to split the heterozygous positions into two
+   haplotypes (2^(h-1) phasings; the first het is fixed to avoid mirror duplicates).
+3. Match each haplotype against every named allele. Allele semantics follow the
+   PharmVar/CPIC tables: a blank (null) cell means "reference genome base".
+   Missing positions act as wildcards but are recorded.
+4. Score = number of specified, *observed* definition positions of each allele
+   (missing positions are dropped from all definitions, as in PharmCAT). Highest-scoring diplotypes win; other valid phasings are kept
+   as alternatives so phase uncertainty is visible.
+5. Phenotype from the CPIC diplotype table (function or activity score).
+"""
+from __future__ import annotations
+
+import itertools
+import re
+from collections import Counter
+
+from pydantic import BaseModel, Field
+
+from ..targets import CALLED, GeneTargets
+
+IUPAC = {"R": "AG", "Y": "CT", "S": "CG", "W": "AT", "K": "GT", "M": "AC",
+         "B": "CGT", "D": "AGT", "H": "ACT", "V": "ACG", "N": "ACGT"}
+MAX_HETS = 14
+MAX_MISSING_FRACTION = 0.5   # stricter than PharmCAT on purpose: no call when most positions are unknown
+
+
+class Diplotype(BaseModel):
+    name: str
+    allele1: str
+    allele2: str
+    score: int
+    function1: str | None = None
+    function2: str | None = None
+    phenotype: str | None = None
+    activity_score: str | None = None
+    lookup_key: str | None = None
+
+
+class GeneResult(BaseModel):
+    gene: str
+    status: str                     # CALLED | CALLED_WITH_MISSING | AMBIGUOUS | NO_CALL
+    diplotypes: list[Diplotype] = Field(default_factory=list)
+    alternatives: list[str] = Field(default_factory=list)
+    heterozygous_positions: int = 0
+    missing_positions: list[int] = Field(default_factory=list)
+    alleles_not_excluded: list[str] = Field(default_factory=list)
+    messages: list[str] = Field(default_factory=list)
+
+
+def short_name(diplotype: str) -> str:
+    """'rs9923231 reference (C)/rs9923231 variant (T)' -> 'rs9923231 C/T'; star alleles unchanged."""
+    m = re.findall(r"^(rs\d+) \w+ \((\w+)\)$", diplotype.split("/")[0]), \
+        [re.search(r"\((\w+)\)", x) for x in diplotype.split("/")]
+    if m[0] and all(m[1]):
+        return f"{m[0][0][0]} {'/'.join(x.group(1) for x in m[1])}"
+    return diplotype
+
+
+def allele_matches(observed: str, expected: str) -> bool:
+    options = [e.strip() for e in expected.split(" or ")]
+    for e in options:
+        if observed == e:
+            return True
+        if len(e) == 1 and e in IUPAC and observed in IUPAC[e]:
+            return True
+    return False
+
+
+class GeneDefinition:
+    def __init__(self, translation: dict, phenotype: dict | None):
+        self.gene = translation["gene"]
+        self.positions = [v["position"] for v in translation["variants"]]
+        self.ref = {v["position"]: v["ref"] for v in translation["variants"]}
+        self.alleles = []
+        for a in translation["namedAlleles"]:
+            expected = {p: (x if x is not None else self.ref[p])
+                        for p, x in zip(self.positions, a["alleles"])}
+            defining = {p for p, x in zip(self.positions, a["alleles"]) if x is not None}
+            self.alleles.append((a["name"], expected, a.get("score") or len(defining), defining,
+                                 a.get("reference", False)))
+        self.phenotype = phenotype
+        self.suballeles = translation.get("suballelesMap") or {}   # e.g. *45.002 -> *45
+        self.order = {a["name"]: i for i, a in enumerate(translation["namedAlleles"])}
+
+    def best_matches(self, hap: dict[int, str | None]) -> list[tuple[str, int]]:
+        hits = []
+        observed = {p for p, obs in hap.items() if obs is not None}
+        for name, expected, _, defining, is_ref in self.alleles:
+            if all(obs is None or allele_matches(obs, expected[p]) for p, obs in hap.items()):
+                # PharmCAT-style: missing positions are removed from every definition,
+                # so they neither help nor hurt the score.
+                score = len((set(self.positions) if is_ref else defining) & observed)
+                hits.append((name, score))
+        if not hits:
+            return []
+        top = max(s for _, s in hits)
+        return [(n, s) for n, s in hits if s == top]
+
+    def function(self, allele: str) -> str | None:
+        return (self.phenotype or {}).get("haplotypes", {}).get(allele)
+
+    def lookup(self, a1: str, a2: str) -> dict | None:
+        if not self.phenotype:
+            return None
+        key = Counter([a1, a2])
+        for d in self.phenotype["diplotypes"]:
+            if Counter(d["diplotypekey"]) == key:
+                return d
+        return None
+
+
+def _sort_pair(defn: GeneDefinition, a: str, b: str) -> tuple[str, str]:
+    return tuple(sorted((a, b), key=lambda x: (defn.order.get(x, 999), x)))
+
+
+def match_gene(defn: GeneDefinition, targets: GeneTargets,
+               max_missing_fraction: float = MAX_MISSING_FRACTION) -> GeneResult:
+    res = GeneResult(gene=defn.gene, status="NO_CALL")
+    genotype: dict[int, list[str] | None] = {}
+    for c in targets.calls:
+        genotype[c.position] = c.alleles if c.source in CALLED and c.alleles else None
+        if c.source not in CALLED:
+            res.missing_positions.append(c.position)
+
+    hets = [p for p, g in genotype.items() if g and g[0] != g[1]]
+    res.heterozygous_positions = len(hets)
+    if len(res.missing_positions) > max_missing_fraction * len(defn.positions):
+        res.messages.append(f"{len(res.missing_positions)}/{len(defn.positions)} positions "
+                            "missing - too little data to call this gene")
+        return res
+    if len(hets) > MAX_HETS:
+        res.messages.append(f"{len(hets)} heterozygous positions - phasing search too large")
+        return res
+
+    candidates: dict[tuple[str, str], int] = {}
+    flips = [()] if not hets else [(0,) + rest for rest in itertools.product((0, 1), repeat=len(hets) - 1)]
+    for flip in flips:
+        h1, h2 = {}, {}
+        for p, g in genotype.items():
+            if g is None:
+                h1[p] = h2[p] = None
+            elif p in hets:
+                i = flip[hets.index(p)]
+                h1[p], h2[p] = g[i], g[1 - i]
+            else:
+                h1[p] = h2[p] = g[0]
+        m1, m2 = defn.best_matches(h1), defn.best_matches(h2)
+        for (a, s1), (b, s2) in itertools.product(m1, m2):
+            a, b = defn.suballeles.get(a, a), defn.suballeles.get(b, b)
+            pair = _sort_pair(defn, a, b)
+            candidates[pair] = max(candidates.get(pair, 0), s1 + s2)
+
+    if not candidates:
+        res.messages.append("No combination of known alleles explains the observed genotypes "
+                            "(possible novel allele)")
+        return res
+
+    top = max(candidates.values())
+    for (a, b), score in sorted(candidates.items(), key=lambda kv: -kv[1]):
+        name = f"{a}/{b}"
+        if score != top:
+            res.alternatives.append(f"{name} (score {score})")
+            continue
+        d = Diplotype(name=name, allele1=a, allele2=b, score=score,
+                      function1=defn.function(a), function2=defn.function(b))
+        row = defn.lookup(a, b)
+        if row:
+            d.phenotype, d.activity_score, d.lookup_key = (row.get("phenotype"),
+                                                           row.get("activityScore"),
+                                                           row.get("lookupkey"))
+        elif defn.phenotype is None:                 # single-SNP gene such as VKORC1
+            d.lookup_key = name
+            d.phenotype = short_name(name)
+        res.diplotypes.append(d)
+
+    # alleles whose defining positions were not observed could still be present
+    missing = set(res.missing_positions)
+    called = {x for d in res.diplotypes for x in (d.allele1, d.allele2)}
+    res.alleles_not_excluded = sorted({defn.suballeles.get(n, n) for n, _, _, defining, is_ref
+                                       in defn.alleles
+                                       if not is_ref and defining & missing} - called)
+
+    phenotypes = {d.phenotype for d in res.diplotypes}
+    if len(phenotypes) > 1:
+        res.status = "AMBIGUOUS"
+        res.messages.append("Top-scoring diplotypes imply different phenotypes")
+    elif res.missing_positions:
+        res.status = "CALLED_WITH_MISSING"
+        res.messages.append(f"{len(res.missing_positions)} definition positions not called; "
+                            f"{len(res.alleles_not_excluded)} alleles could not be excluded")
+    else:
+        res.status = "CALLED"
+    if res.alternatives:
+        res.messages.append("Unphased data: other phasings give lower-scoring diplotypes "
+                            "(listed as alternatives)")
+    return res

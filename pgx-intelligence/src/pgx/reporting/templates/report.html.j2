@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PGx Intelligence report - {{ f.sample }}</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6472; --line:#e3e6eb; --bg:#f7f8fa; --card:#fff;
+          --ok:#1f7a4d; --okbg:#e6f4ec; --warn:#8a5a00; --warnbg:#fdf3dc; --bad:#a32d2d; --badbg:#fcebeb;
+          --accent:#3b4fa8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:#1d2433; color:#fff; padding:28px 40px; }
+  header h1 { margin:0 0 4px; font-size:24px; font-weight:600; }
+  header p { margin:0; color:#c9cfdb; }
+  main { max-width:1180px; margin:0 auto; padding:24px 40px 60px; }
+  .banner { background:var(--badbg); color:var(--bad); border:1px solid #f0c4c4; padding:10px 14px; border-radius:8px; margin-bottom:20px; font-weight:500; }
+  .tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:24px; }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .tile .k { color:var(--muted); font-size:13px; } .tile .v { font-size:26px; font-weight:600; }
+  h2 { font-size:19px; margin:32px 0 12px; } h3 { font-size:16px; margin:0 0 8px; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; font-size:14px; }
+  th { background:#eef0f4; font-weight:600; font-size:13px; color:#38404d; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:600; }
+  .CALLED, .yes { background:var(--okbg); color:var(--ok); }
+  .CALLED_WITH_MISSING, .AMBIGUOUS { background:var(--warnbg); color:var(--warn); }
+  .NO_CALL, .no { background:var(--badbg); color:var(--bad); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:14px; }
+  .muted { color:var(--muted); } .small { font-size:13px; }
+  code { background:#eef0f4; padding:1px 5px; border-radius:4px; font-size:13px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .explain { border-left:3px solid var(--accent); padding:6px 12px; margin:10px 0; background:#f3f5fc; }
+  ul { margin:6px 0; padding-left:20px; }
+  footer { color:var(--muted); font-size:12px; margin-top:40px; }
+  @media (max-width:800px) { .tiles,.grid2 { grid-template-columns:1fr 1fr; } main,header{padding:18px;} }
+</style>
+</head>
+<body>
+<header>
+  <h1>PGx Intelligence - pharmacogenomic research report</h1>
+  <p>Sample <b>{{ f.sample }}</b> &middot; {{ f.provenance.get('genome_build','GRCh38') }} &middot; generated {{ f.generated_at }} &middot; pipeline v{{ f.pipeline_version }}</p>
+</header>
+<main>
+  <div class="banner">RESEARCH USE ONLY - this report is not clinically validated and must not be used to make treatment decisions.</div>
+
+  {% set called = f.genes|selectattr('diplotypes')|list %}
+  {% set concordant = f.genes|selectattr('concordant_with_pharmcat')|list %}
+  <div class="tiles">
+    <div class="tile"><div class="k">Genes analysed</div><div class="v">{{ f.genes|length }}</div></div>
+    <div class="tile"><div class="k">Genes called</div><div class="v">{{ called|length }}</div></div>
+    <div class="tile"><div class="k">Concordant with PharmCAT</div><div class="v">{{ concordant|length }} / {{ f.genes|length }}</div></div>
+    <div class="tile"><div class="k">CPIC recommendations matched</div><div class="v">{{ f.drug_guidance.matched|length }}</div></div>
+  </div>
+
+  <h2>Pharmacogenomic findings</h2>
+  <table>
+    <tr><th>Gene</th><th>Diplotype</th><th>Phenotype</th><th>Status</th><th>PharmCAT</th><th>Positions called</th></tr>
+    {% for g in f.genes %}
+    <tr>
+      <td><b>{{ g.gene }}</b></td>
+      <td>{{ g.diplotypes|map('short')|join(' or ') if g.diplotypes else '-' }}</td>
+      <td>{{ g.phenotype or '-' }}{% if g.activity_score %} <span class="muted small">(AS {{ g.activity_score }})</span>{% endif %}</td>
+      <td><span class="pill {{ g.status }}">{{ g.status }}</span></td>
+      <td>{% if g.concordant_with_pharmcat is none %}<span class="muted">not run</span>{% else %}<span class="pill {{ 'yes' if g.concordant_with_pharmcat else 'no' }}">{{ 'agrees' if g.concordant_with_pharmcat else 'differs' }}</span> <span class="small muted">{{ g.pharmcat_diplotypes|map('short')|join(', ') if g.pharmcat_diplotypes else 'no call' }}</span>{% endif %}</td>
+      {% set s = g.position_sources %}
+      <td class="small">{{ s.get('OBSERVED',0) + s.get('REF_CALL',0) + s.get('INFERRED_REF',0) }} / {{ g.positions_total }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% if f.conflicts %}<div class="card" style="margin-top:12px;border-color:#f0c4c4"><h3>Conflicts with PharmCAT (kept, not resolved)</h3><ul>{% for c in f.conflicts %}<li>{{ c }}</li>{% endfor %}</ul></div>{% endif %}
+
+  <h2>Gene details</h2>
+  {% for g in f.genes %}
+  <div class="card">
+    <h3>{{ g.gene }} <span class="pill {{ g.status }}">{{ g.status }}</span></h3>
+    {% set e = f.explanations.get(g.gene) %}
+    {% if e %}<div class="explain"><div>{{ e.summary }}</div><div class="small muted">{{ e.uncertainty }}</div><div class="small muted">Explanation source: {{ e.source }}{% if e.note %} - {{ e.note }}{% endif %}</div></div>{% endif %}
+    <div class="grid2">
+      <div class="small">
+        <b>Allele functions:</b> {% for a, fn in g.allele_functions.items() %}<code>{{ a }}</code> {{ fn or 'n/a' }}{% if not loop.last %}, {% endif %}{% else %}-{% endfor %}<br>
+        <b>Position evidence:</b> {% for k, v in g.position_sources.items() if v %}{{ k }} {{ v }}{% if not loop.last %} &middot; {% endif %}{% endfor %}<br>
+        {% if g.alternatives %}<b>Alternative phasings:</b> {{ g.alternatives[:4]|join(', ') }}<br>{% endif %}
+        {% if g.alleles_not_excluded %}<b>Alleles not excluded (missing data):</b> {{ g.alleles_not_excluded[:12]|join(', ') }}{% if g.alleles_not_excluded|length > 12 %} ...{% endif %}<br>{% endif %}
+      </div>
+      <div class="small">{% for m in g.messages %}<div class="muted">&bull; {{ m }}</div>{% endfor %}</div>
+    </div>
+    {% if g.evidence_variants %}
+    <table style="margin-top:10px">
+      <tr><th>Position</th><th>rsID</th><th>Genotype</th><th>Evidence</th><th>VEP consequence</th><th>Protein</th><th>gnomAD AF</th><th>ClinVar</th></tr>
+      {% for v in g.evidence_variants %}
+      <tr><td>{{ v.position }}</td><td>{{ v.rsid or '-' }}</td><td>{{ v.genotype|join('/') if v.genotype else '-' }}</td><td class="small">{{ v.source }}</td>
+          <td class="small">{{ v.consequence or '-' }}</td><td class="small">{{ (v.hgvsp or '-').split(':')[-1] }}</td>
+          <td>{{ '%.3f'|format(v.gnomad_af) if v.gnomad_af is not none else '-' }}</td><td class="small">{{ (v.clinvar or '-')[:60] }}</td></tr>
+      {% endfor %}
+    </table>
+    <p class="small muted">VEP consequence describes the molecular effect only; allele function comes from PharmVar/CPIC definitions (e.g. CYP2C19*2 is "synonymous" in VEP but a no-function splice allele).</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+  <h2>CPIC drug guidance</h2>
+  <p class="small muted">Text is quoted from CPIC guideline annotations (via PharmCAT data {{ f.provenance.get('pharmcat_data_version','') }}). Matched on gene phenotype / activity score.</p>
+  <table>
+    <tr><th>Drug</th><th>Genes (lookup)</th><th>Population</th><th>Strength</th><th>Recommendation</th></tr>
+    {% for r in f.drug_guidance.matched|sort(attribute='drug') %}
+    <tr><td><b>{{ r.drug }}</b>{% if r.guideline_url %}<br><a class="small" href="{{ r.guideline_url }}">guideline</a>{% endif %}</td>
+        <td class="small">{% for gname, v in r.genes.items() %}{{ gname }}: {{ v }}<br>{% endfor %}</td>
+        <td class="small">{{ r.population or '-' }}</td><td class="small">{{ r.strength or '-' }}</td>
+        <td class="small">{{ r.text[:420] }}{% if r.text|length > 420 %}...{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+  {% if f.drug_guidance.not_evaluable %}<p class="small muted">Not evaluable: {% for x in f.drug_guidance.not_evaluable %}{{ x.guideline }} (no result for {{ x.genes_without_result|join(', ') }}){% if not loop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+
+  <h2>Data quality</h2>
+  {% set ing = f.quality.get('ingestion', {}) %}{% set qc = f.quality.get('qc', {}) %}{% set nm = f.quality.get('normalization', {}) %}
+  <div class="grid2">
+    <div class="card small">
+      <h3>Input</h3>
+      Build: <b>{{ ing.get('genome_build') }}</b> <span class="muted">({{ ing.get('build_evidence') }})</span><br>
+      gVCF: {{ ing.get('is_gvcf') }} &middot; indexed: {{ ing.get('is_indexed') }} &middot; phased genotypes: {{ ing.get('phased_genotypes') }}<br>
+      Records: {{ ing.get('records_scanned') }} &middot; variant types: {{ ing.get('variant_types') }}<br>
+      Normalisation: {{ nm.get('records_in') }} &rarr; {{ nm.get('records_out') }} records, {{ nm.get('split_records') }} from multiallelic splits, {{ nm.get('realigned_records') }} realigned, {{ nm.get('het_alt_sites') }} het-alt sites, {{ nm.get('ref_mismatches') }} REF mismatches
+    </div>
+    <div class="card small">
+      <h3>Quality control</h3>
+      Status counts: {% for k, v in qc.get('status_counts', {}).items() %}{{ k }} {{ v }}{% if not loop.last %} &middot; {% endif %}{% endfor %}<br>
+      PASS variant genotypes: {{ qc.get('pass_variant_genotypes') }} &middot; Ti/Tv {{ qc.get('ti_tv') }} &middot; het/hom {{ qc.get('het_hom_ratio') }} &middot; call rate {{ qc.get('call_rate') }}<br>
+      <span class="muted">{{ qc.get('notes', [''])[0] }}</span>
+    </div>
+  </div>
+
+  <h2>Limitations</h2>
+  <ul>{% for l in f.limitations %}<li>{{ l }}</li>{% endfor %}</ul>
+
+  <h2>Provenance</h2>
+  <table>{% for k, v in f.provenance.items() %}<tr><th style="width:240px">{{ k }}</th><td class="small"><code>{{ v }}</code></td></tr>{% endfor %}</table>
+  <footer>Generated by PGx Intelligence. Allele definitions, phenotypes and guideline text: PharmCAT / ClinPGx (PharmGKB, CPIC, PharmVar). Annotation: Ensembl VEP.</footer>
+</main>
+</body>
+</html>
