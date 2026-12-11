@@ -28,7 +28,7 @@ PHENO = {"haplotypes": {"*1": "Normal function", "*2": "No function", "*3": "No 
              {"diplotypekey": {"*1": 2}, "phenotype": "Normal Metabolizer", "lookupkey": "NM"},
              {"diplotypekey": {"*1": 1, "*2": 1}, "phenotype": "Intermediate Metabolizer", "lookupkey": "IM"},
              {"diplotypekey": {"*1": 1, "*3": 1}, "phenotype": "Intermediate Metabolizer", "lookupkey": "IM"},
-             {"diplotypekey": {"*2": 1, "*2": 1}, "phenotype": "Poor Metabolizer", "lookupkey": "PM"}]}
+             {"diplotypekey": {"*2": 2}, "phenotype": "Poor Metabolizer", "lookupkey": "PM"}]}
 
 
 def _targets(g100, g200, g300):

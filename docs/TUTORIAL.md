@@ -9,7 +9,7 @@ git clone <this repo> && cd pgx-intelligence
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,api]"
 ./scripts/install_pharmcat.sh      # Java 17+; optional, enables the PharmCAT comparison
-pytest -q                          # should print "34 passed"
+pytest -q                          # should print "53 passed"
 ```
 
 Network access is needed for: Ensembl REST (`rest.ensembl.org`), GIAB (`ftp-trace.ncbi.nlm.nih.gov`), 1000 Genomes (`ftp.1000genomes.ebi.ac.uk`) and GitHub (PharmCAT jar).
@@ -31,7 +31,7 @@ This range-queries only the PGx regions (a few hundred kb) of the 4 GB GIAB VCF 
 
 ```bash
 pgx validate -i data/samples/HG001_giab_pgx.vcf.gz
-cat outputs/HG001/01_ingestion.json
+cat outputs/HG001/01_ingestion.json        # single-stage commands write to outputs/<sample>/
 ```
 
 What to look at:
@@ -66,11 +66,12 @@ EOF
 pgx analyze -i data/samples/HG001_giab_pgx.vcf.gz -b data/references/HG001_GRCh38_v4.2.1_benchmark.bed
 ```
 
-`outputs/HG001/` now contains one file per stage:
+Every full run gets its own folder, `outputs/HG001/runs/<run_id>/`. The file `outputs/HG001/LATEST` names the newest successful run, and `pgx latest HG001` prints its folder. It contains one file per stage:
 
 | File | Open it to see |
 |---|---|
 | `manifest.json` | status and duration of each stage |
+| `01b_subset.json` | how many records were kept from the PGx regions, and whether the index was used |
 | `03_quality.json`, `rejected_calls.tsv` | QC status counts, Ti/Tv, het/hom, every rejected genotype and why |
 | `04_targets.json` | for each defining position: genotype **and evidence source** |
 | `05_annotations.json` | VEP consequence, HGVS, gnomAD AF, ClinVar per variant |
@@ -79,7 +80,7 @@ pgx analyze -i data/samples/HG001_giab_pgx.vcf.gz -b data/references/HG001_GRCh3
 | `findings.json` | the integrated result (single source of truth) |
 | `report.html` | the human-readable report |
 
-Checks to make in `report.html`:
+Checks to make in the run's `report.html` (`pgx latest HG001`):
 1. **CYP2C19 `*1/*2`**: rs4244285 is listed as `synonymous_variant` by VEP, yet `*2` is a no-function allele. Annotation and PGx function are different layers.
 2. **SLCO1B1 `*1/*15 or *1/*45`**: one defining position lies outside the GIAB confident regions, so `*45` cannot be excluded. PharmCAT reports the same two.
 3. **Drug guidance**: CPIC text, strength and population for clopidogrel, statins, NSAIDs, thiopurines and others.
@@ -104,19 +105,31 @@ pgx analyze -i data/samples/NA12878_1kgp_raw_pgx.vcf.gz \
 Then benchmark the raw call set against the truth set:
 
 ```bash
-pgx benchmark --truth outputs/HG001/normalized.vcf.gz --query outputs/NA12878/qc.vcf.gz \
+pgx benchmark --truth "$(pgx latest HG001)/normalized.vcf.gz" --query "$(pgx latest NA12878)/qc.vcf.gz" \
               --bed data/references/HG001_GRCh38_v4.2.1_benchmark.bed
 ```
 
 ## 6. Your own genome
 
-Any GRCh38 VCF works (single- or multi-sample, plain or bgzipped):
+### Supported inputs
+
+| Input | Status |
+|---|---|
+| GRCh38 VCF with `chr`-prefixed contigs, single- or multi-sample, plain or bgzipped, sorted | **Supported** |
+| Indexed (`.tbi`/`.csi`) vs unindexed | Both supported; indexed files are range-queried, unindexed files are streamed once |
+| Variant-only VCF + callable/confident BED | **Supported**; the BED turns absent positions into `INFERRED_REF` |
+| Variant-only VCF without a BED | Supported, but absent positions stay `MISSING` (genes may be no-called) |
+| gVCF | **Accepted, reference blocks not yet used.** Variant records are analysed normally; `<NON_REF>`/`<*>` reference blocks are currently classed as `UNSUPPORTED` and do **not** yet count as evidence for `0/0`. Full reference-block support is planned in an upcoming update. Until then, supply a callable BED as with a variant-only VCF. |
+| GRCh37 / hg19, contigs without `chr` (e.g. `10`), unsorted files | **Rejected** with an explanatory error (build mismatch, rename contigs with `bcftools annotate --rename-chrs`, sort with `bcftools sort`) |
+| BAM/CRAM, structural variants, copy number (needed for CYP2D6) | Not supported |
+
+Any supported VCF can be analysed like this:
 
 ```bash
 bgzip -c my.vcf > my.vcf.gz && tabix -p vcf my.vcf.gz      # or let the web UI do it
 pgx analyze -i my.vcf.gz -s MY_SAMPLE [-b my_callable_regions.bed]
 ```
-- **gVCF input** is the best option, because reference blocks give real evidence for `0/0`.
+- **A callable BED is currently the way to provide reference evidence** for a variant-only VCF or a gVCF (reference-block support is planned).
 - **A callable BED** from your caller or coverage analysis (e.g. `mosdepth --quantize`) turns `MISSING` positions into `INFERRED_REF`.
 - **`--max-missing 0.8`** relaxes the no-call threshold if you accept more uncertainty.
 

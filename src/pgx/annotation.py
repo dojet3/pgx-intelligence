@@ -79,7 +79,7 @@ class Cache:
     @staticmethod
     def _k(v: Variant) -> str:
         p = json.dumps(VEP_PARAMS, sort_keys=True)
-        return hashlib.sha1(f"{v.vep_input}|{p}".encode()).hexdigest()
+        return hashlib.sha256(f"{v.vep_input}|{p}".encode()).hexdigest()
 
     def get(self, v: Variant):
         row = self.db.execute("SELECT v FROM vep WHERE k=?", (self._k(v),)).fetchone()
@@ -175,7 +175,7 @@ def collect_variants(qc_vcf: str | Path, sample: str, gene_regions: dict,
                 gt = rec.samples[sample].get("GT")
                 if not gt or not any(a and a > 0 for a in gt):
                     continue
-                out.append(Variant(chrom=rec.chrom, pos=rec.pos, ref=rec.ref, alt=rec.alts[0],
+                out.append(Variant(chrom=rec.chrom, pos=rec.pos, ref=rec.ref or "", alt=(rec.alts or ("",))[0],
                                    gt="/".join(map(str, gt)), gene_region=gene,
                                    pgx_position=(rec.chrom, rec.pos) in pgx_positions))
     return out

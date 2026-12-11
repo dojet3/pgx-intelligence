@@ -84,7 +84,7 @@ def _prompt(f: Findings) -> str:
 def llm_explanations(f: Findings, model: str | None = None, api_key: str | None = None,
                      timeout: int = 60) -> dict[str, dict]:
     api_key = api_key or os.getenv("ANTHROPIC_API_KEY")
-    model = model or os.getenv("PGX_LLM_MODEL", "claude-sonnet-5-5")
+    model = model or os.getenv("PGX_LLM_MODEL") or "claude-sonnet-5-5"
     out = {g.gene: template_explanation(g) for g in f.genes}
     if not api_key:
         for v in out.values():
@@ -117,5 +117,6 @@ def apply_llm_output(f: Findings, data: dict, model: str, fallback: dict) -> dic
             out[gene] = {**fallback[gene], "note": "LLM text rejected: " + "; ".join(errors)}
         else:
             out[gene] = {"summary": exp.get("summary", ""), "uncertainty": exp.get("uncertainty", ""),
-                         "source": f"llm:{model}", "note": "checked for selected inconsistencies (alleles, phenotypes, doses)"}
+                         "source": f"llm:{model}",
+                         "note": "checked for selected inconsistencies (alleles, phenotypes, doses)"}
     return out

@@ -35,7 +35,7 @@ class QCConfig(BaseModel):
     ab_max: float = 0.75
 
     @classmethod
-    def from_yaml(cls, path: str | Path) -> "QCConfig":
+    def from_yaml(cls, path: str | Path) -> QCConfig:
         q = yaml.safe_load(Path(path).read_text())["quality_control"]
         ab = q.pop("heterozygous_allele_balance", {})
         return cls(**q, ab_min=ab.get("min", 0.25), ab_max=ab.get("max", 0.75))
@@ -112,9 +112,10 @@ def run_qc(input_vcf: str | Path, output_vcf: str | Path, sample: str,
            cfg: QCConfig, rejected_tsv: str | Path | None = None) -> QualityReport:
     input_vcf, output_vcf = Path(input_vcf), Path(output_vcf)
     report = QualityReport(input_path=str(input_vcf), output_path=str(output_vcf), config=cfg)
-    statuses, reasons_all = Counter(), Counter()
+    statuses: Counter[str] = Counter()
+    reasons_all: Counter[str] = Counter()
     called = 0
-    rejected_rows = []
+    rejected_rows: list[list] = []
 
     with pysam.VariantFile(str(input_vcf)) as src, tempfile.TemporaryDirectory() as tmp:
         hdr = src.header
@@ -138,9 +139,9 @@ def run_qc(input_vcf: str | Path, output_vcf: str | Path, sample: str,
                     called += 1
                 if status == "PASS" and gt and any(a and a > 0 for a in gt):
                     report.pass_variant_genotypes += 1
-                    alt = rec.alts[0]
-                    if len(rec.ref) == 1 and len(alt) == 1:
-                        if (rec.ref, alt) in TRANSITIONS:
+                    alt, ref = (rec.alts or ("",))[0], rec.ref or ""
+                    if len(ref) == 1 and len(alt) == 1:
+                        if (ref, alt) in TRANSITIONS:
                             report.snv_transitions += 1
                         else:
                             report.snv_transversions += 1
@@ -151,9 +152,9 @@ def run_qc(input_vcf: str | Path, output_vcf: str | Path, sample: str,
                             report.het += 1
                 elif status != "PASS" and gt and any(a and a > 0 for a in gt):
                     call = rec.samples[sample]
-                    rejected_rows.append([rec.chrom, rec.pos, rec.ref, rec.alts[0],
-                                          "/".join(map(str, gt)), status, ";".join(reasons),
-                                          ";".join(rec.filter.keys()), rec.qual,
+                    rejected_rows.append([rec.chrom, rec.pos, rec.ref, (rec.alts or ("",))[0],
+                                          "/".join(str(a) for a in gt), status, ";".join(reasons),
+                                          ";".join(str(k) for k in rec.filter), rec.qual,
                                           call.get("DP"), call.get("GQ"),
                                           ",".join(map(str, call.get("AD") or []))])
                 out.write(rec)

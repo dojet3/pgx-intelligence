@@ -8,8 +8,8 @@ pos:   1........10 11 12-17 18 19......28
 """
 import pysam
 
-from pgx.normalization import normalize_vcf
 from pgx.models import Status
+from pgx.normalization import normalize_vcf
 
 SEQ = "GCGCGCGCGC" + "T" + "AAAAAA" + "G" + "CGCGCGCGCG"
 

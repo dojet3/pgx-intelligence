@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   test:
-    name: tests (offline, incl. PharmCAT concordance)
+    name: lint, types, tests (incl. PharmCAT concordance)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -30,10 +30,13 @@ jobs:
         uses: actions/cache@v6
         with:
           path: tools/pharmcat.jar
-          key: pharmcat-${{ hashFiles('scripts/install_pharmcat.sh') }}
-      - run: pip install -e ".[dev,api]"
-      - name: Install PharmCAT (if not cached)
-        run: test -f tools/pharmcat.jar || bash scripts/install_pharmcat.sh
+          key: pharmcat-${{ hashFiles('scripts/install_pharmcat.sh', 'scripts/pharmcat.sha256') }}
+      - name: Install (runtime deps pinned by requirements.lock)
+        run: pip install -c requirements.lock -e ".[dev,api]"
+      - run: ruff check .
+      - run: mypy
+      - name: Install PharmCAT (a cached jar is re-verified against the pinned SHA-256)
+        run: bash scripts/install_pharmcat.sh
       - run: pytest -q
 
   frontend:
@@ -66,8 +69,34 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - name: pip-audit (known CVEs in dependencies)
+      - name: pip-audit (known CVEs in the pinned dependency set)
         run: |
           pip install pip-audit
-          pip install -e ".[api]"
-          pip-audit --skip-editable
+          pip-audit -r requirements.lock
+
+  docker:
+    name: docker build + health smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: pgx-intelligence:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Run container, check health and non-root user
+        run: |
+          docker run -d --name pgx -p 127.0.0.1:8000:8000 pgx-intelligence:ci
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8000/api/health > health.json && break
+            sleep 2
+          done
+          cat health.json
+          python3 -c "import json; h = json.load(open('health.json')); assert h['status'] == 'ok' and h['pharmcat'] is True, h"
+          test "$(docker exec pgx whoami)" = "pgx"
+      - if: failure()
+        run: docker logs pgx || true

@@ -47,7 +47,7 @@ def _calls(vcf: Path, sample: str | None, bed: CallableRegions, pass_only: bool)
                 continue
             if not bed.contains(rec.chrom, rec.pos):
                 continue
-            kind = "SNV" if len(rec.ref) == len(alt) == 1 else "indel"
+            kind = "SNV" if len(rec.ref or "") == len(alt) == 1 else "indel"
             out[(rec.chrom, rec.pos, rec.ref, alt)] = (sum(1 for a in gt if a > 0), kind)
     return out
 
@@ -67,7 +67,10 @@ def benchmark(truth_vcf: Path, query_vcf: Path, bed: Path, query_sample: str | N
     r = len(tp) / (len(tp) + len(fn)) if tp or fn else None
     f1 = 2 * p * r / (p + r) if p and r else None
     gtc = sum(truth[k][0] == query[k][0] for k in tp) / len(tp) if tp else None
-    fmt = lambda k: f"{k[0]}:{k[1]} {k[2]}>{k[3]}"
+
+    def fmt(k: tuple) -> str:
+        return f"{k[0]}:{k[1]} {k[2]}>{k[3]}"
+
     return BenchmarkResult(truth=str(truth_vcf), query=str(query_vcf), region_bed=str(bed),
                            tp=len(tp), fp=len(fp), fn=len(fn),
                            precision=round(p, 4) if p is not None else None,

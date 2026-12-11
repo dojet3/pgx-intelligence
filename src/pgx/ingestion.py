@@ -34,8 +34,8 @@ def _infer_build(header: pysam.VariantHeader) -> tuple[str | None, str | None, s
         chrom_style = "plain"
 
     for name in ("chr1", "1"):
-        if name in contigs and contigs[name].length:
-            length = contigs[name].length
+        length = contigs[name].length if name in contigs else None
+        if length:
             build = CHR1_LENGTH_TO_BUILD.get(length)
             if build:
                 return build, f"contig {name} length = {length:,}", chrom_style
@@ -139,7 +139,7 @@ def validate_vcf(
         alts = set(header.alts) if header.alts else set()
         report.is_gvcf = bool(alts & {"NON_REF", "*"}) or "END" in header.info
         try:
-            next(vcf.fetch(next(iter(header.contigs))), None)
+            next(vcf.fetch(str(next(iter(header.contigs)))), None)
             report.is_indexed = True
         except (ValueError, StopIteration):
             report.is_indexed = False
@@ -151,14 +151,16 @@ def validate_vcf(
                        "genotype. Confident-region BED or gVCF required for hom-ref calls.")
 
         # ---- streaming scan of records -------------------------------------
-        vtypes, filters, gts = Counter(), Counter(), Counter()
+        vtypes: Counter[str] = Counter()
+        filters: Counter[str] = Counter()
+        gts: Counter[str] = Counter()
         phased = n = 0
         vcf.reset()
         for rec in vcf:                             # plain iteration, works with or without index
             n += 1
             for alt in rec.alts or ():
-                vtypes[_variant_type(rec.ref, alt)] += 1
-            filters.update(rec.filter.keys() or ["."])
+                vtypes[_variant_type(rec.ref or "", alt)] += 1
+            filters.update([str(k) for k in rec.filter] or ["."])
             call = rec.samples[sample_id]
             gts[_genotype_label(call.get("GT"))] += 1
             phased += int(call.phased)

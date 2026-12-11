@@ -12,6 +12,7 @@
 |---|---|---|
 | 0 | `references.py`, `sources.py` | Resolves GRCh38 gene coordinates from the **Ensembl REST API**. It then range-queries only the PGx regions of a public genome (GIAB or 1000 Genomes), so no whole-genome download is needed. |
 | 1 | `ingestion.py` | Validates the VCF. It checks the genome build from the contig lengths, the sample, the required FORMAT fields, whether the file is indexed, and gVCF versus variant-only input. |
+| 1b | `subset.py` | Keeps only the padded PGx regions (gene ± 2 kb, which covers every allele-definition position) **before** any heavy processing, so a whole-genome VCF is never normalised or QC'd in full. Indexed files are range-queried; unindexed files are streamed once. |
 | 2 | `normalization.py` | Runs `bcftools norm` to left-align indels and split multiallelic records. It then flags **het-alt genotypes**, where a `0` no longer means REF, and checks every REF base independently. |
 | 3 | `quality.py` | A deterministic QC rule engine (`FILTER`, `QUAL`, `DP`, `GQ`, allele balance). Every call gets a status, and nothing is deleted. |
 | 4 | `targets.py` | Determines the genotype at every star-allele-defining position and records *how we know it*: `OBSERVED`, `REF_CALL`, `INFERRED_REF`, `FAILED_QC`, `AMBIGUOUS` or `MISSING`. |
@@ -50,18 +51,20 @@ The panel covers CYP2C19, CYP2C9, VKORC1, SLCO1B1, TPMT and NUDT15. **CYP2D6 is 
 # Python 3.11+, Java 17+ (for PharmCAT), Node 18+ (only to rebuild the UI)
 pip install -e ".[dev,api]"
 ./scripts/install_pharmcat.sh          # optional but recommended
-pytest -q                              # 34 tests, offline
+pytest -q                              # 53 tests, offline (incl. PharmCAT concordance)
 
 pgx setup                              # gene coordinates from Ensembl
 pgx fetch giab HG002                   # PGx regions + confident BED of a GIAB genome
 pgx analyze -i data/samples/HG002_giab_pgx.vcf.gz \
             -b data/references/HG002_GRCh38_v4.2.1_benchmark.bed
-open outputs/HG002/report.html
+open "$(pgx latest HG002)/report.html"     # newest successful run
 
 pgx serve                              # UI + API on http://127.0.0.1:8000
 ```
 
-Docker: `docker build -t pgx-intelligence . && docker run -p 8000:8000 pgx-intelligence`
+Docker (non-root, pinned dependencies, checksum-verified PharmCAT): `docker build -t pgx-intelligence . && docker run -p 127.0.0.1:8000:8000 pgx-intelligence`
+
+For reproducible installs, `pip install -r requirements.lock && pip install --no-deps -e .` uses the pinned dependency set that CI and Docker use.
 
 To test it on your own genome, see the **[tutorial](docs/TUTORIAL.md)**, the **[use cases](docs/USE_CASES.md)** and the **[architecture and design decisions](docs/ARCHITECTURE.md)**.
 
@@ -85,7 +88,9 @@ frontend/             TypeScript UI (src/ -> dist/)
 tests/                unit + offline integration (incl. PharmCAT concordance)
 ```
 
-Each run writes every intermediate file to `outputs/<sample>/`, together with a `manifest.json` (stage, status and duration) and a `pipeline.log`, so any stage can be inspected or re-run.
+Each run writes every intermediate file to its own directory, `outputs/<sample>/runs/<run_id>/`, together with a `manifest.json` (stage, status and duration) and a `pipeline.log`, so any stage can be inspected. A small pointer file, `outputs/<sample>/LATEST`, names the newest successful run. It is switched with a single atomic file replace only after a run finishes, so a failed or interrupted run never affects the previous result; `pgx latest <sample>` prints that run's directory. Sample IDs from the VCF are kept for display, while folder names are sanitised and never shared by two different IDs.
+
+> **The web server is a local demo.** It has no authentication and binds to `127.0.0.1` by default. Don't expose it to a network, and don't upload genomes of real people you are not authorised to process. See [the security model](docs/ARCHITECTURE.md#security-model).
 
 ## Data sources and licences
 

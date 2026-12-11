@@ -1,7 +1,7 @@
 "use strict";
 // PGx Intelligence frontend - typed client for the FastAPI backend.
 // No framework: the UI is small, and plain TypeScript keeps it dependency-free.
-const STAGES = ["0_fetch", "1_ingestion", "2_normalization", "3_quality_control", "4_pgx_targets",
+const STAGES = ["0_fetch", "1_ingestion", "1b_region_subset", "2_normalization", "3_quality_control", "4_pgx_targets",
     "5_annotation", "6_interpretation", "7_evidence_integration", "8_explanations", "9_report"];
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -45,7 +45,7 @@ async function loadSamples() {
     el.innerHTML = list.map(s => {
         const called = s.genes.filter(g => g.diplotypes.length).length;
         return `<button class="sample-item ${s.sample === activeSample ? "active" : ""}" data-sample="${esc(s.sample)}">
-      ${esc(s.sample)}<small>${called}/${s.genes.length} genes called · ${s.recommendations} CPIC recs${s.conflicts ? ` · ${s.conflicts} conflicts` : ""}</small></button>`;
+      ${esc(s.display_name)}<small>${called}/${s.genes.length} genes called · ${s.recommendations} CPIC recs${s.conflicts ? ` · ${s.conflicts} conflicts` : ""}</small></button>`;
     }).join("");
     el.querySelectorAll(".sample-item").forEach(b => b.onclick = () => showSample(b.dataset.sample));
 }
@@ -160,7 +160,7 @@ async function showSample(sample) {
     $("#main").innerHTML = `
     <div class="banner">Research use only - not clinically validated. Do not use for treatment decisions.</div>
     <div class="titlebar"><h2>${esc(f.sample)}</h2>
-      <a href="/api/samples/${encodeURIComponent(f.sample)}/report" target="_blank">Open full HTML report ↗</a></div>
+      <a href="/api/samples/${encodeURIComponent(sample)}/report" target="_blank">Open full HTML report ↗</a></div>
     <div class="tiles">
       <div class="tile"><div class="k">Genes called</div><div class="v">${called}/${f.genes.length}</div></div>
       <div class="tile"><div class="k">Agree with PharmCAT</div><div class="v">${agree}/${f.genes.length}</div></div>
