@@ -47,12 +47,24 @@ A variant-only VCF lists only differences from the reference. An absent position
 | `AMBIGUOUS` | undefined allele, or overlapped by an upstream deletion (`*`) | no |
 | `MISSING` | absent and no evidence | no |
 
+### 2b. Any unreliable overlapping evidence blocks a reference call
+A definition position is checked against **every record that overlaps its REF span**, wherever it starts and whatever its QC status:
+
+- **Upstream deletions:** a deletion that starts upstream and covers the position, or a carried `*` allele, makes the position `AMBIGUOUS`.
+- **Unreliable records:** a carried variant at the position that failed QC (`FAILED_QC`), or that lacks required metrics (`UNVERIFIED`), means the position is not inferred as reference, even inside a confident BED.
+- **gVCF reference blocks:** a block that covers the position and passes QC counts as reference evidence (`REF_CALL`). Records split off a gVCF variant site (`A,<NON_REF>`) are not mistaken for blocks.
+
+### 2c. Missing quality metrics are not a pass
+QC distinguishes three outcomes: `PASS`, a concrete failure (`LOW_GQ`, `FILTERED`, ...), and `QUALITY_UNKNOWN`, used when a metric the active profile requires is absent (`DP`, `GQ`, `QUAL '.'`, `FILTER '.'`). Unknown is never treated as pass. The `truth_set` profile relaxes these requirements for curated benchmark calls (GIAB), where per-call metrics may be absent by design.
+
 ### 3. After a multiallelic split, `0` means "not this ALT"
 `bcftools norm -m -any` turns a `1/2` genotype into `1/0` and `0/1`. Sibling ALTs at the same site become `0/0`, even though the person carries no reference copy. Stage 2 stores `INFO/ORIG_GT` and `INFO/HET_ALT` so later stages never read that `0` as REF. QC also skips the allele-balance check for these records.
 
 ### 4. Our own matcher *and* PharmCAT
-- **The matcher** (`interpretation/matcher.py`) is a transparent re-implementation of the core idea. It enumerates the 2^(h−1) phasings of the heterozygous positions and matches each haplotype against every named allele, where a null cell means the reference base. Each candidate is scored by the number of *observed* defining positions, and the top-scoring diplotypes are kept. Other phasings are listed as alternatives.
-- **PharmCAT 3.4.0** runs on the *identical* PharmCAT-ready VCF produced by stage 4. Any disagreement therefore comes from the algorithms, not the input, and it is written to `findings.conflicts`.
+- **The matcher** (`interpretation/matcher.py`) is a transparent re-implementation of the core idea. Heterozygous positions are grouped into **phase blocks**: positions phased together (same `PS`, or phased without `PS`) keep their known orientation, and each unphased het is its own block. It enumerates the 2^(b−1) orientations of the b blocks and matches each haplotype against every named allele, where a null cell means the reference base. Fully phased input therefore gives exactly one phasing, and a diplotype that contradicts known phase is never produced.
+- **Ranking, not probability:** candidates are ranked by the number of *observed* defining positions (the most specific explanation wins). This is a heuristic; it says nothing about how likely each diplotype is. Other orientations are listed as alternatives.
+- **Two resolution levels:** `diplotype_resolution` and `phenotype_resolution` are reported separately (`UNIQUE`, `MULTIPLE`, `NONE`), because several diplotypes can imply the same phenotype (e.g. HG001 SLCO1B1 \*1/\*15 or \*1/\*45, both Decreased Function).
+- **PharmCAT 3.4.0** runs on the *identical* PharmCAT-ready VCF produced by stage 4, including phase. Any disagreement therefore comes from the algorithms, not the input, and it is written to `findings.conflicts`. Three things are compared: diplotypes, phenotypes plus activity scores, and the list of CPIC drugs with a matched recommendation.
 - **Deliberate difference:** above `--max-missing` (50%) unknown positions, our matcher returns a no-call, whereas PharmCAT reports `*1`. This is the conservative choice for research data without a callable BED.
 
 ### 5. VEP consequence ≠ pharmacogenomic function

@@ -14,10 +14,10 @@
 | 1 | `ingestion.py` | Validates the VCF. It checks the genome build from the contig lengths, the sample, the required FORMAT fields, whether the file is indexed, and gVCF versus variant-only input. |
 | 1b | `subset.py` | Keeps only the padded PGx regions (gene ± 2 kb, which covers every allele-definition position) **before** any heavy processing, so a whole-genome VCF is never normalised or QC'd in full. Indexed files are range-queried; unindexed files are streamed once. |
 | 2 | `normalization.py` | Runs `bcftools norm` to left-align indels and split multiallelic records. It then flags **het-alt genotypes**, where a `0` no longer means REF, and checks every REF base independently. |
-| 3 | `quality.py` | A deterministic QC rule engine (`FILTER`, `QUAL`, `DP`, `GQ`, allele balance). Every call gets a status, and nothing is deleted. |
-| 4 | `targets.py` | Determines the genotype at every star-allele-defining position and records *how we know it*: `OBSERVED`, `REF_CALL`, `INFERRED_REF`, `FAILED_QC`, `AMBIGUOUS` or `MISSING`. |
+| 3 | `quality.py` | A deterministic QC rule engine (`FILTER`, `QUAL`, `DP`, `GQ`, allele balance). Every call gets a status, and nothing is deleted. A missing metric gives `QUALITY_UNKNOWN`, never `PASS`; profiles separate caller output (`default`) from curated truth sets (`truth_set`). gVCF reference blocks are QC'd on `GQ` and `MIN_DP`. |
+| 4 | `targets.py` | Determines the genotype at every star-allele-defining position and records *how we know it*: `OBSERVED`, `REF_CALL` (explicit `0/0` or a passing gVCF reference block), `INFERRED_REF`, `FAILED_QC`, `UNVERIFIED`, `AMBIGUOUS` or `MISSING`. Any overlapping record that is unresolved or unreliable, including deletions that start upstream, blocks a reference call. Phase (`|`, `PS`) is preserved. |
 | 5 | `annotation.py` | **Ensembl VEP REST** in batches of 200, with a SQLite cache, retry and back-off. It returns consequence, HGVS, MANE transcript, gnomAD AF and ClinVar. |
-| 6 | `interpretation/` | Our own star-allele **matcher**, which enumerates phasings and scores them. It then looks up the CPIC phenotype and the CPIC drug guidance. **PharmCAT** runs on the identical input as a reference implementation. |
+| 6 | `interpretation/` | Our own star-allele **matcher**, which enumerates the orientations of unphased phase blocks (phased genotypes are constraints) and ranks candidates with a documented heuristic, reporting diplotype and phenotype resolution separately. It then looks up the CPIC phenotype and the CPIC drug guidance. **PharmCAT** runs on the identical input as a reference implementation. |
 | 7 | `evidence.py` | Merges everything into `findings.json`, the single source of truth. Conflicts with PharmCAT are kept, not resolved. |
 | 8 | `ai_explainer.py` | An optional LLM explanation layer. Its output is checked for selected inconsistencies with the computed findings (unknown star alleles, mismatched phenotypes, doses), and the pipeline falls back to a deterministic template if a check fails. The check does not prove every sentence correct. |
 | 9 | `reporting/` | A self-contained HTML report plus JSON. |
@@ -40,6 +40,8 @@ The panel covers CYP2C19, CYP2C9, VKORC1, SLCO1B1, TPMT and NUDT15. **CYP2D6 is 
 
 ### What the numbers above do and do not show
 
+- **Beyond diplotypes:** for every genome with a callable BED, phenotypes, activity scores and the full list of CPIC drugs with a matched recommendation (34 drugs) are also identical to PharmCAT's. For the two raw call sets without a BED, the drug lists differ only for genes the pipeline deliberately leaves unresolved.
+
 - **Diplotype concordance with PharmCAT** compares two *algorithms* on the *same* preprocessed input (stage 4 output) and the same knowledge snapshot. It is not independent validation: an error in preprocessing would affect both tools equally.
 - **Independent genomes:** HG001 and NA12878 are the **same person**; the table contains four distinct individuals (HG001/NA12878, HG002, HG003, NA19240).
 - **Call-set benchmark** (`pgx benchmark`) measures the quality of the *input variant calls*, not of the star-allele matcher: raw 1000G NA12878 PASS calls against the GIAB HG001 truth set, inside confident regions of the six genes, give precision 0.9986, recall 0.9693 and genotype concordance 1.000 (allele-level matching; hap.py/vcfeval is the standard for full benchmarking).
@@ -56,7 +58,8 @@ pytest -q                              # 53 tests, offline (incl. PharmCAT conco
 pgx setup                              # gene coordinates from Ensembl
 pgx fetch giab HG002                   # PGx regions + confident BED of a GIAB genome
 pgx analyze -i data/samples/HG002_giab_pgx.vcf.gz \
-            -b data/references/HG002_GRCh38_v4.2.1_benchmark.bed
+            -b data/references/HG002_GRCh38_v4.2.1_benchmark.bed \
+            --qc-profile truth_set            # GIAB = curated truth set (see config/quality.yaml)
 open "$(pgx latest HG002)/report.html"     # newest successful run
 
 pgx serve                              # UI + API on http://127.0.0.1:8000

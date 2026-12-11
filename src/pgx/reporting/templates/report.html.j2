@@ -61,8 +61,8 @@
       <td><b>{{ g.gene }}</b></td>
       <td>{{ g.diplotypes|map('short')|join(' or ') if g.diplotypes else '-' }}</td>
       <td>{{ g.phenotype or '-' }}{% if g.activity_score %} <span class="muted small">(AS {{ g.activity_score }})</span>{% endif %}</td>
-      <td><span class="pill {{ g.status }}">{{ g.status }}</span></td>
-      <td>{% if g.concordant_with_pharmcat is none %}<span class="muted">not run</span>{% else %}<span class="pill {{ 'yes' if g.concordant_with_pharmcat else 'no' }}">{{ 'agrees' if g.concordant_with_pharmcat else 'differs' }}</span> <span class="small muted">{{ g.pharmcat_diplotypes|map('short')|join(', ') if g.pharmcat_diplotypes else 'no call' }}</span>{% endif %}</td>
+      <td><span class="pill {{ g.status }}">{{ g.status }}</span><br><span class="small muted">diplotype {{ g.diplotype_resolution|lower }} · phenotype {{ g.phenotype_resolution|lower }}</span></td>
+      <td>{% if g.concordant_with_pharmcat is none %}<span class="muted">not run</span>{% else %}<span class="pill {{ 'yes' if g.concordant_with_pharmcat else 'no' }}">{{ 'agrees' if g.concordant_with_pharmcat else 'differs' }}</span>{% if g.phenotype_concordant_with_pharmcat is not none %} <span class="small muted">phenotype {{ 'agrees' if g.phenotype_concordant_with_pharmcat else 'differs' }}</span>{% endif %} <span class="small muted">{{ g.pharmcat_diplotypes|map('short')|join(', ') if g.pharmcat_diplotypes else 'no call' }}</span>{% endif %}</td>
       {% set s = g.position_sources %}
       <td class="small">{{ s.get('OBSERVED',0) + s.get('REF_CALL',0) + s.get('INFERRED_REF',0) }} / {{ g.positions_total }}</td>
     </tr>
@@ -110,6 +110,7 @@
         <td class="small">{{ r.text[:420] }}{% if r.text|length > 420 %}...{% endif %}</td></tr>
     {% endfor %}
   </table>
+  {% if f.guidance_comparison %}<p class="small muted">Compared with PharmCAT's CPIC annotations: {{ f.guidance_comparison.both }} drugs in both{% if f.guidance_comparison.concordant %} - identical drug lists{% else %}; pipeline only: {{ f.guidance_comparison.pipeline_only|join(', ') or 'none' }}; PharmCAT only: {{ f.guidance_comparison.pharmcat_only|join(', ') or 'none' }}{% endif %}.</p>{% endif %}
   {% if f.drug_guidance.not_evaluable %}<p class="small muted">Not evaluable: {% for x in f.drug_guidance.not_evaluable %}{{ x.guideline }} (no result for {{ x.genes_without_result|join(', ') }}){% if not loop.last %}; {% endif %}{% endfor %}</p>{% endif %}
 
   <h2>Data quality</h2>

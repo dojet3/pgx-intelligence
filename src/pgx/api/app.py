@@ -281,7 +281,8 @@ def create_public_run(req: PublicRun) -> dict:
             _fail(job_id, "Could not fetch the public genome (network or unknown sample)")
             return
         _execute(job_id, RunOptions(input_vcf=vcf, output_dir=OUTPUTS, callable_bed=bed,
-                                    annotate=req.annotate, pharmcat=req.pharmcat))
+                                    annotate=req.annotate, pharmcat=req.pharmcat,
+                                    qc_profile="truth_set" if req.source == "giab" else None))
 
     _submit(job_id, task)
     return _jobs[job_id]

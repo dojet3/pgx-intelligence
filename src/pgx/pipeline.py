@@ -61,6 +61,7 @@ class RunOptions(BaseModel):
     pharmcat: bool = True
     explain: str = "template"            # template | llm | none
     max_missing_fraction: float = 0.5
+    qc_profile: str | None = None        # None = default_profile from quality.yaml; "truth_set" for GIAB
 
 
 class StageRecord(BaseModel):
@@ -150,7 +151,7 @@ def run(opts: RunOptions, progress=None) -> tuple[Manifest, Findings | None]:
     # 3 ---------------------------------------------------------------------
     t0 = time.time()
     qc = run_qc(out / "normalized.vcf.gz", out / "qc.vcf.gz", sample,
-                QCConfig.from_yaml(opts.quality_config), out / "rejected_calls.tsv")
+                QCConfig.from_yaml(opts.quality_config, opts.qc_profile), out / "rejected_calls.tsv")
     (out / "03_quality.json").write_text(qc.model_dump_json(indent=2))
     stage("3_quality_control", qc.validation_status.value, t0,
           [out / "qc.vcf.gz", out / "03_quality.json", out / "rejected_calls.tsv"],
@@ -207,7 +208,8 @@ def run(opts: RunOptions, progress=None) -> tuple[Manifest, Findings | None]:
         "pharmcat_data_version": kv["data_version"],
         "pharmcat_jar": (pc.version if pc and pc.available else "not run"),
         "ensembl_release": str(regions_meta.get("ensembl_release")),
-        "bcftools": norm.tool_version, "qc_config": QCConfig.from_yaml(opts.quality_config).model_dump(),
+        "bcftools": norm.tool_version,
+        "qc_config": QCConfig.from_yaml(opts.quality_config, opts.qc_profile).model_dump(),
     }
     # findings.json is shareable: keep metrics, drop local file-system paths
     paths = {"input_path", "output_path"}

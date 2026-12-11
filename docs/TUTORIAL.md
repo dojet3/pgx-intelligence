@@ -63,7 +63,8 @@ EOF
 ## 4. Run everything
 
 ```bash
-pgx analyze -i data/samples/HG001_giab_pgx.vcf.gz -b data/references/HG001_GRCh38_v4.2.1_benchmark.bed
+pgx analyze -i data/samples/HG001_giab_pgx.vcf.gz -b data/references/HG001_GRCh38_v4.2.1_benchmark.bed \
+            --qc-profile truth_set
 ```
 
 Every full run gets its own folder, `outputs/HG001/runs/<run_id>/`. The file `outputs/HG001/LATEST` names the newest successful run, and `pgx latest HG001` prints its folder. It contains one file per stage:
@@ -93,7 +94,7 @@ The GIAB truth set is pre-filtered (all PASS). To see QC at work, use raw GATK c
 pgx fetch 1kgp NA12878                  # ~8 min: the source VCF has 3,202 samples
 pgx analyze -i data/samples/NA12878_1kgp_raw_pgx.vcf.gz
 ```
-In `03_quality.json`, look for `FILTERED` (VQSR), `LOW_GQ`, `INSUFFICIENT_DEPTH`, `ALLELE_IMBALANCE` and `UNSUPPORTED` (spanning deletions `*`).
+In `03_quality.json`, look for `FILTERED` (VQSR), `LOW_GQ`, `INSUFFICIENT_DEPTH`, `ALLELE_IMBALANCE`, `QUALITY_UNKNOWN` (a required metric is missing) and `UNSUPPORTED` (spanning deletions `*`). This run uses the `default` QC profile, because these are raw caller output; the GIAB runs use `--qc-profile truth_set`, because benchmark calls are curated.
 
 Three genes come back as **NO_CALL** and are flagged as conflicts with PharmCAT. Re-run with the confident BED of the same person and all six genes match PharmCAT:
 
@@ -119,7 +120,8 @@ pgx benchmark --truth "$(pgx latest HG001)/normalized.vcf.gz" --query "$(pgx lat
 | Indexed (`.tbi`/`.csi`) vs unindexed | Both supported; indexed files are range-queried, unindexed files are streamed once |
 | Variant-only VCF + callable/confident BED | **Supported**; the BED turns absent positions into `INFERRED_REF` |
 | Variant-only VCF without a BED | Supported, but absent positions stay `MISSING` (genes may be no-called) |
-| gVCF | **Accepted, reference blocks not yet used.** Variant records are analysed normally; `<NON_REF>`/`<*>` reference blocks are currently classed as `UNSUPPORTED` and do **not** yet count as evidence for `0/0`. Full reference-block support is planned in an upcoming update. Until then, supply a callable BED as with a variant-only VCF. |
+| gVCF (GATK / DeepVariant style, `<NON_REF>` or `<*>`) | **Supported.** A reference block that covers a defining position and passes QC (`GQ`, `DP` or `MIN_DP`) is evidence for `0/0` (`REF_CALL`); a failing block gives `FAILED_QC`. Variant sites written as `A,<NON_REF>` are split and analysed normally. A callable BED is not needed for positions covered by blocks. |
+| Phased VCF (`0\|1`, optional `FORMAT/PS`) | **Supported.** Phased genotypes constrain the diplotype search; genotypes phased without `PS` are treated as one chromosome-wide phase block. |
 | GRCh37 / hg19, contigs without `chr` (e.g. `10`), unsorted files | **Rejected** with an explanatory error (build mismatch, rename contigs with `bcftools annotate --rename-chrs`, sort with `bcftools sort`) |
 | BAM/CRAM, structural variants, copy number (needed for CYP2D6) | Not supported |
 
@@ -129,7 +131,8 @@ Any supported VCF can be analysed like this:
 bgzip -c my.vcf > my.vcf.gz && tabix -p vcf my.vcf.gz      # or let the web UI do it
 pgx analyze -i my.vcf.gz -s MY_SAMPLE [-b my_callable_regions.bed]
 ```
-- **A callable BED is currently the way to provide reference evidence** for a variant-only VCF or a gVCF (reference-block support is planned).
+- **gVCF input** gives real evidence for `0/0` through its reference blocks. For a variant-only VCF, a callable BED does the same job.
+- **`--qc-profile truth_set`** is for curated benchmark VCFs such as GIAB, where per-call metrics may be absent by design. Use the default profile for your own caller output.
 - **A callable BED** from your caller or coverage analysis (e.g. `mosdepth --quantize`) turns `MISSING` positions into `INFERRED_REF`.
 - **`--max-missing 0.8`** relaxes the no-call threshold if you accept more uncertainty.
 

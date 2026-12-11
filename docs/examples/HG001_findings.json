@@ -1,14 +1,14 @@
 {
   "sample": "HG001",
   "storage_id": "HG001",
-  "generated_at": "2026-12-11T19:05:49+00:00",
+  "generated_at": "2026-12-11T19:50:34+00:00",
   "pipeline_version": "0.1.0",
   "research_only": true,
   "provenance": {
     "genome_build": "GRCh38",
     "reference_fasta": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa",
     "input_vcf": "HG001_pgx.vcf.gz",
-    "run_id": "20261211T190355Z-2c6430",
+    "run_id": "20261211T194827Z-b24a6f",
     "callable_bed": "HG001_GRCh38_v4.2.1_benchmark.bed",
     "pharmcat_knowledge": "v3.4.0 (41f21b7188)",
     "pharmcat_data_version": "2026-07-13-11-40",
@@ -16,12 +16,16 @@
     "ensembl_release": "[116]",
     "bcftools": "1.24 (pysam)+htslib-1.24",
     "qc_config": {
+      "profile": "truth_set",
       "require_pass_filter": true,
       "min_qual": 30.0,
       "min_depth": 10,
       "min_genotype_quality": 20,
       "ab_min": 0.25,
-      "ab_max": 0.75
+      "ab_max": 0.75,
+      "required_metrics": [],
+      "require_qual": false,
+      "missing_filter_is_unknown": false
     }
   },
   "quality": {
@@ -103,6 +107,7 @@
     },
     "qc": {
       "records": 771,
+      "ref_blocks": 0,
       "status_counts": {
         "PASS": 771
       },
@@ -182,15 +187,23 @@
         "REF_CALL": 0,
         "INFERRED_REF": 32,
         "FAILED_QC": 0,
+        "UNVERIFIED": 0,
         "AMBIGUOUS": 0,
         "MISSING": 0
       },
       "alleles_not_excluded": [],
       "messages": [],
+      "diplotype_resolution": "UNIQUE",
+      "phenotype_resolution": "UNIQUE",
       "pharmcat_diplotypes": [
         "*1/*2"
       ],
-      "concordant_with_pharmcat": true
+      "pharmcat_phenotypes": [
+        "Intermediate Metabolizer"
+      ],
+      "pharmcat_activity_scores": [],
+      "concordant_with_pharmcat": true,
+      "phenotype_concordant_with_pharmcat": true
     },
     {
       "gene": "CYP2C9",
@@ -226,15 +239,25 @@
         "REF_CALL": 0,
         "INFERRED_REF": 87,
         "FAILED_QC": 0,
+        "UNVERIFIED": 0,
         "AMBIGUOUS": 0,
         "MISSING": 0
       },
       "alleles_not_excluded": [],
       "messages": [],
+      "diplotype_resolution": "UNIQUE",
+      "phenotype_resolution": "UNIQUE",
       "pharmcat_diplotypes": [
         "*1/*2"
       ],
-      "concordant_with_pharmcat": true
+      "pharmcat_phenotypes": [
+        "Intermediate Metabolizer"
+      ],
+      "pharmcat_activity_scores": [
+        "1.5"
+      ],
+      "concordant_with_pharmcat": true,
+      "phenotype_concordant_with_pharmcat": true
     },
     {
       "gene": "VKORC1",
@@ -270,15 +293,21 @@
         "REF_CALL": 0,
         "INFERRED_REF": 0,
         "FAILED_QC": 0,
+        "UNVERIFIED": 0,
         "AMBIGUOUS": 0,
         "MISSING": 0
       },
       "alleles_not_excluded": [],
       "messages": [],
+      "diplotype_resolution": "UNIQUE",
+      "phenotype_resolution": "UNIQUE",
       "pharmcat_diplotypes": [
         "rs9923231 reference (C)/rs9923231 variant (T)"
       ],
-      "concordant_with_pharmcat": true
+      "pharmcat_phenotypes": [],
+      "pharmcat_activity_scores": [],
+      "concordant_with_pharmcat": true,
+      "phenotype_concordant_with_pharmcat": null
     },
     {
       "gene": "SLCO1B1",
@@ -331,19 +360,28 @@
         "REF_CALL": 0,
         "INFERRED_REF": 32,
         "FAILED_QC": 0,
+        "UNVERIFIED": 0,
         "AMBIGUOUS": 0,
         "MISSING": 1
       },
       "alleles_not_excluded": [],
       "messages": [
         "1 definition positions not called; 0 alleles could not be excluded",
-        "Unphased data: other phasings give lower-scoring diplotypes (listed as alternatives)"
+        "2 diplotypes remain; they all imply the same phenotype",
+        "Phase not fully known: other orientations give lower-scoring diplotypes (listed as alternatives)"
       ],
+      "diplotype_resolution": "MULTIPLE",
+      "phenotype_resolution": "UNIQUE",
       "pharmcat_diplotypes": [
         "*1/*15",
         "*1/*45"
       ],
-      "concordant_with_pharmcat": true
+      "pharmcat_phenotypes": [
+        "Decreased Function"
+      ],
+      "pharmcat_activity_scores": [],
+      "concordant_with_pharmcat": true,
+      "phenotype_concordant_with_pharmcat": true
     },
     {
       "gene": "TPMT",
@@ -364,15 +402,23 @@
         "REF_CALL": 0,
         "INFERRED_REF": 45,
         "FAILED_QC": 0,
+        "UNVERIFIED": 0,
         "AMBIGUOUS": 0,
         "MISSING": 0
       },
       "alleles_not_excluded": [],
       "messages": [],
+      "diplotype_resolution": "UNIQUE",
+      "phenotype_resolution": "UNIQUE",
       "pharmcat_diplotypes": [
         "*1/*1"
       ],
-      "concordant_with_pharmcat": true
+      "pharmcat_phenotypes": [
+        "Normal Metabolizer"
+      ],
+      "pharmcat_activity_scores": [],
+      "concordant_with_pharmcat": true,
+      "phenotype_concordant_with_pharmcat": true
     },
     {
       "gene": "NUDT15",
@@ -393,15 +439,23 @@
         "REF_CALL": 0,
         "INFERRED_REF": 20,
         "FAILED_QC": 0,
+        "UNVERIFIED": 0,
         "AMBIGUOUS": 0,
         "MISSING": 0
       },
       "alleles_not_excluded": [],
       "messages": [],
+      "diplotype_resolution": "UNIQUE",
+      "phenotype_resolution": "UNIQUE",
       "pharmcat_diplotypes": [
         "*1/*1"
       ],
-      "concordant_with_pharmcat": true
+      "pharmcat_phenotypes": [
+        "Normal Metabolizer"
+      ],
+      "pharmcat_activity_scores": [],
+      "concordant_with_pharmcat": true,
+      "phenotype_concordant_with_pharmcat": true
     }
   ],
   "drug_guidance": {
@@ -1395,6 +1449,12 @@
     "not_evaluable": []
   },
   "conflicts": [],
+  "guidance_comparison": {
+    "pipeline_only": [],
+    "pharmcat_only": [],
+    "both": 34,
+    "concordant": true
+  },
   "limitations": [
     "Research use only. Not clinically validated; must not be used for treatment decisions.",
     "CYP2D6 is not analysed: its structural variants, copy-number changes and CYP2D7 hybrids cannot be called from a SNV/indel VCF.",

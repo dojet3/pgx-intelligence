@@ -121,7 +121,8 @@ function setupForms() {
 function geneRow(g, f) {
     const pc = g.concordant_with_pharmcat === null ? `<span class="muted">not run</span>`
         : `<span class="pill ${g.concordant_with_pharmcat ? "yes" : "no"}">${g.concordant_with_pharmcat ? "agrees" : "differs"}</span>
-       <span class="muted">${esc((g.pharmcat_diplotypes ?? []).map(short).join(", ") || "no call")}</span>`;
+       <span class="muted">${esc((g.pharmcat_diplotypes ?? []).map(short).join(", ") || "no call")}</span>
+       ${g.phenotype_concordant_with_pharmcat === null ? "" : `<br><span class="muted">phenotype ${g.phenotype_concordant_with_pharmcat ? "agrees" : "differs"}</span>`}`;
     const s = g.position_sources;
     const called = (s.OBSERVED ?? 0) + (s.REF_CALL ?? 0) + (s.INFERRED_REF ?? 0);
     const ex = f.explanations[g.gene];
@@ -131,7 +132,7 @@ function geneRow(g, f) {
     return `<tr class="clickable" data-gene="${g.gene}">
       <td><b>${g.gene}</b></td><td>${esc(g.diplotypes.map(short).join(" or ") || "-")}</td>
       <td>${esc(g.phenotype ?? "-")}${g.activity_score ? ` <span class="muted">(AS ${g.activity_score})</span>` : ""}</td>
-      <td><span class="pill ${g.status}">${g.status}</span></td><td>${pc}</td><td>${called}/${g.positions_total}</td></tr>
+      <td><span class="pill ${g.status}">${g.status}</span><br><span class="muted">diplotype ${esc(g.diplotype_resolution.toLowerCase())} · phenotype ${esc(g.phenotype_resolution.toLowerCase())}</span></td><td>${pc}</td><td>${called}/${g.positions_total}</td></tr>
     <tr class="detail hidden" id="detail-${g.gene}"><td colspan="6">
       ${ex ? `<div class="explain">${esc(ex.summary)}<br><span class="muted">${esc(ex.uncertainty)} · source: ${esc(ex.source)}</span></div>` : ""}
       ${g.messages.map(m => `<div class="muted">• ${esc(m)}</div>`).join("")}

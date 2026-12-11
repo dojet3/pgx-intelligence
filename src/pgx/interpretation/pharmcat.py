@@ -20,6 +20,7 @@ class PharmcatCall(BaseModel):
     gene: str
     diplotypes: list[str] = Field(default_factory=list)
     phenotypes: list[str] = Field(default_factory=list)
+    activity_scores: list[str] = Field(default_factory=list)
     uncallable: bool = False
     messages: list[str] = Field(default_factory=list)
 
@@ -28,6 +29,7 @@ class PharmcatResult(BaseModel):
     available: bool
     version: str | None = None
     calls: dict[str, PharmcatCall] = Field(default_factory=dict)
+    cpic_drugs: list[str] = Field(default_factory=list)      # drugs with a matched CPIC annotation
     html_report: str | None = None
     error: str | None = None
 
@@ -98,8 +100,13 @@ def parse_report(report_json: Path, genes: list[str], html: Path | None = None) 
         for d in g.get("sourceDiplotypes") or []:
             call.diplotypes.append(d.get("label"))
             call.phenotypes.extend(d.get("phenotypes") or [])
+            if d.get("activityScore"):
+                call.activity_scores.append(str(d["activityScore"]))
         call.messages = [m.get("message", "") for m in g.get("messages") or []]
         call.uncallable = (g.get("callSource") != "MATCHER" or not call.diplotypes
                            or all("Unknown" in (x or "") for x in call.diplotypes))
         res.calls[gene] = call
+    cpic = (data.get("drugs") or {}).get("CPIC Guideline Annotation") or {}
+    res.cpic_drugs = sorted(name.lower() for name, drug in cpic.items()
+                            if any(g.get("annotations") for g in drug.get("guidelines") or []))
     return res

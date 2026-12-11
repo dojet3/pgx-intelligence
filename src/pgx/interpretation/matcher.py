@@ -3,15 +3,20 @@ of the idea behind PharmCAT's Named Allele Matcher).
 
 Algorithm
 1. Build the sample's genotype at every definition position (stage 4 calls).
-2. Unphased VCF: enumerate every way to split the heterozygous positions into two
-   haplotypes (2^(h-1) phasings; the first het is fixed to avoid mirror duplicates).
+2. Group heterozygous positions into phase blocks: positions phased together (same
+   FORMAT/PS, or phased without PS = one chromosome-wide block) keep their known
+   relative orientation; every unphased het is its own block. Enumerate only the
+   2^(b-1) orientations of the b blocks (first block fixed to avoid mirror
+   duplicates). Fully phased input therefore yields exactly one phasing, and a
+   diplotype that contradicts the known phase is never produced.
 3. Match each haplotype against every named allele. Allele semantics follow the
    PharmVar/CPIC tables: a blank (null) cell means "reference genome base".
    Missing positions act as wildcards but are recorded.
 4. Score = number of specified, *observed* definition positions of each allele
    (missing positions are dropped from all definitions, as in PharmCAT). Highest-scoring
    diplotypes win; other valid phasings are kept as alternatives so phase uncertainty
-   is visible.
+   is visible. The score is a ranking HEURISTIC (prefer the most specific explanation),
+   not a probability: it says nothing about how likely each diplotype is.
 5. Phenotype from the CPIC diplotype table (function or activity score).
 """
 from __future__ import annotations
@@ -45,9 +50,15 @@ class Diplotype(BaseModel):
 class GeneResult(BaseModel):
     gene: str
     status: str                     # CALLED | CALLED_WITH_MISSING | AMBIGUOUS | NO_CALL
+    # Resolution is reported at two levels, because several diplotypes can share one
+    # phenotype: UNIQUE (one), MULTIPLE (several top-scoring candidates), NONE (no call).
+    diplotype_resolution: str = "NONE"
+    phenotype_resolution: str = "NONE"
+    ranking: str = "highest number of observed defining positions (heuristic, not a probability)"
     diplotypes: list[Diplotype] = Field(default_factory=list)
     alternatives: list[str] = Field(default_factory=list)
     heterozygous_positions: int = 0
+    phase_blocks: int = 0           # independent orientation choices that were enumerated
     missing_positions: list[int] = Field(default_factory=list)
     alleles_not_excluded: list[str] = Field(default_factory=list)
     messages: list[str] = Field(default_factory=list)
@@ -124,23 +135,30 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
                max_missing_fraction: float = MAX_MISSING_FRACTION) -> GeneResult:
     res = GeneResult(gene=defn.gene, status="NO_CALL")
     genotype: dict[int, list[str] | None] = {}
+    block_of: dict[int, str] = {}
     for c in targets.calls:
         genotype[c.position] = c.alleles if c.source in CALLED and c.alleles else None
         if c.source not in CALLED:
             res.missing_positions.append(c.position)
+        elif c.alleles and c.alleles[0] != c.alleles[1]:
+            # same block = known relative orientation; unphased hets are their own block
+            block_of[c.position] = (f"ps:{c.phase_set}" if c.phased and c.phase_set is not None
+                                    else "ps:chromosome" if c.phased else f"unphased:{c.position}")
 
     hets = [p for p, g in genotype.items() if g and g[0] != g[1]]
     res.heterozygous_positions = len(hets)
+    blocks = list(dict.fromkeys(block_of[p] for p in hets))
+    res.phase_blocks = len(blocks)
     if len(res.missing_positions) > max_missing_fraction * len(defn.positions):
         res.messages.append(f"{len(res.missing_positions)}/{len(defn.positions)} positions "
                             "missing - too little data to call this gene")
         return res
-    if len(hets) > MAX_HETS:
-        res.messages.append(f"{len(hets)} heterozygous positions - phasing search too large")
+    if len(blocks) > MAX_HETS:
+        res.messages.append(f"{len(blocks)} independent phase blocks - phasing search too large")
         return res
 
     candidates: dict[tuple[str, str], int] = {}
-    flips = [()] if not hets else [(0,) + rest for rest in itertools.product((0, 1), repeat=len(hets) - 1)]
+    flips = [()] if not blocks else [(0,) + rest for rest in itertools.product((0, 1), repeat=len(blocks) - 1)]
     for flip in flips:
         h1: dict[int, str | None] = {}
         h2: dict[int, str | None] = {}
@@ -148,7 +166,7 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
             if g is None:
                 h1[p] = h2[p] = None
             elif p in hets:
-                i = flip[hets.index(p)]
+                i = flip[blocks.index(block_of[p])]      # whole block flips together
                 h1[p], h2[p] = g[i], g[1 - i]
             else:
                 h1[p] = h2[p] = g[0]
@@ -189,6 +207,8 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
                                        if not is_ref and defining & missing} - called)
 
     phenotypes = {d.phenotype for d in res.diplotypes}
+    res.diplotype_resolution = "UNIQUE" if len(res.diplotypes) == 1 else "MULTIPLE"
+    res.phenotype_resolution = "UNIQUE" if len(phenotypes) == 1 else "MULTIPLE"
     if len(phenotypes) > 1:
         res.status = "AMBIGUOUS"
         res.messages.append("Top-scoring diplotypes imply different phenotypes")
@@ -198,7 +218,9 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
                             f"{len(res.alleles_not_excluded)} alleles could not be excluded")
     else:
         res.status = "CALLED"
+    if res.diplotype_resolution == "MULTIPLE" and res.phenotype_resolution == "UNIQUE":
+        res.messages.append(f"{len(res.diplotypes)} diplotypes remain; they all imply the same phenotype")
     if res.alternatives:
-        res.messages.append("Unphased data: other phasings give lower-scoring diplotypes "
+        res.messages.append("Phase not fully known: other orientations give lower-scoring diplotypes "
                             "(listed as alternatives)")
     return res
