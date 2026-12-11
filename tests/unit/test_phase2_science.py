@@ -62,14 +62,18 @@ def toy(tmp_path):
     return tmp_path, fa, defs, bed
 
 
-def run_chain(toy, rows, bed=True, profile=None, fmt="GT:GQ:DP"):
+def run_chain(toy, rows, bed=True, profile=None, fmt="GT:GQ:DP", translation=None, bed_lines=None):
     """rows: VCF body lines (after CHROM..INFO). Returns (targets for TOY, matcher result)."""
     tmp, fa, defs, bedfile = toy
+    translation = translation or TRANSLATION
+    (defs / "TOY_translation.json").write_text(json.dumps(translation))
+    if bed_lines is not None:
+        bedfile.write_text("".join(f"chr1\t{s}\t{e}\n" for s, e in bed_lines))
     hdr = f"##fileformat=VCFv4.2\n##contig=<ID=chr1,length={len(SEQ)}>\n{FMT}"
     hdr += "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1\n"
     body = "\n".join(r if r.count("\t") >= 9 else f"{r}\t{fmt}" for r in rows)
     plain = tmp / "in.vcf"
-    plain.write_text(hdr + body.replace("{F}", fmt) + "\n")
+    plain.write_text(hdr + (body.replace("{F}", fmt) + "\n" if rows else ""))
     gz = tmp / "in.vcf.gz"
     pysam.tabix_compress(str(plain), str(gz), force=True)
     pysam.tabix_index(str(gz), preset="vcf", force=True)
@@ -78,7 +82,7 @@ def run_chain(toy, rows, bed=True, profile=None, fmt="GT:GQ:DP"):
     cfg = QCConfig.from_yaml(Path(__file__).resolve().parents[2] / "config/quality.yaml", profile)
     run_qc(tmp / "norm.vcf.gz", tmp / "qc.vcf.gz", "S1", cfg)
     t = extract_targets(tmp / "qc.vcf.gz", "S1", defs, ["TOY"], bedfile if bed else None, tmp / "t.vcf.gz")
-    return t.genes["TOY"], match_gene(GeneDefinition(TRANSLATION, PHENO), t.genes["TOY"])
+    return t.genes["TOY"], match_gene(GeneDefinition(translation, PHENO), t.genes["TOY"])
 
 
 def src(gene_targets, pos):
@@ -195,3 +199,148 @@ def test_annotation_is_joined_on_full_allele(toy):
                   DrugGuidance(), {}, {})
     ev = f.genes[0].evidence_variants[0]
     assert ev.consequence == "missense_variant"
+
+
+# ======================= PR #3 review follow-ups ===============================
+OTHER = {"A": "C", "C": "G", "G": "A"}                       # a non-T base different from REF
+
+
+def other(base):
+    return OTHER[base]
+
+
+# ---- P1.1 no false reference inference ----------------------------------------
+def test_partial_genotype_on_overlapping_record_blocks_reference(toy):
+    rows = [f"chr1\t200\t.\t{R200}\t{other(R200)}\t50\tPASS\t.\tGT:GQ:DP\t./1:99:30"]
+    t, _ = run_chain(toy, rows)
+    assert src(t, 200).source == "FAILED_QC" and "PARTIAL_GENOTYPE" in src(t, 200).note
+
+
+def test_unconfirmed_non_carriage_blocks_reference(toy):
+    # an explicit 0/0 that failed QC is not confirmation of the reference allele
+    t, _ = run_chain(toy, [snv(200, R200, gt="0/0", filt="LowQual")])
+    assert src(t, 200).source == "FAILED_QC"
+
+
+def test_carried_symbolic_allele_is_never_reference(toy):
+    rows = [f"chr1\t195\t.\t{SEQ[194]}\t<DEL>\t50\tPASS\tEND=210\tGT:GQ:DP\t0/1:99:30"]
+    t, _ = run_chain(toy, rows)
+    assert src(t, 200).source in ("FAILED_QC", "AMBIGUOUS") and src(t, 200).alleles is None
+
+
+def test_deletion_anchored_at_the_position_does_not_affect_it(toy):
+    # pick a length that bcftools cannot left-shift (last deleted base != anchor base)
+    n = next(k for k in range(2, 10) if SEQ[99 + k - 1] != SEQ[99])
+    dele = f"chr1\t100\t.\t{SEQ[99:99 + n]}\t{SEQ[99]}\t50\tPASS\t.\tGT:GQ:DP\t0/1:99:30"
+    t, _ = run_chain(toy, [dele])
+    assert src(t, 100).source in ("REF_CALL", "INFERRED_REF")     # anchor base is unchanged
+
+
+def test_insertion_after_the_position_does_not_affect_it(toy):
+    ins = f"chr1\t100\t.\t{R100}\t{R100}TT\t50\tPASS\t.\tGT:GQ:DP\t0/1:99:30"
+    t, _ = run_chain(toy, [ins])
+    assert src(t, 100).source in ("REF_CALL", "INFERRED_REF")
+
+
+def test_allele_of_another_definition_position_that_changes_bases_is_not_skipped(toy):
+    # definitions: a deletion at 150 removing 151-153, and an SNV at 152
+    tr = json.loads(json.dumps(TRANSLATION))
+    tr["variants"] = [{"chromosome": "chr1", "position": 150, "rsid": "rsDel", "ref": SEQ[149:153],
+                       "alts": [SEQ[149]]},
+                      {"chromosome": "chr1", "position": 152, "rsid": "rsSnv", "ref": SEQ[151], "alts": ["T"]}]
+    tr["namedAlleles"] = [{"name": "*1", "alleles": [SEQ[149:153], SEQ[151]], "reference": True, "score": 2},
+                          {"name": "*2", "alleles": [SEQ[149], None], "reference": False, "score": 1}]
+    dele = f"chr1\t150\t.\t{SEQ[149:153]}\t{SEQ[149]}\t50\tPASS\t.\tGT:GQ:DP\t0/1:99:30"
+    t, _ = run_chain(toy, [dele], translation=tr)
+    assert src(t, 150).source == "OBSERVED"
+    assert src(t, 152).source == "AMBIGUOUS" and "another definition position" in src(t, 152).note
+
+
+def test_conflicting_records_are_detected(toy):
+    tr = json.loads(json.dumps(TRANSLATION))
+    tr["variants"][0]["alts"] = ["T", other(R100)]
+    rows = [snv(100, R100, gt="1/0"), snv(100, R100, gt="1/0", alt=other(R100))]   # both on haplotype 1
+    t, _ = run_chain(toy, rows, translation=tr)
+    assert src(t, 100).source == "AMBIGUOUS" and "conflicting" in src(t, 100).note
+
+
+def test_non_diploid_genotype_is_rejected(toy):
+    t, _ = run_chain(toy, [snv(100, R100, gt="1")])
+    assert src(t, 100).source == "FAILED_QC" and src(t, 100).alleles is None
+
+
+# ---- P1.2 gVCF reference-block QC ------------------------------------------------
+def block2(start, end, gq=40, min_dp=20, dp=None, filt="."):
+    fmt, vals = "GT:GQ:MIN_DP", f"0/0:{gq}:{min_dp}"
+    if dp is not None:
+        fmt, vals = fmt + ":DP", vals + f":{dp}"
+    return f"chr1\t{start}\t.\t{SEQ[start - 1]}\t<NON_REF>\t.\t{filt}\tEND={end}\t{fmt}\t{vals}"
+
+
+def test_ref_block_passes_under_the_default_profile(toy):
+    t, res = run_chain(toy, [block2(1, 400)], bed=False)          # default profile, FILTER '.'
+    assert src(t, 100).source == "REF_CALL" and [d.name for d in res.diplotypes] == ["*1/*1"]
+
+
+def test_ref_block_prefers_min_dp(toy):
+    t, _ = run_chain(toy, [block2(1, 400, min_dp=3, dp=50)], bed=False)
+    assert src(t, 100).source == "FAILED_QC"
+
+
+def test_ref_block_with_a_named_filter_fails(toy):
+    t, _ = run_chain(toy, [block2(1, 400, filt="LowQual")], bed=False)
+    assert src(t, 100).source == "FAILED_QC"
+
+
+def _deletion_definition():
+    tr = json.loads(json.dumps(TRANSLATION))
+    tr["variants"] = [{"chromosome": "chr1", "position": 150, "rsid": "rsDel", "ref": SEQ[149:155],
+                       "alts": [SEQ[149]]}]
+    tr["namedAlleles"] = [{"name": "*1", "alleles": [SEQ[149:155]], "reference": True, "score": 1},
+                          {"name": "*2", "alleles": [SEQ[149]], "reference": False, "score": 1}]
+    return tr
+
+
+def test_ref_block_covering_only_part_of_a_definition_is_not_evidence(toy):
+    t, _ = run_chain(toy, [block2(1, 152)], bed=False, translation=_deletion_definition())
+    assert src(t, 150).source == "MISSING"
+
+
+def test_adjacent_passing_blocks_together_cover_a_definition(toy):
+    t, _ = run_chain(toy, [block2(1, 152), block2(153, 400)], bed=False, translation=_deletion_definition())
+    assert src(t, 150).source == "REF_CALL"
+
+
+# ---- P1.3 callable-region coverage ----------------------------------------------
+def test_indel_crossing_a_confident_region_boundary_is_not_inferred(toy):
+    t, _ = run_chain(toy, [], translation=_deletion_definition(), bed_lines=[(0, 151)])
+    assert src(t, 150).source == "MISSING"
+    t, _ = run_chain(toy, [], translation=_deletion_definition(), bed_lines=[(0, 400)])
+    assert src(t, 150).source == "INFERRED_REF"
+
+
+def test_overlapping_bed_intervals_are_merged(toy):
+    t, _ = run_chain(toy, [], translation=_deletion_definition(), bed_lines=[(100, 152), (140, 300)])
+    assert src(t, 150).source == "INFERRED_REF"
+
+
+# ---- P2 ------------------------------------------------------------------------
+def test_each_carried_alt_gets_its_own_annotation(toy):
+    tr = json.loads(json.dumps(TRANSLATION))
+    tr["variants"][0]["alts"] = ["T", other(R100)]
+    tr["namedAlleles"].append({"name": "*4", "alleles": [other(R100), None], "reference": False, "score": 1})
+    rows = [f"chr1\t100\t.\t{R100}\tT,{other(R100)}\t50\tPASS\t.\tGT:GQ:DP\t1/2:99:30"]
+    t, res = run_chain(toy, rows, translation=tr)
+    anns = {f"chr1:100:{R100}:{a}": Annotation(key=f"chr1:100:{R100}:{a}", consequence=f"cons_{a}")
+            for a in ("T", other(R100))}
+    f = integrate("S1", type("T", (), {"genes": {"TOY": t}})(), {"TOY": res}, anns, None, DrugGuidance(), {}, {})
+    rows_100 = [ev for ev in f.genes[0].evidence_variants if ev.position == 100]
+    assert {ev.consequence for ev in rows_100} == {"cons_T", f"cons_{other(R100)}"}
+
+
+def test_qc_reports_call_rate_and_pass_rate_separately(toy):
+    tmp = toy[0]
+    run_chain(toy, [snv(100, R100), snv(200, R200, fields="5:30")])
+    from pgx.quality import QCConfig as C
+    rep = run_qc(tmp / "norm.vcf.gz", tmp / "qc2.vcf.gz", "S1", C())
+    assert rep.call_rate == 1.0 and rep.qc_pass_rate == 0.5

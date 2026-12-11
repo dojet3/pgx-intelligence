@@ -11,15 +11,22 @@ Three outcomes, kept distinct:
                       FILTER '.'), so quality cannot be confirmed. Never treated as PASS.
 
 Status precedence (first match wins as the headline status, all reasons kept):
-UNSUPPORTED > NO_CALL > FILTERED > LOW_QUALITY > LOW_GQ > INSUFFICIENT_DEPTH
+UNSUPPORTED > NO_CALL > PARTIAL_GENOTYPE > FILTERED > LOW_QUALITY > LOW_GQ > INSUFFICIENT_DEPTH
 > ALLELE_IMBALANCE > QUALITY_UNKNOWN > PASS
 
 Profiles (config/quality.yaml): `default` for caller output; `truth_set` for curated
 benchmark VCFs (e.g. GIAB), where per-call metrics may be absent by design.
 
 gVCF reference blocks (records whose only ALTs are symbolic, <NON_REF>/<*>, with a
-0/0 genotype) are evaluated on GQ and DP/MIN_DP like any call and flagged
-INFO/REF_BLOCK, so stage 4 can use a passing block as evidence for 0/0.
+0/0 genotype) have their own rules (`evaluate_ref_block`), because callers write
+them differently from variant records:
+    FILTER  '.' is normal for blocks (callers do not filter them) -> accepted;
+            any named filter other than PASS -> FILTERED
+    QUAL    not applicable (always '.') -> ignored
+    GQ      required, >= min_genotype_quality
+    depth   MIN_DP (the minimum over the block) is preferred over DP, because DP of a
+            block is often a median/representative value; >= min_depth
+They are flagged INFO/REF_BLOCK so stage 4 can use a passing block as 0/0 evidence.
 """
 from __future__ import annotations
 
@@ -34,7 +41,7 @@ from pydantic import BaseModel, Field
 
 from .models import Issue, Status, _add_issue
 
-PRECEDENCE = ["UNSUPPORTED", "NO_CALL", "FILTERED", "LOW_QUALITY", "LOW_GQ",
+PRECEDENCE = ["UNSUPPORTED", "NO_CALL", "PARTIAL_GENOTYPE", "FILTERED", "LOW_QUALITY", "LOW_GQ",
               "INSUFFICIENT_DEPTH", "ALLELE_IMBALANCE", "QUALITY_UNKNOWN"]
 SYMBOLIC_REF = {"<NON_REF>", "<*>"}
 TRANSITIONS = {("A", "G"), ("G", "A"), ("C", "T"), ("T", "C")}
@@ -97,7 +104,8 @@ class QualityReport(BaseModel):
     het: int = 0
     hom_alt: int = 0
     het_hom_ratio: float | None = None
-    call_rate: float | None = None
+    call_rate: float | None = None          # genotype called (not NO_CALL / UNSUPPORTED) / records
+    qc_pass_rate: float | None = None       # QC PASS / records
     notes: list[str] = Field(default_factory=list)
     issues: list[Issue] = Field(default_factory=list)
     validation_status: Status = Status.PASS
@@ -110,14 +118,19 @@ def evaluate(rec: pysam.VariantRecord, sample: str, cfg: QCConfig) -> list[str]:
     """Return the list of failed rules for one (biallelic, normalised) record."""
     reasons: list[str] = []
     alt = rec.alts[0] if rec.alts else None
-    block = is_ref_block(rec, sample)
-    if not block and (alt is None or alt == "*" or alt.startswith("<")):
+    if is_ref_block(rec, sample):
+        return evaluate_ref_block(rec, sample, cfg)
+    if alt is None or alt == "*" or alt.startswith("<"):
         return ["UNSUPPORTED"]
 
     call = rec.samples[sample]
     gt = call.get("GT")
-    if gt is None or any(a is None for a in gt):
+    if gt is None or all(a is None for a in gt):
         return ["NO_CALL"]
+    if any(a is None for a in gt):
+        return ["PARTIAL_GENOTYPE"]          # e.g. ./1: one allele unknown - not a usable genotype
+    if len(gt) != 2:
+        return ["UNSUPPORTED", "UNSUPPORTED_PLOIDY"]      # pipeline is diploid (autosomal genes)
     non_ref = any(a > 0 for a in gt)
 
     filters = [str(k) for k in rec.filter]
@@ -136,8 +149,6 @@ def evaluate(rec: pysam.VariantRecord, sample: str, cfg: QCConfig) -> list[str]:
     elif gq < cfg.min_genotype_quality:
         reasons.append("LOW_GQ")
     dp = call.get("DP")
-    if dp is None and block and "MIN_DP" in rec.format:
-        dp = call.get("MIN_DP")                               # gVCF blocks report MIN_DP
     if dp is None:
         if "DP" in cfg.required_metrics:
             reasons.append("QUALITY_UNKNOWN")
@@ -154,6 +165,33 @@ def evaluate(rec: pysam.VariantRecord, sample: str, cfg: QCConfig) -> list[str]:
             if not cfg.ab_min <= ab <= cfg.ab_max:
                 reasons.append("ALLELE_IMBALANCE")
     return reasons
+
+
+def evaluate_ref_block(rec: pysam.VariantRecord, sample: str, cfg: QCConfig) -> list[str]:
+    """QC for a gVCF reference block (see module docstring for the rules)."""
+    reasons: list[str] = []
+    call = rec.samples[sample]
+    gt = call.get("GT")
+    if gt is not None and len(gt) != 2:
+        return ["UNSUPPORTED", "UNSUPPORTED_PLOIDY"]
+    filters = [str(k) for k in rec.filter]
+    if filters and filters != ["PASS"]:
+        reasons.append("FILTERED")
+    gq = call.get("GQ")
+    if gq is None:
+        if "GQ" in cfg.required_metrics:
+            reasons.append("QUALITY_UNKNOWN")
+    elif gq < cfg.min_genotype_quality:
+        reasons.append("LOW_GQ")
+    depth = call.get("MIN_DP") if "MIN_DP" in rec.format else None
+    if depth is None:
+        depth = call.get("DP")
+    if depth is None:
+        if "DP" in cfg.required_metrics:
+            reasons.append("QUALITY_UNKNOWN")
+    elif depth < cfg.min_depth:
+        reasons.append("INSUFFICIENT_DEPTH")
+    return list(dict.fromkeys(reasons))
 
 
 def headline(reasons: list[str]) -> str:
@@ -228,6 +266,7 @@ def run_qc(input_vcf: str | Path, output_vcf: str | Path, sample: str,
         report.het_hom_ratio = round(report.het / report.hom_alt, 3)
     if report.records:
         report.call_rate = round(called / report.records, 4)
+        report.qc_pass_rate = round(statuses.get("PASS", 0) / report.records, 4)
     report.notes.append("Ti/Tv and het/hom are computed on a few hundred kb of targeted genes; "
                         "genome-wide expectations (Ti/Tv ~2.0-2.1 for WGS) do not apply directly.")
 

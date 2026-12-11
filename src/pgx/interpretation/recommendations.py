@@ -32,6 +32,8 @@ class Recommendation(BaseModel):
     implications: list[str]
     text: str
     citations: list[dict] = Field(default_factory=list)
+    provisional: bool = False            # relies on a PARTIALLY resolved phenotype
+    provisional_reason: str | None = None
 
 
 class DrugGuidance(BaseModel):
@@ -44,12 +46,23 @@ def _strip_html(s: str) -> str:
 
 
 def gene_keys(results: dict[str, GeneResult]) -> dict[str, str | None]:
-    """One lookup key per called gene; None when uncalled or ambiguous."""
-    keys = {}
+    """One lookup key per gene, or None when it is not justified.
+
+    A key is used only when the phenotype is resolved (UNIQUE or PARTIAL), all candidates
+    share ONE lookup key, and - for activity-score genes - ONE activity score."""
+    keys: dict[str, str | None] = {}
     for gene, r in results.items():
         lk = {d.lookup_key for d in r.diplotypes}
-        keys[gene] = lk.pop() if r.status in CALLED_STATES and len(lk) == 1 else None
+        ok = (r.status in CALLED_STATES and len(lk) == 1 and None not in lk
+              and r.phenotype_resolution in ("UNIQUE", "PARTIAL") and len(r.activity_scores) <= 1)
+        keys[gene] = lk.pop() if ok else None
     return keys
+
+
+def provisional_reasons(results: dict[str, GeneResult]) -> dict[str, str]:
+    return {g: next((m for m in r.messages if m.startswith("Phenotype only partially")),
+                    "phenotype partially resolved")
+            for g, r in results.items() if r.phenotype_resolution == "PARTIAL"}
 
 
 def _value_matches(expected: str, gene: str, keys: dict[str, str | None]) -> bool:
@@ -63,6 +76,7 @@ def _value_matches(expected: str, gene: str, keys: dict[str, str | None]) -> boo
 
 def lookup(guidance_file: Path, results: dict[str, GeneResult]) -> DrugGuidance:
     keys = gene_keys(results)
+    partial = provisional_reasons(results)
     data = json.loads(guidance_file.read_text())["guidelines"]
     out = DrugGuidance()
     for g in data:
@@ -86,7 +100,10 @@ def lookup(guidance_file: Path, results: dict[str, GeneResult]) -> DrugGuidance:
                             implications=rec.get("implications") or [],
                             text=_strip_html((rec.get("text") or {}).get("html", "")),
                             citations=[{"pmid": c.get("pmid"), "title": c.get("title"),
-                                        "year": c.get("year")} for c in g.get("citations", [])][:3]))
+                                        "year": c.get("year")} for c in g.get("citations", [])][:3],
+                            provisional=any(gn in partial for gn in key),
+                            provisional_reason="; ".join(f"{gn}: {partial[gn]}" for gn in key if gn in partial)
+                            or None))
         if not hits:
             missing = [x for x in genes if not keys.get(x)]
             out.not_evaluable.append({"guideline": gl["name"].replace("Annotation of ", ""),

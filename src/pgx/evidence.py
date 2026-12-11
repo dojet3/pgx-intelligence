@@ -33,6 +33,7 @@ class EvidenceVariant(BaseModel):
     position: int
     rsid: str | None
     genotype: list[str] | None
+    alt: str | None = None                       # the carried ALT this row annotates
     source: str
     consequence: str | None = None
     hgvsp: str | None = None
@@ -45,7 +46,9 @@ class GeneFinding(BaseModel):
     status: str
     diplotypes: list[str]
     phenotype: str | None
-    activity_score: str | None = None
+    activity_score: str | None = None            # only when every candidate agrees
+    activity_scores: list[str] = Field(default_factory=list)
+    function_changing_alleles: list[str] = Field(default_factory=list)
     allele_functions: dict[str, str | None] = Field(default_factory=dict)
     alternatives: list[str] = Field(default_factory=list)
     evidence_variants: list[EvidenceVariant] = Field(default_factory=list)
@@ -98,61 +101,74 @@ def integrate(sample: str, targets: TargetsReport, gene_results: dict[str, GeneR
 
     for gene, r in gene_results.items():
         t = targets.genes[gene]
-        phen = {d.phenotype for d in r.diplotypes}
+        known = sorted({d.phenotype for d in r.diplotypes if d.phenotype})
         gf = GeneFinding(
             gene=gene, status=r.status, diplotypes=[d.name for d in r.diplotypes],
-            phenotype=phen.pop() if len(phen) == 1 else (" | ".join(sorted(p for p in phen if p)) or None),
-            activity_score=next((d.activity_score for d in r.diplotypes if d.activity_score), None),
+            # one phenotype / activity score only when every candidate agrees; otherwise all are listed
+            phenotype=(known[0] if len(known) == 1 else " | ".join(known) or None),
+            activity_score=(r.activity_scores[0] if len(r.activity_scores) == 1
+                            and all(d.activity_score for d in r.diplotypes) else None),
+            activity_scores=r.activity_scores,
             allele_functions={a: fn for d in r.diplotypes
                               for a, fn in ((d.allele1, d.function1), (d.allele2, d.function2))},
             alternatives=r.alternatives, positions_total=t.positions, position_sources=t.counts,
             alleles_not_excluded=r.alleles_not_excluded, messages=r.messages,
+            function_changing_alleles=r.function_changing_alleles,
             diplotype_resolution=r.diplotype_resolution, phenotype_resolution=r.phenotype_resolution)
         for c in t.calls:
-            if c.source in ("OBSERVED", "AMBIGUOUS", "FAILED_QC", "UNVERIFIED"):
-                carried = [a for a in (c.alleles or []) if a != c.ref]
-                ann = next((ann_by_allele.get((c.chrom, *trim(c.position, c.ref, alt)))
-                            for alt in carried if (c.chrom, *trim(c.position, c.ref, alt)) in ann_by_allele),
-                           None)
+            if c.source not in ("OBSERVED", "AMBIGUOUS", "FAILED_QC", "UNVERIFIED"):
+                continue
+            carried: list[str | None] = list(dict.fromkeys(a for a in (c.alleles or []) if a != c.ref))
+            carried = carried or [None]
+            for carried_alt in carried:              # one row per carried ALT (multiallelic sites)
+                ann = ann_by_allele.get((c.chrom, *trim(c.position, c.ref, carried_alt))) if carried_alt else None
                 gf.evidence_variants.append(EvidenceVariant(
                     position=c.position, rsid=c.rsid or (ann.rsid if ann else None), genotype=c.alleles,
-                    source=c.source, consequence=ann.consequence if ann else None,
+                    alt=carried_alt, source=c.source, consequence=ann.consequence if ann else None,
                     hgvsp=ann.hgvsp if ann else None, gnomad_af=ann.gnomad_genomes_af if ann else None,
                     clinvar=ann.clinvar if ann else None))
         if pharmcat and pharmcat.available and gene in pharmcat.calls:
             pc = pharmcat.calls[gene]
             gf.pharmcat_diplotypes = [] if pc.uncallable else pc.diplotypes
-            # PharmCAT writes "n/a" where CPIC assigns no phenotype; we store None - same meaning
-            gf.pharmcat_phenotypes = [] if pc.uncallable else sorted(set(pc.phenotypes) - {"n/a"})
+            gf.pharmcat_phenotypes = [] if pc.uncallable else sorted(
+                {v["phenotype"] for v in pc.per_diplotype.values() if v["phenotype"]})
             gf.pharmcat_activity_scores = [] if pc.uncallable else sorted(set(pc.activity_scores))
             gf.concordant_with_pharmcat = set(gf.diplotypes) == set(gf.pharmcat_diplotypes)
-            ours_ph = sorted({d.phenotype for d in r.diplotypes if d.phenotype})
-            ours_as = sorted({d.activity_score for d in r.diplotypes if d.activity_score})
-            if defn_has_phenotypes(r):
-                gf.phenotype_concordant_with_pharmcat = (ours_ph == gf.pharmcat_phenotypes
-                                                         and ours_as == gf.pharmcat_activity_scores)
+            # phenotype + activity score compared PER DIPLOTYPE, for diplotypes both tools report
+            if defn_has_phenotypes(r) and not pc.uncallable:
+                diffs = []
+                for d in r.diplotypes:
+                    theirs = pc.per_diplotype.get(d.name)
+                    if theirs is None:
+                        continue
+                    if (d.phenotype, d.activity_score) != (theirs["phenotype"], theirs["activity_score"]):
+                        diffs.append(f"{d.name}: pipeline {d.phenotype}/{d.activity_score} vs "
+                                     f"PharmCAT {theirs['phenotype']}/{theirs['activity_score']}")
+                shared = [d for d in r.diplotypes if d.name in pc.per_diplotype]
+                gf.phenotype_concordant_with_pharmcat = (not diffs) if shared else None
+                if diffs:
+                    f.conflicts.append(f"{gene}: phenotype/activity score differs - " + "; ".join(diffs))
             if not gf.concordant_with_pharmcat:
                 f.conflicts.append(
                     f"{gene}: pipeline={gf.diplotypes or 'no call'} vs PharmCAT="
                     f"{gf.pharmcat_diplotypes or 'no call'} ({r.status})")
-            elif gf.phenotype_concordant_with_pharmcat is False:
-                f.conflicts.append(f"{gene}: same diplotypes but phenotype/activity score differs - "
-                                   f"pipeline={ours_ph} {ours_as} vs PharmCAT="
-                                   f"{gf.pharmcat_phenotypes} {gf.pharmcat_activity_scores}")
         f.genes.append(gf)
 
     if pharmcat and pharmcat.available and pharmcat.error is None:
         ours = sorted({m.drug.lower() for m in guidance.matched})
-        theirs = pharmcat.cpic_drugs
-        unresolved = [g.gene for g in f.genes if g.status in ("NO_CALL", "AMBIGUOUS")]
-        f.guidance_comparison = {"pipeline_only": sorted(set(ours) - set(theirs)),
-                                 "pharmcat_only": sorted(set(theirs) - set(ours)),
-                                 "both": len(set(ours) & set(theirs)),
-                                 "concordant": set(ours) == set(theirs),
-                                 "genes_not_resolved_by_pipeline": unresolved}
+        pc_drugs = pharmcat.cpic_drugs
+        unresolved = [g.gene for g in f.genes
+                      if g.status in ("NO_CALL", "AMBIGUOUS") or g.phenotype_resolution in ("UNKNOWN", "NONE")]
+        f.guidance_comparison = {"pipeline_only": sorted(set(ours) - set(pc_drugs)),
+                                 "pharmcat_only": sorted(set(pc_drugs) - set(ours)),
+                                 "both": len(set(ours) & set(pc_drugs)),
+                                 "concordant": set(ours) == set(pc_drugs),
+                                 "genes_not_resolved_by_pipeline": unresolved,
+                                 "note": "a difference may be explained by unresolved genes; "
+                                         "causality is not established"}
         if not f.guidance_comparison["concordant"]:
-            why = (f" - expected, because the pipeline did not resolve {', '.join(unresolved)} "
-                   "and gives no guidance for unresolved genes") if unresolved else ""
+            why = (f" - possibly related to genes the pipeline did not resolve ({', '.join(unresolved)}); "
+                   "it gives no guidance for unresolved genes") if unresolved else ""
             f.conflicts.append("CPIC drug guidance differs from PharmCAT: "
                                f"pipeline only {f.guidance_comparison['pipeline_only']}, "
                                f"PharmCAT only {f.guidance_comparison['pharmcat_only']}{why}")

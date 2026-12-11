@@ -60,7 +60,7 @@
     <tr>
       <td><b>{{ g.gene }}</b></td>
       <td>{{ g.diplotypes|map('short')|join(' or ') if g.diplotypes else '-' }}</td>
-      <td>{{ g.phenotype or '-' }}{% if g.activity_score %} <span class="muted small">(AS {{ g.activity_score }})</span>{% endif %}</td>
+      <td>{{ g.phenotype or '-' }}{% if g.activity_score %} <span class="muted small">(AS {{ g.activity_score }})</span>{% elif g.activity_scores %} <span class="muted small">(AS {{ g.activity_scores|join(' or ') }})</span>{% endif %}</td>
       <td><span class="pill {{ g.status }}">{{ g.status }}</span><br><span class="small muted">diplotype {{ g.diplotype_resolution|lower }} · phenotype {{ g.phenotype_resolution|lower }}</span></td>
       <td>{% if g.concordant_with_pharmcat is none %}<span class="muted">not run</span>{% else %}<span class="pill {{ 'yes' if g.concordant_with_pharmcat else 'no' }}">{{ 'agrees' if g.concordant_with_pharmcat else 'differs' }}</span>{% if g.phenotype_concordant_with_pharmcat is not none %} <span class="small muted">phenotype {{ 'agrees' if g.phenotype_concordant_with_pharmcat else 'differs' }}</span>{% endif %} <span class="small muted">{{ g.pharmcat_diplotypes|map('short')|join(', ') if g.pharmcat_diplotypes else 'no call' }}</span>{% endif %}</td>
       {% set s = g.position_sources %}
@@ -100,13 +100,13 @@
   {% endfor %}
 
   <h2>CPIC drug guidance</h2>
-  <p class="small muted">Text is quoted from CPIC guideline annotations (via PharmCAT data {{ f.provenance.get('pharmcat_data_version','') }}). Matched on gene phenotype / activity score.</p>
+  <p class="small muted"><span class="pill AMBIGUOUS">provisional</span> marks recommendations that rely on a partially resolved phenotype (an allele that missing data could not exclude would change the function); hover for the reason. Text is quoted from CPIC guideline annotations (via PharmCAT data {{ f.provenance.get('pharmcat_data_version','') }}). Matched on gene phenotype / activity score.</p>
   <table>
     <tr><th>Drug</th><th>Genes (lookup)</th><th>Population</th><th>Strength</th><th>Recommendation</th></tr>
     {% for r in f.drug_guidance.matched|sort(attribute='drug') %}
     <tr><td><b>{{ r.drug }}</b>{% if r.guideline_url %}<br><a class="small" href="{{ r.guideline_url }}">guideline</a>{% endif %}</td>
         <td class="small">{% for gname, v in r.genes.items() %}{{ gname }}: {{ v }}<br>{% endfor %}</td>
-        <td class="small">{{ r.population or '-' }}</td><td class="small">{{ r.strength or '-' }}</td>
+        <td class="small">{{ r.population or '-' }}</td><td class="small">{{ r.strength or '-' }}{% if r.provisional %}<br><span class="pill AMBIGUOUS" title="{{ r.provisional_reason }}">provisional</span>{% endif %}</td>
         <td class="small">{{ r.text[:420] }}{% if r.text|length > 420 %}...{% endif %}</td></tr>
     {% endfor %}
   </table>

@@ -40,7 +40,8 @@ The panel covers CYP2C19, CYP2C9, VKORC1, SLCO1B1, TPMT and NUDT15. **CYP2D6 is 
 
 ### What the numbers above do and do not show
 
-- **Beyond diplotypes:** for every genome with a callable BED, phenotypes, activity scores and the full list of CPIC drugs with a matched recommendation (34 drugs) are also identical to PharmCAT's. For the two raw call sets without a BED, the drug lists differ only for genes the pipeline deliberately leaves unresolved.
+- **Beyond diplotypes:** for every genome with a callable BED, phenotypes and activity scores (compared per diplotype) and the full list of CPIC drugs with a matched recommendation (34 drugs) are also identical to PharmCAT's. For the two raw call sets without a BED, the drug lists differ only for drugs of genes the pipeline leaves unresolved, which is a likely explanation.
+- **Honest uncertainty:** where missing data leaves an allele with a different function unexcluded, the phenotype is reported as *partially resolved* and the dependent CPIC recommendations as *provisional* (e.g. statins for HG002/HG003, whose SLCO1B1 has one defining position outside the confident regions).
 
 - **Diplotype concordance with PharmCAT** compares two *algorithms* on the *same* preprocessed input (stage 4 output) and the same knowledge snapshot. It is not independent validation: an error in preprocessing would affect both tools equally.
 - **Independent genomes:** HG001 and NA12878 are the **same person**; the table contains four distinct individuals (HG001/NA12878, HG002, HG003, NA19240).
@@ -54,7 +55,7 @@ The panel covers CYP2C19, CYP2C9, VKORC1, SLCO1B1, TPMT and NUDT15. **CYP2D6 is 
 # Windows: use WSL2. Full setup, including uv for Python 3.12: docs/TUTORIAL.md section 0
 pip install -c requirements.lock -e ".[dev,api]"
 ./scripts/install_pharmcat.sh          # optional but recommended
-pytest -q                              # 84 tests, offline (incl. PharmCAT concordance)
+pytest -q                              # 105 tests, offline (incl. PharmCAT concordance)
 
 pgx setup                              # gene coordinates from Ensembl
 pgx fetch giab HG002                   # PGx regions + confident BED of a GIAB genome

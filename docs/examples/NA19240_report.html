@@ -39,7 +39,7 @@
 <body>
 <header>
   <h1>PGx Intelligence - pharmacogenomic research report</h1>
-  <p>Sample <b>NA19240</b> &middot; GRCh38 &middot; generated 2026-12-11T19:57:16+00:00 &middot; pipeline v0.1.0</p>
+  <p>Sample <b>NA19240</b> &middot; GRCh38 &middot; generated 2026-12-11T21:00:57+00:00 &middot; pipeline v0.1.0</p>
 </header>
 <main>
   <div class="banner">RESEARCH USE ONLY - this report is not clinically validated and must not be used to make treatment decisions.</div>
@@ -61,7 +61,7 @@
       <td><b>CYP2C19</b></td>
       <td>*1/*17</td>
       <td>Rapid Metabolizer</td>
-      <td><span class="pill CALLED_WITH_MISSING">CALLED_WITH_MISSING</span><br><span class="small muted">diplotype unique · phenotype unique</span></td>
+      <td><span class="pill CALLED_WITH_MISSING">CALLED_WITH_MISSING</span><br><span class="small muted">diplotype unique · phenotype partial</span></td>
       <td><span class="pill yes">agrees</span> <span class="small muted">phenotype agrees</span> <span class="small muted">*1/*17</span></td>
       
       <td class="small">19 / 35</td>
@@ -118,7 +118,7 @@
     </tr>
     
   </table>
-  <div class="card" style="margin-top:12px;border-color:#f0c4c4"><h3>Conflicts with PharmCAT (kept, not resolved)</h3><ul><li>CYP2C9: pipeline=no call vs PharmCAT=[&#39;*1/*1&#39;] (NO_CALL)</li><li>TPMT: pipeline=no call vs PharmCAT=[&#39;*1/*1&#39;] (NO_CALL)</li><li>NUDT15: pipeline=no call vs PharmCAT=[&#39;*1/*1&#39;] (NO_CALL)</li><li>CPIC drug guidance differs from PharmCAT: pipeline only [], PharmCAT only [&#39;atorvastatin&#39;, &#39;azathioprine&#39;, &#39;celecoxib&#39;, &#39;flurbiprofen&#39;, &#39;fluvastatin&#39;, &#39;fosphenytoin&#39;, &#39;ibuprofen&#39;, &#39;lornoxicam&#39;, &#39;lovastatin&#39;, &#39;meloxicam&#39;, &#39;mercaptopurine&#39;, &#39;phenytoin&#39;, &#39;piroxicam&#39;, &#39;pitavastatin&#39;, &#39;pravastatin&#39;, &#39;rosuvastatin&#39;, &#39;simvastatin&#39;, &#39;tenoxicam&#39;, &#39;thioguanine&#39;] - expected, because the pipeline did not resolve CYP2C9, SLCO1B1, TPMT, NUDT15 and gives no guidance for unresolved genes</li></ul></div>
+  <div class="card" style="margin-top:12px;border-color:#f0c4c4"><h3>Conflicts with PharmCAT (kept, not resolved)</h3><ul><li>CYP2C9: pipeline=no call vs PharmCAT=[&#39;*1/*1&#39;] (NO_CALL)</li><li>TPMT: pipeline=no call vs PharmCAT=[&#39;*1/*1&#39;] (NO_CALL)</li><li>NUDT15: pipeline=no call vs PharmCAT=[&#39;*1/*1&#39;] (NO_CALL)</li><li>CPIC drug guidance differs from PharmCAT: pipeline only [], PharmCAT only [&#39;atorvastatin&#39;, &#39;azathioprine&#39;, &#39;celecoxib&#39;, &#39;flurbiprofen&#39;, &#39;fluvastatin&#39;, &#39;fosphenytoin&#39;, &#39;ibuprofen&#39;, &#39;lornoxicam&#39;, &#39;lovastatin&#39;, &#39;meloxicam&#39;, &#39;mercaptopurine&#39;, &#39;phenytoin&#39;, &#39;piroxicam&#39;, &#39;pitavastatin&#39;, &#39;pravastatin&#39;, &#39;rosuvastatin&#39;, &#39;simvastatin&#39;, &#39;tenoxicam&#39;, &#39;thioguanine&#39;] - possibly related to genes the pipeline did not resolve (CYP2C9, SLCO1B1, TPMT, NUDT15); it gives no guidance for unresolved genes</li></ul></div>
 
   <h2>Gene details</h2>
   
@@ -133,7 +133,7 @@
         
         <b>Alleles not excluded (missing data):</b> *12, *14, *18, *19, *23, *25, *26, *28, *29, *31, *32, *33 ...<br>
       </div>
-      <div class="small"><div class="muted">&bull; 16 definition positions not called; 16 alleles could not be excluded</div></div>
+      <div class="small"><div class="muted">&bull; Phenotype only partially resolved: 14 allele(s) not excluded because of missing data have a different function (*12, *14, *19, *23, *25)</div><div class="muted">&bull; 16 definition positions not called; 16 alleles could not be excluded</div></div>
     </div>
     
     <table style="margin-top:10px">
@@ -262,93 +262,93 @@
   
 
   <h2>CPIC drug guidance</h2>
-  <p class="small muted">Text is quoted from CPIC guideline annotations (via PharmCAT data 2026-07-13-11-40). Matched on gene phenotype / activity score.</p>
+  <p class="small muted"><span class="pill AMBIGUOUS">provisional</span> marks recommendations that rely on a partially resolved phenotype (an allele that missing data could not exclude would change the function); hover for the reason. Text is quoted from CPIC guideline annotations (via PharmCAT data 2026-07-13-11-40). Matched on gene phenotype / activity score.</p>
   <table>
     <tr><th>Drug</th><th>Genes (lookup)</th><th>Population</th><th>Strength</th><th>Recommendation</th></tr>
     
     <tr><td><b>amitriptyline</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166105006">guideline</a></td>
         <td class="small">CYP2D6: No Result<br>CYP2C19: Rapid Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Optional</td>
+        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 14 allele(s) not excluded because of missing data have a different function (*12, *14, *19, *23, *25)">provisional</span></td>
         <td class="small">Avoid tertiary amine use due to potential for sub-optimal response. Consider alternative drug not metabolized by CYP2C19. TCAs without major CYP2C19 metabolism include the secondary amines nortriptyline and desipramine. If a tertiary amine is warranted, utilize therapeutic drug monitoring to guide dose adjustments.</td></tr>
     
     <tr><td><b>citalopram</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166127638">guideline</a></td>
         <td class="small">CYP2C19: Rapid Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Optional</td>
+        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 14 allele(s) not excluded because of missing data have a different function (*12, *14, *19, *23, *25)">provisional</span></td>
         <td class="small">Initiate therapy with recommended starting dose. If patient does not adequately respond to recommended maintenance dosing, consider titrating to a higher maintenance dose or switching to a clinically appropriate alternative antidepressant not predominantly metabolized by CYP2C19.</td></tr>
     
     <tr><td><b>clomipramine</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166105007">guideline</a></td>
         <td class="small">CYP2D6: No Result<br>CYP2C19: Rapid Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Optional</td>
+        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 14 allele(s) not excluded because of missing data have a different function (*12, *14, *19, *23, *25)">provisional</span></td>
         <td class="small">Avoid tertiary amine use due to potential for sub-optimal response. Consider alternative drug not metabolized by CYP2C19. TCAs without major CYP2C19 metabolism include the secondary amines nortriptyline and desipramine. If a tertiary amine is warranted, utilize therapeutic drug monitoring to guide dose adjustments.</td></tr>
     
     <tr><td><b>clopidogrel</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104948">guideline</a></td>
         <td class="small">CYP2C19: Rapid Metabolizer<br></td>
-        <td class="small">CVI ACS PCI</td><td class="small">Strong</td>
+        <td class="small">CVI ACS PCI</td><td class="small">Strong<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 14 allele(s) not excluded because of missing data have a different function (*12, *14, *19, *23, *25)">provisional</span></td>
         <td class="small">If considering clopidogrel, use at standard dose (75 mg/day)</td></tr>
     
     <tr><td><b>clopidogrel</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104948">guideline</a></td>
         <td class="small">CYP2C19: Rapid Metabolizer<br></td>
-        <td class="small">CVI non-ACS non-PCI</td><td class="small">No recommendation</td>
+        <td class="small">CVI non-ACS non-PCI</td><td class="small">No recommendation<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 14 allele(s) not excluded because of missing data have a different function (*12, *14, *19, *23, *25)">provisional</span></td>
         <td class="small">No recommendation</td></tr>
     
     <tr><td><b>clopidogrel</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104948">guideline</a></td>
         <td class="small">CYP2C19: Rapid Metabolizer<br></td>
-        <td class="small">NVI</td><td class="small">No recommendation</td>
+        <td class="small">NVI</td><td class="small">No recommendation<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 14 allele(s) not excluded because of missing data have a different function (*12, *14, *19, *23, *25)">provisional</span></td>
         <td class="small">No recommendation</td></tr>
     
     <tr><td><b>dexlansoprazole</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166219301">guideline</a></td>
         <td class="small">CYP2C19: Rapid Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Optional</td>
+        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 14 allele(s) not excluded because of missing data have a different function (*12, *14, *19, *23, *25)">provisional</span></td>
         <td class="small">Initiate standard starting daily dose. Consider increasing dose by 50-100% for the treatment of H. pylori infection and erosive esophagitis. Daily dose may be given in divided doses. Monitor for efficacy.</td></tr>
     
     <tr><td><b>doxepin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166105000">guideline</a></td>
         <td class="small">CYP2D6: No Result<br>CYP2C19: Rapid Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Optional</td>
+        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 14 allele(s) not excluded because of missing data have a different function (*12, *14, *19, *23, *25)">provisional</span></td>
         <td class="small">Avoid tertiary amine use due to potential for sub-optimal response. Consider alternative drug not metabolized by CYP2C19. TCAs without major CYP2C19 metabolism include the secondary amines nortriptyline and desipramine. If a tertiary amine is warranted, utilize therapeutic drug monitoring to guide dose adjustments.</td></tr>
     
     <tr><td><b>escitalopram</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166127638">guideline</a></td>
         <td class="small">CYP2C19: Rapid Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Optional</td>
+        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 14 allele(s) not excluded because of missing data have a different function (*12, *14, *19, *23, *25)">provisional</span></td>
         <td class="small">Initiate therapy with recommended starting dose. If patient does not adequately respond to recommended maintenance dosing, consider titrating to a higher maintenance dose or switching to a clinically appropriate alternative antidepressant not predominantly metabolized by CYP2C19.</td></tr>
     
     <tr><td><b>imipramine</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104999">guideline</a></td>
         <td class="small">CYP2D6: No Result<br>CYP2C19: Rapid Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Optional</td>
+        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 14 allele(s) not excluded because of missing data have a different function (*12, *14, *19, *23, *25)">provisional</span></td>
         <td class="small">Avoid tertiary amine use due to potential for sub-optimal response. Consider alternative drug not metabolized by CYP2C19. TCAs without major CYP2C19 metabolism include the secondary amines nortriptyline and desipramine. If a tertiary amine is warranted, utilize therapeutic drug monitoring to guide dose adjustments.</td></tr>
     
     <tr><td><b>lansoprazole</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166219103">guideline</a></td>
         <td class="small">CYP2C19: Rapid Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Moderate</td>
+        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 14 allele(s) not excluded because of missing data have a different function (*12, *14, *19, *23, *25)">provisional</span></td>
         <td class="small">Initiate standard starting daily dose. Consider increasing dose by 50-100% for the treatment of H. pylori infection and erosive esophagitis. Daily dose may be given in divided doses. Monitor for efficacy.</td></tr>
     
     <tr><td><b>omeprazole</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166219103">guideline</a></td>
         <td class="small">CYP2C19: Rapid Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Moderate</td>
+        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 14 allele(s) not excluded because of missing data have a different function (*12, *14, *19, *23, *25)">provisional</span></td>
         <td class="small">Initiate standard starting daily dose. Consider increasing dose by 50-100% for the treatment of H. pylori infection and erosive esophagitis. Daily dose may be given in divided doses. Monitor for efficacy.</td></tr>
     
     <tr><td><b>pantoprazole</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166219103">guideline</a></td>
         <td class="small">CYP2C19: Rapid Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Moderate</td>
+        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 14 allele(s) not excluded because of missing data have a different function (*12, *14, *19, *23, *25)">provisional</span></td>
         <td class="small">Initiate standard starting daily dose. Consider increasing dose by 50-100% for the treatment of H. pylori infection and erosive esophagitis. Daily dose may be given in divided doses. Monitor for efficacy.</td></tr>
     
     <tr><td><b>sertraline</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166127639">guideline</a></td>
         <td class="small">CYP2B6: No Result<br>CYP2C19: Rapid Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Strong</td>
+        <td class="small">general</td><td class="small">Strong<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 14 allele(s) not excluded because of missing data have a different function (*12, *14, *19, *23, *25)">provisional</span></td>
         <td class="small">Initiate therapy with recommended starting dose.</td></tr>
     
     <tr><td><b>trimipramine</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166105001">guideline</a></td>
         <td class="small">CYP2D6: No Result<br>CYP2C19: Rapid Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Optional</td>
+        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 14 allele(s) not excluded because of missing data have a different function (*12, *14, *19, *23, *25)">provisional</span></td>
         <td class="small">Avoid tertiary amine use due to potential for sub-optimal response. Consider alternative drug not metabolized by CYP2C19. TCAs without major CYP2C19 metabolism include the secondary amines nortriptyline and desipramine. If a tertiary amine is warranted, utilize therapeutic drug monitoring to guide dose adjustments.</td></tr>
     
     <tr><td><b>voriconazole</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166161537">guideline</a></td>
         <td class="small">CYP2C19: Rapid Metabolizer<br></td>
-        <td class="small">adults</td><td class="small">Moderate</td>
+        <td class="small">adults</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 14 allele(s) not excluded because of missing data have a different function (*12, *14, *19, *23, *25)">provisional</span></td>
         <td class="small">Choose an alternative agent that is not dependent on CYP2C19 metabolism as primary therapy in lieu of voriconazole. Such agents include isavuconazole, liposomal amphotericin B, and posaconazole.</td></tr>
     
     <tr><td><b>voriconazole</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166161537">guideline</a></td>
         <td class="small">CYP2C19: Rapid Metabolizer<br></td>
-        <td class="small">pediatrics</td><td class="small">Moderate</td>
+        <td class="small">pediatrics</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 14 allele(s) not excluded because of missing data have a different function (*12, *14, *19, *23, *25)">provisional</span></td>
         <td class="small">Initiate therapy with recommended standard of care dosing. Use therapeutic drug monitoring to titrate dose to therapeutic trough concentrations.</td></tr>
     
     <tr><td><b>warfarin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104949">guideline</a></td>
@@ -382,7 +382,7 @@
   <ul><li>Research use only. Not clinically validated; must not be used for treatment decisions.</li><li>CYP2D6 is not analysed: its structural variants, copy-number changes and CYP2D7 hybrids cannot be called from a SNV/indel VCF.</li><li>Only star alleles in the PharmVar/CPIC definitions (via PharmCAT) can be identified; novel alleles appear as no-call or ambiguous.</li><li>Guidance that also depends on genes outside this panel (e.g. CYP2D6, CYP4F2, HLA-B, ABCG2, CYP2B6) is evaluated with those genes as &#39;No Result&#39;, as CPIC specifies.</li><li>Input is a gVCF: passing reference blocks were used as evidence for reference genotypes; positions not covered by a block or variant record were inferred only where a callable-region BED was supplied.</li><li>Genotypes are unphased: when several heterozygous variants occur in a gene, the reported diplotype is the highest-scoring phasing.</li></ul>
 
   <h2>Provenance</h2>
-  <table><tr><th style="width:240px">genome_build</th><td class="small"><code>GRCh38</code></td></tr><tr><th style="width:240px">reference_fasta</th><td class="small"><code>https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa</code></td></tr><tr><th style="width:240px">input_vcf</th><td class="small"><code>NA19240_1kgp_raw_pgx.vcf.gz</code></td></tr><tr><th style="width:240px">run_id</th><td class="small"><code>20261211T195612Z-f74bd1</code></td></tr><tr><th style="width:240px">callable_bed</th><td class="small"><code>none</code></td></tr><tr><th style="width:240px">pharmcat_knowledge</th><td class="small"><code>v3.4.0 (41f21b7188)</code></td></tr><tr><th style="width:240px">pharmcat_data_version</th><td class="small"><code>2026-07-13-11-40</code></td></tr><tr><th style="width:240px">pharmcat_jar</th><td class="small"><code>3.4.0</code></td></tr><tr><th style="width:240px">ensembl_release</th><td class="small"><code>[116]</code></td></tr><tr><th style="width:240px">bcftools</th><td class="small"><code>1.24 (pysam)+htslib-1.24</code></td></tr><tr><th style="width:240px">qc_config</th><td class="small"><code>{&#39;profile&#39;: &#39;default&#39;, &#39;require_pass_filter&#39;: True, &#39;min_qual&#39;: 30.0, &#39;min_depth&#39;: 10, &#39;min_genotype_quality&#39;: 20, &#39;ab_min&#39;: 0.25, &#39;ab_max&#39;: 0.75, &#39;required_metrics&#39;: [&#39;DP&#39;, &#39;GQ&#39;], &#39;require_qual&#39;: True, &#39;missing_filter_is_unknown&#39;: True}</code></td></tr></table>
+  <table><tr><th style="width:240px">genome_build</th><td class="small"><code>GRCh38</code></td></tr><tr><th style="width:240px">reference_fasta</th><td class="small"><code>https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa</code></td></tr><tr><th style="width:240px">input_vcf</th><td class="small"><code>NA19240_1kgp_raw_pgx.vcf.gz</code></td></tr><tr><th style="width:240px">run_id</th><td class="small"><code>20261211T210008Z-e358d3</code></td></tr><tr><th style="width:240px">callable_bed</th><td class="small"><code>none</code></td></tr><tr><th style="width:240px">pharmcat_knowledge</th><td class="small"><code>v3.4.0 (41f21b7188)</code></td></tr><tr><th style="width:240px">pharmcat_data_version</th><td class="small"><code>2026-07-13-11-40</code></td></tr><tr><th style="width:240px">pharmcat_jar</th><td class="small"><code>3.4.0</code></td></tr><tr><th style="width:240px">ensembl_release</th><td class="small"><code>[116]</code></td></tr><tr><th style="width:240px">bcftools</th><td class="small"><code>1.24 (pysam)+htslib-1.24</code></td></tr><tr><th style="width:240px">qc_config</th><td class="small"><code>{&#39;profile&#39;: &#39;default&#39;, &#39;require_pass_filter&#39;: True, &#39;min_qual&#39;: 30.0, &#39;min_depth&#39;: 10, &#39;min_genotype_quality&#39;: 20, &#39;ab_min&#39;: 0.25, &#39;ab_max&#39;: 0.75, &#39;required_metrics&#39;: [&#39;DP&#39;, &#39;GQ&#39;], &#39;require_qual&#39;: True, &#39;missing_filter_is_unknown&#39;: True}</code></td></tr></table>
   <footer>Generated by PGx Intelligence. Allele definitions, phenotypes and guideline text: PharmCAT / ClinPGx (PharmGKB, CPIC, PharmVar). Annotation: Ensembl VEP.</footer>
 </main>
 </body>

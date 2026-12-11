@@ -21,7 +21,7 @@ uv venv --python 3.12 .venv && source .venv/bin/activate
 uv pip install -c requirements.lock -e ".[dev,api]"    # runtime deps pinned as in CI
 sudo apt install -y openjdk-21-jre-headless            # Ubuntu/WSL; macOS: brew install openjdk@21
 bash scripts/install_pharmcat.sh                       # downloads and verifies the PharmCAT jar
-pytest -q                                              # should print "84 passed"
+pytest -q                                              # should print "105 passed"
 ```
 
 With a system Python 3.12 instead: `python3.12 -m venv .venv` (on Ubuntu this needs the `python3.12-venv` package), then `pip install -c requirements.lock -e ".[dev,api]"`. Without Java, everything runs except the PharmCAT comparison, and its test is skipped.

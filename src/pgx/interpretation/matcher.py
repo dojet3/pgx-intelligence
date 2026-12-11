@@ -50,11 +50,22 @@ class Diplotype(BaseModel):
 class GeneResult(BaseModel):
     gene: str
     status: str                     # CALLED | CALLED_WITH_MISSING | AMBIGUOUS | NO_CALL
-    # Resolution is reported at two levels, because several diplotypes can share one
-    # phenotype: UNIQUE (one), MULTIPLE (several top-scoring candidates), NONE (no call).
+    # Resolution is reported at two levels, because several diplotypes can share one phenotype.
+    # diplotype_resolution: UNIQUE | MULTIPLE | NONE (top-ranked candidates; ranking is heuristic,
+    #   so UNIQUE means "one best explanation", not proof of biological uniqueness)
+    # phenotype_resolution:
+    #   UNIQUE   all candidates map to one phenotype, and no allele left unexcluded by missing
+    #            data has a different function
+    #   PARTIAL  one known phenotype, but some candidates have no phenotype assigned, or an
+    #            unexcluded allele with a different function could change it
+    #   MULTIPLE candidates imply different phenotypes
+    #   UNKNOWN  no candidate has a CPIC phenotype
+    #   NONE     no call
     diplotype_resolution: str = "NONE"
     phenotype_resolution: str = "NONE"
     ranking: str = "highest number of observed defining positions (heuristic, not a probability)"
+    activity_scores: list[str] = Field(default_factory=list)       # every score among candidates
+    function_changing_alleles: list[str] = Field(default_factory=list)
     diplotypes: list[Diplotype] = Field(default_factory=list)
     alternatives: list[str] = Field(default_factory=list)
     heterozygous_positions: int = 0
@@ -207,8 +218,30 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
                                        if not is_ref and defining & missing} - called)
 
     phenotypes = {d.phenotype for d in res.diplotypes}
+    known = {p for p in phenotypes if p}
+    res.activity_scores = sorted({d.activity_score for d in res.diplotypes if d.activity_score})
+    called_functions = {fn for d in res.diplotypes for fn in (d.function1, d.function2)}
+    if defn.phenotype:
+        res.function_changing_alleles = [a for a in res.alleles_not_excluded
+                                         if defn.function(a) not in called_functions]
     res.diplotype_resolution = "UNIQUE" if len(res.diplotypes) == 1 else "MULTIPLE"
-    res.phenotype_resolution = "UNIQUE" if len(phenotypes) == 1 else "MULTIPLE"
+    if not known:
+        res.phenotype_resolution = "UNKNOWN"
+    elif len(known) > 1:
+        res.phenotype_resolution = "MULTIPLE"
+    elif None in phenotypes or res.function_changing_alleles:
+        res.phenotype_resolution = "PARTIAL"
+    else:
+        res.phenotype_resolution = "UNIQUE"
+    if res.phenotype_resolution == "PARTIAL":
+        why = ("some candidate diplotypes have no CPIC phenotype" if None in phenotypes else
+               f"{len(res.function_changing_alleles)} allele(s) not excluded because of missing data "
+               f"have a different function ({', '.join(res.function_changing_alleles[:5])})")
+        res.messages.append(f"Phenotype only partially resolved: {why}")
+    elif res.phenotype_resolution == "UNKNOWN":
+        res.messages.append("No CPIC phenotype is assigned to the candidate diplotype(s)")
+    if len(res.activity_scores) > 1:
+        res.messages.append(f"Candidates differ in activity score: {', '.join(res.activity_scores)}")
     if len(phenotypes) > 1:
         res.status = "AMBIGUOUS"
         res.messages.append("Top-scoring diplotypes imply different phenotypes")

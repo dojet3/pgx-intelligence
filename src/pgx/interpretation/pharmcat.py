@@ -21,6 +21,7 @@ class PharmcatCall(BaseModel):
     diplotypes: list[str] = Field(default_factory=list)
     phenotypes: list[str] = Field(default_factory=list)
     activity_scores: list[str] = Field(default_factory=list)
+    per_diplotype: dict[str, dict] = Field(default_factory=dict)   # label -> phenotype, activity_score
     uncallable: bool = False
     messages: list[str] = Field(default_factory=list)
 
@@ -102,6 +103,10 @@ def parse_report(report_json: Path, genes: list[str], html: Path | None = None) 
             call.phenotypes.extend(d.get("phenotypes") or [])
             if d.get("activityScore"):
                 call.activity_scores.append(str(d["activityScore"]))
+            phen = [p for p in d.get("phenotypes") or [] if p != "n/a"]     # 'n/a' = no CPIC phenotype
+            call.per_diplotype[d.get("label")] = {
+                "phenotype": phen[0] if len(phen) == 1 else (" | ".join(phen) or None),
+                "activity_score": str(d["activityScore"]) if d.get("activityScore") else None}
         call.messages = [m.get("message", "") for m in g.get("messages") or []]
         call.uncallable = (g.get("callSource") != "MATCHER" or not call.diplotypes
                            or all("Unknown" in (x or "") for x in call.diplotypes))

@@ -1,14 +1,14 @@
 {
   "sample": "HG001",
   "storage_id": "HG001",
-  "generated_at": "2026-12-11T19:50:34+00:00",
+  "generated_at": "2026-12-11T20:58:25+00:00",
   "pipeline_version": "0.1.0",
   "research_only": true,
   "provenance": {
     "genome_build": "GRCh38",
     "reference_fasta": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa",
     "input_vcf": "HG001_pgx.vcf.gz",
-    "run_id": "20261211T194827Z-b24a6f",
+    "run_id": "20261211T205706Z-158796",
     "callable_bed": "HG001_GRCh38_v4.2.1_benchmark.bed",
     "pharmcat_knowledge": "v3.4.0 (41f21b7188)",
     "pharmcat_data_version": "2026-07-13-11-40",
@@ -120,6 +120,7 @@
       "hom_alt": 171,
       "het_hom_ratio": 3.427,
       "call_rate": 1.0,
+      "qc_pass_rate": 1.0,
       "notes": [
         "Ti/Tv and het/hom are computed on a few hundred kb of targeted genes; genome-wide expectations (Ti/Tv ~2.0-2.1 for WGS) do not apply directly."
       ],
@@ -135,6 +136,8 @@
       ],
       "phenotype": "Intermediate Metabolizer",
       "activity_score": null,
+      "activity_scores": [],
+      "function_changing_alleles": [],
       "allele_functions": {
         "*1": "Normal function",
         "*2": "No function"
@@ -148,6 +151,7 @@
             "A",
             "G"
           ],
+          "alt": "G",
           "source": "OBSERVED",
           "consequence": "intron_variant",
           "hgvsp": null,
@@ -161,6 +165,7 @@
             "G",
             "A"
           ],
+          "alt": "A",
           "source": "OBSERVED",
           "consequence": "synonymous_variant",
           "hgvsp": "ENSP00000360372.3:p.Pro227=",
@@ -174,6 +179,7 @@
             "G",
             "G"
           ],
+          "alt": "G",
           "source": "OBSERVED",
           "consequence": "missense_variant",
           "hgvsp": "ENSP00000360372.3:p.Ile331Val",
@@ -213,6 +219,10 @@
       ],
       "phenotype": "Intermediate Metabolizer",
       "activity_score": "1.5",
+      "activity_scores": [
+        "1.5"
+      ],
+      "function_changing_alleles": [],
       "allele_functions": {
         "*1": "1.0",
         "*2": "0.5"
@@ -226,6 +236,7 @@
             "C",
             "T"
           ],
+          "alt": "T",
           "source": "OBSERVED",
           "consequence": "missense_variant",
           "hgvsp": "ENSP00000260682.6:p.Arg144Cys",
@@ -267,6 +278,8 @@
       ],
       "phenotype": "rs9923231 C/T",
       "activity_score": null,
+      "activity_scores": [],
+      "function_changing_alleles": [],
       "allele_functions": {
         "rs9923231 reference (C)": null,
         "rs9923231 variant (T)": null
@@ -280,6 +293,7 @@
             "C",
             "T"
           ],
+          "alt": "T",
           "source": "OBSERVED",
           "consequence": "upstream_gene_variant",
           "hgvsp": null,
@@ -318,6 +332,8 @@
       ],
       "phenotype": "Decreased Function",
       "activity_score": null,
+      "activity_scores": [],
+      "function_changing_alleles": [],
       "allele_functions": {
         "*1": "Normal function",
         "*15": "No function",
@@ -334,6 +350,7 @@
             "A",
             "G"
           ],
+          "alt": "G",
           "source": "OBSERVED",
           "consequence": "missense_variant",
           "hgvsp": "ENSP00000256958.2:p.Asn130Asp",
@@ -347,6 +364,7 @@
             "T",
             "C"
           ],
+          "alt": "C",
           "source": "OBSERVED",
           "consequence": "missense_variant",
           "hgvsp": "ENSP00000256958.2:p.Val174Ala",
@@ -391,6 +409,8 @@
       ],
       "phenotype": "Normal Metabolizer",
       "activity_score": null,
+      "activity_scores": [],
+      "function_changing_alleles": [],
       "allele_functions": {
         "*1": "Normal function"
       },
@@ -428,6 +448,8 @@
       ],
       "phenotype": "Normal Metabolizer",
       "activity_score": null,
+      "activity_scores": [],
+      "function_changing_alleles": [],
       "allele_functions": {
         "*1": "Normal function"
       },
@@ -486,7 +508,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium guideline for CYP2D6 and CYP2C19 genotypes and dosing of tricyclic antidepressants.",
             "year": 2013
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "atorvastatin",
@@ -507,7 +531,9 @@
             "title": "The Clinical Pharmacogenetics Implementation Consortium Guideline for SLCO1B1, ABCG2, and CYP2C9 genotypes and Statin-Associated Musculoskeletal Symptoms.",
             "year": 2022
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "azathioprine",
@@ -540,7 +566,9 @@
             "title": "Clinical pharmacogenetics implementation consortium guidelines for thiopurine methyltransferase genotype and thiopurine dosing: 2013 update.",
             "year": 2013
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "flurbiprofen",
@@ -561,7 +589,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium Guideline (CPIC) for CYP2C9 and Nonsteroidal Anti-Inflammatory Drugs.",
             "year": 2020
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "ibuprofen",
@@ -582,7 +612,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium Guideline (CPIC) for CYP2C9 and Nonsteroidal Anti-Inflammatory Drugs.",
             "year": 2020
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "lornoxicam",
@@ -603,7 +635,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium Guideline (CPIC) for CYP2C9 and Nonsteroidal Anti-Inflammatory Drugs.",
             "year": 2020
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "celecoxib",
@@ -624,7 +658,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium Guideline (CPIC) for CYP2C9 and Nonsteroidal Anti-Inflammatory Drugs.",
             "year": 2020
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "citalopram",
@@ -650,7 +686,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2D6 and CYP2C19 Genotypes and Dosing of Selective Serotonin Reuptake Inhibitors.",
             "year": 2015
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "escitalopram",
@@ -676,7 +714,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2D6 and CYP2C19 Genotypes and Dosing of Selective Serotonin Reuptake Inhibitors.",
             "year": 2015
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "clomipramine",
@@ -704,7 +744,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium guideline for CYP2D6 and CYP2C19 genotypes and dosing of tricyclic antidepressants.",
             "year": 2013
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "clopidogrel",
@@ -735,7 +777,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium guidelines for cytochrome P450-2C19 (CYP2C19) genotype and clopidogrel therapy.",
             "year": 2011
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "clopidogrel",
@@ -766,7 +810,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium guidelines for cytochrome P450-2C19 (CYP2C19) genotype and clopidogrel therapy.",
             "year": 2011
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "clopidogrel",
@@ -797,7 +843,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium guidelines for cytochrome P450-2C19 (CYP2C19) genotype and clopidogrel therapy.",
             "year": 2011
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "dexlansoprazole",
@@ -818,7 +866,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2C19 and Proton Pump Inhibitor Dosing.",
             "year": 2021
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "doxepin",
@@ -846,7 +896,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium guideline for CYP2D6 and CYP2C19 genotypes and dosing of tricyclic antidepressants.",
             "year": 2013
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "fluvastatin",
@@ -869,7 +921,9 @@
             "title": "The Clinical Pharmacogenetics Implementation Consortium Guideline for SLCO1B1, ABCG2, and CYP2C9 genotypes and Statin-Associated Musculoskeletal Symptoms.",
             "year": 2022
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "fosphenytoin",
@@ -897,7 +951,9 @@
             "title": "Clinical pharmacogenetics implementation consortium guidelines for CYP2C9 and HLA-B genotypes and phenytoin dosing.",
             "year": 2014
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "fosphenytoin",
@@ -925,7 +981,9 @@
             "title": "Clinical pharmacogenetics implementation consortium guidelines for CYP2C9 and HLA-B genotypes and phenytoin dosing.",
             "year": 2014
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "phenytoin",
@@ -953,7 +1011,9 @@
             "title": "Clinical pharmacogenetics implementation consortium guidelines for CYP2C9 and HLA-B genotypes and phenytoin dosing.",
             "year": 2014
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "phenytoin",
@@ -981,7 +1041,9 @@
             "title": "Clinical pharmacogenetics implementation consortium guidelines for CYP2C9 and HLA-B genotypes and phenytoin dosing.",
             "year": 2014
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "imipramine",
@@ -1009,7 +1071,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium guideline for CYP2D6 and CYP2C19 genotypes and dosing of tricyclic antidepressants.",
             "year": 2013
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "lansoprazole",
@@ -1030,7 +1094,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2C19 and Proton Pump Inhibitor Dosing.",
             "year": 2021
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "omeprazole",
@@ -1051,7 +1117,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2C19 and Proton Pump Inhibitor Dosing.",
             "year": 2021
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "pantoprazole",
@@ -1072,7 +1140,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2C19 and Proton Pump Inhibitor Dosing.",
             "year": 2021
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "lovastatin",
@@ -1093,7 +1163,9 @@
             "title": "The Clinical Pharmacogenetics Implementation Consortium Guideline for SLCO1B1, ABCG2, and CYP2C9 genotypes and Statin-Associated Musculoskeletal Symptoms.",
             "year": 2022
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "meloxicam",
@@ -1114,7 +1186,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium Guideline (CPIC) for CYP2C9 and Nonsteroidal Anti-Inflammatory Drugs.",
             "year": 2020
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "mercaptopurine",
@@ -1147,7 +1221,9 @@
             "title": "Clinical pharmacogenetics implementation consortium guidelines for thiopurine methyltransferase genotype and thiopurine dosing: 2013 update.",
             "year": 2013
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "piroxicam",
@@ -1168,7 +1244,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium Guideline (CPIC) for CYP2C9 and Nonsteroidal Anti-Inflammatory Drugs.",
             "year": 2020
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "pitavastatin",
@@ -1189,7 +1267,9 @@
             "title": "The Clinical Pharmacogenetics Implementation Consortium Guideline for SLCO1B1, ABCG2, and CYP2C9 genotypes and Statin-Associated Musculoskeletal Symptoms.",
             "year": 2022
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "pravastatin",
@@ -1210,7 +1290,9 @@
             "title": "The Clinical Pharmacogenetics Implementation Consortium Guideline for SLCO1B1, ABCG2, and CYP2C9 genotypes and Statin-Associated Musculoskeletal Symptoms.",
             "year": 2022
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "rosuvastatin",
@@ -1233,7 +1315,9 @@
             "title": "The Clinical Pharmacogenetics Implementation Consortium Guideline for SLCO1B1, ABCG2, and CYP2C9 genotypes and Statin-Associated Musculoskeletal Symptoms.",
             "year": 2022
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "sertraline",
@@ -1261,7 +1345,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2D6 and CYP2C19 Genotypes and Dosing of Selective Serotonin Reuptake Inhibitors.",
             "year": 2015
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "simvastatin",
@@ -1292,7 +1378,9 @@
             "title": "The clinical pharmacogenomics implementation consortium: CPIC guideline for SLCO1B1 and simvastatin-induced myopathy.",
             "year": 2012
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "tenoxicam",
@@ -1313,7 +1401,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium Guideline (CPIC) for CYP2C9 and Nonsteroidal Anti-Inflammatory Drugs.",
             "year": 2020
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "thioguanine",
@@ -1346,7 +1436,9 @@
             "title": "Clinical pharmacogenetics implementation consortium guidelines for thiopurine methyltransferase genotype and thiopurine dosing: 2013 update.",
             "year": 2013
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "trimipramine",
@@ -1374,7 +1466,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium guideline for CYP2D6 and CYP2C19 genotypes and dosing of tricyclic antidepressants.",
             "year": 2013
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "voriconazole",
@@ -1395,7 +1489,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guidelines for CYP2C19 and Voriconazole Therapy.",
             "year": 2017
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "voriconazole",
@@ -1416,7 +1512,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guidelines for CYP2C19 and Voriconazole Therapy.",
             "year": 2017
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "warfarin",
@@ -1443,7 +1541,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium Guidelines for CYP2C9 and VKORC1 genotypes and warfarin dosing.",
             "year": 2011
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       }
     ],
     "not_evaluable": []
@@ -1453,7 +1553,9 @@
     "pipeline_only": [],
     "pharmcat_only": [],
     "both": 34,
-    "concordant": true
+    "concordant": true,
+    "genes_not_resolved_by_pipeline": [],
+    "note": "a difference may be explained by unresolved genes; causality is not established"
   },
   "limitations": [
     "Research use only. Not clinically validated; must not be used for treatment decisions.",

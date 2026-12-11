@@ -78,28 +78,38 @@ def trim(pos: int, ref: str, alt: str) -> tuple[int, str, str]:
 
 
 class CallableRegions:
-    """Fast point-in-interval lookup for a (GIAB-style) confident-region BED."""
+    """Callable / confident-region BED with merged intervals and full-span containment."""
 
     def __init__(self, bed: str | Path, chroms: set[str]):
-        self.starts: dict[str, list[int]] = defaultdict(list)
-        self.ends: dict[str, list[int]] = defaultdict(list)
+        raw: dict[str, list[tuple[int, int]]] = defaultdict(list)
         with open(bed) as fh:
             for line in fh:
-                if line.startswith(("#", "track", "browser")):
+                if not line.strip() or line.startswith(("#", "track", "browser")):
                     continue
-                c, s, e = line.split("\t")[:3]
+                c, s, e = line.split()[:3]
                 if c in chroms:
-                    self.starts[c].append(int(s))
-                    self.ends[c].append(int(e))
-        for c in self.starts:                      # BED should be sorted; make sure
-            pairs = sorted(zip(self.starts[c], self.ends[c], strict=True))
-            self.starts[c] = [p[0] for p in pairs]
-            self.ends[c] = [p[1] for p in pairs]
+                    raw[c].append((int(s), int(e)))
+        self.starts: dict[str, list[int]] = {}
+        self.ends: dict[str, list[int]] = {}
+        for c, ivs in raw.items():                 # sort and merge overlapping / touching intervals
+            merged: list[list[int]] = []
+            for s0, e0 in sorted(ivs):
+                if merged and s0 <= merged[-1][1]:
+                    merged[-1][1] = max(merged[-1][1], e0)
+                else:
+                    merged.append([s0, e0])
+            self.starts[c] = [m[0] for m in merged]
+            self.ends[c] = [m[1] for m in merged]
+
+    def contains_span(self, chrom: str, start0: int, end0: int) -> bool:
+        """True if the 0-based half-open span [start0, end0) lies entirely inside ONE merged interval."""
+        starts = self.starts.get(chrom, [])
+        i = bisect.bisect_right(starts, start0) - 1
+        return i >= 0 and self.ends[chrom][i] >= end0
 
     def contains(self, chrom: str, pos: int) -> bool:
-        """pos is 1-based; BED is 0-based half-open."""
-        i = bisect.bisect_right(self.starts.get(chrom, []), pos - 1) - 1
-        return i >= 0 and self.ends[chrom][i] >= pos
+        """Single 1-based position."""
+        return self.contains_span(chrom, pos - 1, pos)
 
 
 def load_definitions(defs_dir: Path, genes: list[str]) -> dict[str, dict]:
@@ -110,14 +120,16 @@ def _is_symbolic(alt: str | None) -> bool:
     return alt is None or alt == "*" or alt.startswith("<")
 
 
-def _gt(rec, sample: str) -> tuple | None:
+def _gt_status(rec, sample: str) -> tuple[tuple | None, str | None]:
+    """(genotype, problem). problem: None | 'PARTIAL_GENOTYPE' | 'UNSUPPORTED_PLOIDY' | 'NO_CALL'."""
     gt = rec.samples[sample].get("GT")
-    return None if gt is None or any(a is None for a in gt) else tuple(gt)
-
-
-def _carries(rec, sample: str) -> bool:
-    gt = _gt(rec, sample)
-    return gt is not None and any(a > 0 for a in gt)
+    if gt is None or all(a is None for a in gt):
+        return None, "NO_CALL"
+    if len(gt) != 2:
+        return None, "UNSUPPORTED_PLOIDY"
+    if any(a is None for a in gt):
+        return None, "PARTIAL_GENOTYPE"
+    return tuple(gt), None
 
 
 def _qc(rec) -> str:
@@ -128,94 +140,170 @@ def _non_pass_source(statuses: list[str]) -> str:
     return "UNVERIFIED" if statuses and all(s == "QUALITY_UNKNOWN" for s in statuses) else "FAILED_QC"
 
 
+def _effect(rec) -> tuple[tuple[int, int], int | None]:
+    """Reference bases a record changes, as a 0-based half-open span, plus the
+    0-based boundary where an insertion adds bases (None if not an insertion).
+    Anchor bases of indels are unchanged and therefore excluded."""
+    alt = rec.alts[0] if rec.alts else None
+    if alt is None or _is_symbolic(alt):
+        return (rec.start, rec.stop), None                       # unknown effect: whole span
+    p, r, a = trim(rec.pos, rec.ref or "", alt)
+    anchored = len(r) != len(a) and r[0] == a[0]
+    if anchored and len(r) == 1:                                 # pure insertion after base p
+        return (p, p), p
+    if anchored:                                                 # deletion: bases p+1 .. p+len(r)-1
+        return (p, p - 1 + len(r)), None
+    return (p - 1, p - 1 + len(r)), None                         # SNV / MNV / complex
+
+
+def _interacts(rec, start0: int, end0: int, own_insertion_points: set[int]) -> bool:
+    (s0, e0), ins = _effect(rec)
+    if ins is not None:
+        return start0 < ins < end0 or ins in own_insertion_points
+    return s0 < end0 and e0 > start0
+
+
+def _covered(intervals: list[tuple[int, int]], start0: int, end0: int) -> bool:
+    pos = start0
+    for s0, e0 in sorted(intervals):
+        if s0 > pos:
+            break
+        pos = max(pos, e0)
+        if pos >= end0:
+            return True
+    return pos >= end0
+
+
 def call_position(var: dict, gene: str, sample: str, records: list, gene_keys: set,
                   regions: CallableRegions | None) -> PositionCall:
-    """Decide genotype + evidence for one definition position from all overlapping records."""
+    """Decide genotype + evidence for one definition position from all overlapping records.
+
+    Evidence classes, in order of precedence:
+      unreliable  - a relevant record failed QC, lacks metrics, or has a partial / non-diploid
+                    genotype -> FAILED_QC / UNVERIFIED (never a reference call)
+      conflicting - records disagree about the alleles on a haplotype -> AMBIGUOUS
+      blocking    - the sample carries a (passing) change here that the definition does not
+                    describe: unknown allele, deletion, '*', symbolic allele, or an allele of
+                    another definition position that alters these bases -> AMBIGUOUS
+      observed    - defined allele(s) carried -> OBSERVED
+      confirmed   - passing 0/0 for this site, or passing gVCF blocks covering the whole REF
+                    span -> REF_CALL
+      inferred    - no record at all and the WHOLE REF span is inside the callable BED
+                    -> INFERRED_REF; otherwise MISSING
+    """
     pos, ref, alts = var["position"], var["ref"], list(var["alts"])
     base = dict(gene=gene, chrom=var["chromosome"], position=pos, rsid=var.get("rsid"),
                 ref=ref, alts=alts)
-    start0, end0 = pos - 1, pos - 1 + len(ref)                 # 0-based half-open span of REF
+    start0, end0 = pos - 1, pos - 1 + len(ref)                 # 0-based half-open REF span
     own_keys = {trim(pos, ref, a): a for a in alts}
+    own_ins = {k[0] for k in own_keys if len(k[1]) == 1 and len(k[2]) > 1 and k[1][0] == k[2][0]}
 
     hap = [ref, ref]
-    phased, phase_set = False, None
+    copies = 0
+    phase_info: set[tuple[bool, int | None]] = set()
     observed = False
-    defined_seen = False                                       # a record for a defined allele exists
-    failed: list[str] = []                                     # "<what>:<status>"
-    blocking: list[str] = []                                   # notes for AMBIGUOUS
-    ref_evidence: list[str] = []
-    block_failed: list[str] = []
+    unreliable: list[str] = []                                 # "<what>:<status>"
+    conflicts: list[str] = []
+    blocking: list[str] = []
+    confirmed: list[str] = []
+    passing_blocks: list[tuple[int, int]] = []
 
     for rec in records:
-        if not (rec.start < end0 and rec.stop > start0):       # does not overlap the REF span
+        if not (rec.start < end0 and rec.stop > start0):       # does not touch the REF span
             continue
         alt = rec.alts[0] if rec.alts else None
         status = _qc(rec)
 
-        if "REF_BLOCK" in rec.header.info and rec.info.get("REF_BLOCK"):   # gVCF reference block
-            covers = rec.start <= start0 and rec.stop >= end0
-            if status == "PASS" and covers:
-                ref_evidence.append("gVCF reference block")
-            elif covers or status != "PASS":
-                block_failed.append(status if status != "PASS" else "PARTIAL_BLOCK")
-            continue
-
-        key = None if alt is None or _is_symbolic(alt) else trim(rec.pos, rec.ref or "", alt)
-        if key in own_keys:                                    # a defined allele of THIS position
-            defined_seen = True
-            if status != "PASS":
-                failed.append(f"{own_keys[key]}:{status}")
-                continue
-            gt = _gt(rec, sample)
-            if gt is None:
-                failed.append(f"{own_keys[key]}:NO_CALL")
-                continue
-            for i, a in enumerate(gt[:2]):
-                if a == 1:
-                    hap[i] = own_keys[key]
-                    observed = True
-            call = rec.samples[sample]
-            if call.phased and any(a == 1 for a in gt):
-                phased = True
-                ps = call.get("PS") if "PS" in rec.format else None
-                phase_set = int(ps) if ps is not None else None
-            continue
-        if key in gene_keys:                                   # allele of another definition position
-            continue
-
-        if alt == "*":                                         # deleted by an upstream deletion
-            if _carries(rec, sample):
-                blocking.append("position overlapped by an upstream deletion (*)")
-            continue
-        if _is_symbolic(alt):                                  # <NON_REF> split off a variant site etc.
-            continue
-        if _carries(rec, sample):
-            if status != "PASS":
-                failed.append(f"overlapping {rec.pos}{rec.ref}>{alt}:{status}")
-            elif rec.start < start0:
-                blocking.append(f"deletion starting at {rec.pos} spans this position")
+        if "REF_BLOCK" in rec.header.info and rec.info.get("REF_BLOCK"):
+            if status == "PASS":
+                passing_blocks.append((rec.start, rec.stop))
             else:
-                blocking.append("sample carries an allele not in the allele definitions")
-        elif (status == "PASS" and rec.pos == pos and "HET_ALT" not in rec.info
-              and _gt(rec, sample) is not None):
-            ref_evidence.append("explicit 0/0 for this site")
+                unreliable.append(f"gVCF reference block:{status}")
+            continue
 
-    if failed:
-        statuses = [f.rsplit(":", 1)[1] for f in failed]
-        return PositionCall(**base, source=_non_pass_source(statuses), note=", ".join(failed))
+        key = None if _is_symbolic(alt) else trim(rec.pos, rec.ref or "", alt or "")
+        gt, problem = _gt_status(rec, sample)
+
+        if key in own_keys:                                    # a defined allele of THIS position
+            allele = own_keys[key]
+            if status != "PASS":
+                unreliable.append(f"{allele}:{status}")
+                continue
+            if gt is None:
+                unreliable.append(f"{allele}:{problem}")
+                continue
+            if "HET_ALT" not in rec.info and not any(gt):
+                confirmed.append("explicit 0/0 for this site")
+            for i, a in enumerate(gt):
+                if a == 1:
+                    if hap[i] not in (ref, allele):
+                        conflicts.append(f"haplotype {i + 1} assigned both {hap[i]} and {allele}")
+                    hap[i] = allele
+                    copies += 1
+                    observed = True
+            if any(a == 1 for a in gt):
+                call = rec.samples[sample]
+                ps = call.get("PS") if "PS" in rec.format else None
+                phase_info.add((bool(call.phased), int(ps) if ps is not None else None))
+            continue
+
+        if not _interacts(rec, start0, end0, own_ins):         # overlaps, but changes nothing here
+            continue
+        what = "overlapping *" if alt == "*" else f"overlapping {rec.pos} {rec.ref}>{alt}"
+        if status != "PASS":
+            if gt is not None and not any(gt) and _is_symbolic(alt):
+                continue        # '*' / symbolic placeholder (always UNSUPPORTED) the sample does not carry
+            # carried, unknown, or non-carriage that QC could not confirm: not a reference call
+            unreliable.append(f"{what}:{'UNSUPPORTED_ALLELE' if status == 'UNSUPPORTED' else status}")
+            continue
+        if gt is None:
+            unreliable.append(f"{what}:{problem}")
+            continue
+        if not any(gt):                                        # confirmed non-carriage of that variant
+            if rec.pos == pos and "HET_ALT" not in rec.info and key is not None:
+                confirmed.append("explicit 0/0 for this site")
+            continue
+        if alt == "*":
+            blocking.append("position overlapped by an upstream deletion (*)")
+        elif _is_symbolic(alt):
+            blocking.append(f"symbolic allele {alt} overlaps this position")
+        elif key in gene_keys:
+            blocking.append(f"allele of another definition position ({rec.pos} {rec.ref}>{alt}) "
+                            "changes these bases")
+        elif rec.start < start0:
+            blocking.append(f"deletion starting at {rec.pos} spans this position")
+        else:
+            blocking.append("sample carries an allele not in the allele definitions")
+
+    if copies > 2:
+        conflicts.append(f"{copies} allele copies for a diploid genotype")
+    if unreliable:
+        statuses = [u.rsplit(":", 1)[1] for u in unreliable]
+        return PositionCall(**base, source=_non_pass_source(statuses), note=", ".join(unreliable))
+    if conflicts:
+        return PositionCall(**base, source="AMBIGUOUS", note="conflicting genotype records: "
+                            + "; ".join(conflicts))
     if blocking:
         return PositionCall(**base, source="AMBIGUOUS", note="; ".join(dict.fromkeys(blocking)))
     if observed:
-        return PositionCall(**base, source="OBSERVED", alleles=hap, phased=phased, phase_set=phase_set)
-    if defined_seen or ref_evidence:
-        note = "; ".join(dict.fromkeys(ref_evidence)) or "explicit 0/0 for this site"
-        return PositionCall(**base, source="REF_CALL", alleles=[ref, ref], note=note)
-    if block_failed:
-        return PositionCall(**base, source=_non_pass_source(block_failed),
-                            note="gVCF reference block failed QC: " + ", ".join(block_failed))
-    if regions is not None and regions.contains(var["chromosome"], pos):
+        note = None
+        phased = len(phase_info) == 1 and next(iter(phase_info))[0]
+        phase_set = next(iter(phase_info))[1] if phased else None
+        if len(phase_info) > 1:
+            note = "records disagree on phase; treated as unphased"
+        return PositionCall(**base, source="OBSERVED", alleles=hap, phased=phased,
+                            phase_set=phase_set, note=note)
+    if confirmed:
+        return PositionCall(**base, source="REF_CALL", alleles=[ref, ref],
+                            note="; ".join(dict.fromkeys(confirmed)))
+    if passing_blocks and _covered(passing_blocks, start0, end0):
+        return PositionCall(**base, source="REF_CALL", alleles=[ref, ref], note="gVCF reference block")
+    if passing_blocks:                                         # blocks cover only part of the REF span
+        return PositionCall(**base, source="MISSING", note="gVCF reference blocks cover only part of "
+                            "this position")
+    if regions is not None and regions.contains_span(var["chromosome"], start0, end0):
         return PositionCall(**base, source="INFERRED_REF", alleles=[ref, ref],
-                            note="absent from VCF, inside callable region")
+                            note="absent from VCF; whole REF span inside callable region")
     return PositionCall(**base, source="MISSING", note="absent from VCF, no callable-region evidence")
 
 
