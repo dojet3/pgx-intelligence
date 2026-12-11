@@ -18,7 +18,7 @@
 | 5 | `annotation.py` | **Ensembl VEP REST** in batches of 200, with a SQLite cache, retry and back-off. It returns consequence, HGVS, MANE transcript, gnomAD AF and ClinVar. |
 | 6 | `interpretation/` | Our own star-allele **matcher**, which enumerates phasings and scores them. It then looks up the CPIC phenotype and the CPIC drug guidance. **PharmCAT** runs on the identical input as a reference implementation. |
 | 7 | `evidence.py` | Merges everything into `findings.json`, the single source of truth. Conflicts with PharmCAT are kept, not resolved. |
-| 8 | `ai_explainer.py` | An optional LLM explanation layer. Its output is validated against the computed findings, and the pipeline falls back to a deterministic template if validation fails. |
+| 8 | `ai_explainer.py` | An optional LLM explanation layer. Its output is checked for selected inconsistencies with the computed findings (unknown star alleles, mismatched phenotypes, doses), and the pipeline falls back to a deterministic template if a check fails. The check does not prove every sentence correct. |
 | 9 | `reporting/` | A self-contained HTML report plus JSON. |
 | 10 | `api/`, `frontend/` | A FastAPI REST API and a dependency-free TypeScript UI. |
 
@@ -28,16 +28,21 @@ The panel covers CYP2C19, CYP2C9, VKORC1, SLCO1B1, TPMT and NUDT15. **CYP2D6 is 
 
 | Genome | Input | CYP2C19 | CYP2C9 | VKORC1 | SLCO1B1 | TPMT | NUDT15 | Matches PharmCAT |
 |---|---|---|---|---|---|---|---|---|
-| HG001 / NA12878 | GIAB truth set + confident BED | \*1/\*2 IM | \*1/\*2 IM (AS 1.5) | C/T | \*1/\*15 or \*1/\*45, Decreased | \*1/\*1 | \*1/\*1 | **6/6** |
+| HG001 (= NA12878) | GIAB truth set + confident BED | \*1/\*2 IM | \*1/\*2 IM (AS 1.5) | C/T | \*1/\*15 or \*1/\*45, Decreased | \*1/\*1 | \*1/\*1 | **6/6** |
 | HG002 / NA24385 | GIAB truth set + confident BED | \*1/\*1 NM | \*1/\*1 NM | T/T | \*1/\*1 Normal | \*1/\*1 | \*1/\*1 | **6/6** |
 | HG003 / NA24149 | GIAB truth set + confident BED | \*1/\*17 RM | \*1/\*1 NM | T/T | \*1/\*1 Normal | \*1/\*1 | \*1/\*1 | **6/6** |
 | NA19240 (Yoruba) | 1000G raw GATK calls, no BED | \*1/\*17 RM | no call | C/C | ambiguous (6 diplotypes) | no call | no call | 3/6 † |
-| NA12878 | 1000G raw GATK calls, no BED | \*1/\*2 IM | no call | C/T | \*1/\*15 Decreased | no call | no call | 3/6 † |
-| NA12878 | same raw calls + GIAB BED | \*1/\*2 IM | \*1/\*2 IM | C/T | \*1/\*15 Decreased | \*1/\*1 | \*1/\*1 | **6/6** |
+| NA12878 (= HG001) | 1000G raw GATK calls, no BED | \*1/\*2 IM | no call | C/T | \*1/\*15 Decreased | no call | no call | 3/6 † |
+| NA12878 (= HG001) | same raw calls + GIAB BED | \*1/\*2 IM | \*1/\*2 IM | C/T | \*1/\*15 Decreased | \*1/\*1 | \*1/\*1 | **6/6** |
 
 † This difference is a design decision, not an error. Without a callable-region BED, a variant-only VCF can't distinguish "reference" from "not sequenced". When more than 50% of a gene's defining positions are unknown, our matcher returns a no-call (`--max-missing`), whereas PharmCAT still reports `*1`. See [use case 2](docs/USE_CASES.md#2-same-person-two-call-sets-why-missing-is-not-reference).
 
-**Call-set benchmark** (`pgx benchmark`): raw 1000G NA12878 PASS calls against the GIAB HG001 truth set, inside confident regions of the six genes, give precision 0.9986, recall 0.9693 and genotype concordance 1.000.
+### What the numbers above do and do not show
+
+- **Diplotype concordance with PharmCAT** compares two *algorithms* on the *same* preprocessed input (stage 4 output) and the same knowledge snapshot. It is not independent validation: an error in preprocessing would affect both tools equally.
+- **Independent genomes:** HG001 and NA12878 are the **same person**; the table contains four distinct individuals (HG001/NA12878, HG002, HG003, NA19240).
+- **Call-set benchmark** (`pgx benchmark`) measures the quality of the *input variant calls*, not of the star-allele matcher: raw 1000G NA12878 PASS calls against the GIAB HG001 truth set, inside confident regions of the six genes, give precision 0.9986, recall 0.9693 and genotype concordance 1.000 (allele-level matching; hap.py/vcfeval is the standard for full benchmarking).
+- **Not yet done:** validation against independently characterised PGx genotypes (CDC GeT-RM). This is planned for the next release.
 
 ## Quick start
 
@@ -87,7 +92,7 @@ Each run writes every intermediate file to `outputs/<sample>/`, together with a 
 | Component | Source | Licence / terms |
 |---|---|---|
 | This project's code | this repository | MIT (`LICENSE`) |
-| Allele definitions, phenotype tables, guideline recommendations | [PharmCAT](https://github.com/PharmGKB/PharmCAT) v3.4.0 snapshot in `data/references/pharmcat/` | MPL-2.0 (file-level, unmodified; licence copy included) |
+| Allele definitions, phenotype tables, guideline recommendations | [PharmCAT](https://github.com/PharmGKB/PharmCAT) v3.4.0 snapshot in `data/references/pharmcat/` | MPL-2.0 (file-level; definitions copied unmodified, guidance file filtered to CPIC + target genes; licence copy included) |
 | Underlying PGx knowledge | [CPIC](https://cpicpgx.org) / [ClinPGx](https://www.clinpgx.org) (PharmGKB) | CPIC content CC0 1.0 (attribution requested); PharmGKB content CC BY-SA 4.0 |
 | Variant annotation | [Ensembl VEP REST](https://rest.ensembl.org) | queried at runtime, not redistributed |
 | HG001 demo subset (`data/samples/`) and example reports | [Genome in a Bottle](https://www.nist.gov/programs-projects/genome-bottle) (NIST), [1000 Genomes](https://www.internationalgenome.org/) | public reference data, consented for open release |

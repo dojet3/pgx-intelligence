@@ -1,0 +1,73 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: tests (offline, incl. PharmCAT concordance)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Cache PharmCAT jar
+        uses: actions/cache@v6
+        with:
+          path: tools/pharmcat.jar
+          key: pharmcat-${{ hashFiles('scripts/install_pharmcat.sh') }}
+      - run: pip install -e ".[dev,api]"
+      - name: Install PharmCAT (if not cached)
+        run: test -f tools/pharmcat.jar || bash scripts/install_pharmcat.sh
+      - run: pytest -q
+
+  frontend:
+    name: frontend build (tsc strict)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci && npm run build
+        working-directory: frontend
+
+  security:
+    name: secrets + dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0            # scan the full history, not just the last commit
+      - name: Gitleaks (full history)
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz \
+            | tar -xz gitleaks
+          ./gitleaks git --redact --exit-code 1 .
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: pip-audit (known CVEs in dependencies)
+        run: |
+          pip install pip-audit
+          pip install -e ".[api]"
+          pip-audit --skip-editable

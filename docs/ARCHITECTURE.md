@@ -33,7 +33,7 @@ Three kinds of logic are kept apart on purpose:
 
 - **Data processing** (stages 1–4) is deterministic and rule-based.
 - **Scientific interpretation** (stage 6) is driven only by curated knowledge: PharmVar/CPIC through PharmCAT.
-- **Explanation** (stage 8) is the only place an LLM may appear. It receives the immutable findings and is validated against them. It never computes or changes a genotype, diplotype, phenotype or dose.
+- **Explanation** (stage 8) is the only place an LLM may appear. It receives the immutable findings, and its text is checked for selected inconsistencies with them (unknown alleles, mismatched phenotypes, doses). It never computes or changes a genotype, diplotype, phenotype or dose. The check is targeted; it cannot prove every statement in the text correct.
 
 ### 2. A missing position is not a reference genotype
 A variant-only VCF lists only differences from the reference. An absent position can mean "reference" or "not sequenced / filtered". Stage 4 records the evidence for every defining position:
