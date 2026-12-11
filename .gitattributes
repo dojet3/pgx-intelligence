@@ -1,0 +1,18 @@
+# Normalise text files to LF in the repository; let Git pick native endings on checkout...
+* text=auto
+# ...except files that are executed inside Linux (Docker, CI) or parsed strictly:
+# a CRLF in a shell script breaks bash ("set: pipefail: invalid option name").
+*.sh        text eol=lf
+Dockerfile  text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
+*.py        text eol=lf
+*.toml      text eol=lf
+*.lock      text eol=lf
+# Genomic and binary data: never touch
+*.gz        binary
+*.tbi       binary
+*.csi       binary
+*.jar       binary
+*.png       binary
+*.sqlite    binary

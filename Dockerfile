@@ -19,7 +19,9 @@ COPY data/samples ./data/samples
 COPY scripts ./scripts
 COPY --from=frontend /fe/dist ./frontend/dist
 COPY requirements.lock ./
-RUN pip install --no-cache-dir -r requirements.lock && pip install --no-cache-dir --no-deps -e . \
+# strip CR in case the build context came from a Windows checkout without .gitattributes
+RUN sed -i 's/\r$//' scripts/*.sh \
+    && pip install --no-cache-dir -r requirements.lock && pip install --no-cache-dir --no-deps -e . \
     && bash scripts/install_pharmcat.sh
 # run as an unprivileged user; only outputs/, uploads and caches are writable
 RUN useradd --create-home --uid 10001 pgx \
