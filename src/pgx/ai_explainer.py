@@ -6,7 +6,9 @@ The LLM may EXPLAIN computed findings; it may never compute or change them.
                                                          │ fail
                                                          └──► deterministic template
 
-Validator rules (any failure -> the template explanation is used for that gene):
+Validator rules - a targeted consistency check, NOT proof that every statement is
+correct (e.g. a wrong description of enzyme activity would pass). Any failure ->
+the template explanation is used for that gene:
 * only genes present in the findings,
 * every star allele mentioned must belong to that gene's diplotypes/alternatives,
 * every metabolizer/function phenotype mentioned must equal the computed phenotype,
@@ -115,5 +117,5 @@ def apply_llm_output(f: Findings, data: dict, model: str, fallback: dict) -> dic
             out[gene] = {**fallback[gene], "note": "LLM text rejected: " + "; ".join(errors)}
         else:
             out[gene] = {"summary": exp.get("summary", ""), "uncertainty": exp.get("uncertainty", ""),
-                         "source": f"llm:{model}", "note": "validated against computed findings"}
+                         "source": f"llm:{model}", "note": "checked for selected inconsistencies (alleles, phenotypes, doses)"}
     return out

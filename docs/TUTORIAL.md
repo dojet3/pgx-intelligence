@@ -142,4 +142,4 @@ curl localhost:8000/api/samples/HG003/findings | jq '.genes[] | {gene, diplotype
 export ANTHROPIC_API_KEY=...            # PGX_LLM_MODEL to override the model
 pgx analyze -i ... --explain llm
 ```
-The model receives only the computed findings. Its JSON answer is validated before use: it must not name unknown star alleles, phenotypes that differ from the computed ones, or doses. A gene whose explanation fails validation gets the deterministic template, and the reason is shown in the report.
+The model receives only the computed findings. Its JSON answer is checked before use for selected inconsistencies: it must not name unknown star alleles, phenotypes that differ from the computed ones, or doses. This is a targeted check, not a proof that every sentence is correct. A gene whose explanation fails validation gets the deterministic template, and the reason is shown in the report.

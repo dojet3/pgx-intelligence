@@ -16,3 +16,14 @@ frontend/node_modules/
 !tests/fixtures/*.tbi
 pharmcat.log
 outputs_*/
+
+# secrets - never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+secrets*.yaml

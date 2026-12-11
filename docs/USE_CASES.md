@@ -89,4 +89,4 @@ curl localhost:8000/api/samples/SAMPLE1/findings            # integrated JSON
 ```bash
 ANTHROPIC_API_KEY=... pgx analyze -i ... --explain llm
 ```
-The LLM sees only `findings.json`, and its answer is validated before it is used. Unknown star alleles, a phenotype that differs from the computed one, or any dose all lead to rejection, and the deterministic template is used for that gene instead. The validator is covered by unit tests: `tests/unit/test_targets_annotation_ai.py`.
+The LLM sees only `findings.json`, and its answer is checked for selected inconsistencies before it is used (a targeted check, not proof of correctness). Unknown star alleles, a phenotype that differs from the computed one, or any dose all lead to rejection, and the deterministic template is used for that gene instead. The validator is covered by unit tests: `tests/unit/test_targets_annotation_ai.py`.
