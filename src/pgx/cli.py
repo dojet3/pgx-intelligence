@@ -18,6 +18,7 @@ import yaml
 
 from .ingestion import validate_vcf
 from .models import Status
+from .runs import safe_id
 
 ROOT = Path(__file__).resolve().parents[2]
 app = typer.Typer(add_completion=False, help="PGx Intelligence - research pharmacogenomics pipeline",
@@ -53,12 +54,14 @@ def fetch(
 ) -> None:
     """Download only the PGx regions of a public genome (+ confident BED for GIAB)."""
     import requests
+
     from .references import extract_regions
     from .sources import KGP_RAW, giab_urls
     _ca_bundle()
     regions_file = ROOT / "data/references/gene_regions.json"
     if not regions_file.exists():
-        typer.echo("Run `pgx setup` first."); raise typer.Exit(1)
+        typer.echo("Run `pgx setup` first.")
+        raise typer.Exit(1)
     regions = json.loads(regions_file.read_text())
     if source == "giab":
         vcf_url, bed_url = giab_urls(sample)
@@ -74,7 +77,8 @@ def fetch(
         typer.echo(f"VCF: {out}  (joint-called, VQSR filters kept; no confident BED)\n"
                    f"Next: pgx analyze -i {out}")
     else:
-        typer.echo("source must be giab or 1kgp"); raise typer.Exit(1)
+        typer.echo("source must be giab or 1kgp")
+        raise typer.Exit(1)
 
 
 @app.command()
@@ -98,7 +102,8 @@ def analyze(
         annotate=not no_annotation, pharmcat=not no_pharmcat, explain=explain,
         max_missing_fraction=max_missing))
     if findings is None:
-        typer.echo("Pipeline stopped - see manifest.json"); raise typer.Exit(1)
+        typer.echo("Pipeline stopped - see manifest.json")
+        raise typer.Exit(1)
     typer.echo("")
     for g in findings.genes:
         pc = "" if g.concordant_with_pharmcat is None else (
@@ -106,7 +111,8 @@ def analyze(
             else f"  [PharmCAT: {', '.join(map(short_name, g.pharmcat_diplotypes or [])) or 'no call'}]")
         dips = " or ".join(short_name(d) for d in g.diplotypes) or "-"
         typer.echo(f"  {g.gene:8} {dips:34} {(g.phenotype or '-'):28} {g.status}{pc}")
-    typer.echo(f"\nReport: {output / findings.sample / 'report.html'}")
+    typer.echo(f"\nRun {manifest.run_id}: {manifest.run_dir}")
+    typer.echo(f"Report: {output / findings.sample / 'latest' / 'report.html'}")
 
 
 @app.command()
@@ -119,7 +125,7 @@ def validate(
 ) -> None:
     """Stage 1 only: validate the input VCF and write 01_ingestion.json."""
     report = validate_vcf(input, sample, build, max_records or None)
-    out_dir = output / (report.sample_id or "unknown_sample")
+    out_dir = output / safe_id(report.sample_id or "unknown_sample")
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "01_ingestion.json").write_text(report.model_dump_json(indent=2))
     typer.echo(f"Status: {report.validation_status.value}   ->  {out_dir / '01_ingestion.json'}")
@@ -139,7 +145,7 @@ def normalize(
     from .normalization import normalize_vcf
     _ca_bundle()
     ref = yaml.safe_load((ROOT / "config/pipeline.yaml").read_text())["reference"]["fasta"]
-    out_dir = output / sample
+    out_dir = output / safe_id(sample)
     report = normalize_vcf(input, ref, out_dir / "normalized.vcf.gz", sample)
     (out_dir / "02_normalization.json").write_text(report.model_dump_json(indent=2))
     typer.echo(f"Status: {report.validation_status.value}   in={report.records_in} out={report.records_out} "
@@ -170,8 +176,11 @@ def benchmark(
 
 @app.command()
 def serve(host: str = "127.0.0.1", port: int = 8000) -> None:
-    """Start the REST API and the web frontend (http://127.0.0.1:8000)."""
+    """Start the REST API and the web frontend (http://127.0.0.1:8000). Local demo: no authentication."""
     import uvicorn
+    if host not in ("127.0.0.1", "localhost", "::1"):
+        typer.secho(f"WARNING: binding to {host} exposes an unauthenticated API with genomic results "
+                    "to the network. Use only on a trusted, isolated network.", fg=typer.colors.RED)
     _ca_bundle()
     uvicorn.run("pgx.api.app:app", host=host, port=port)
 

@@ -21,7 +21,6 @@ The input file is never modified.
 """
 from __future__ import annotations
 
-import os
 import tempfile
 from pathlib import Path
 
@@ -119,7 +118,7 @@ def normalize_vcf(
 
                     # independent REF check (bcftools only warned)
                     expected = fasta.fetch(rec.chrom, rec.start, rec.stop).upper()
-                    if expected != rec.ref.upper():
+                    if expected != (rec.ref or "").upper():
                         report.ref_mismatches += 1
                         if len(report.ref_mismatch_examples) < max_examples:
                             report.ref_mismatch_examples.append(

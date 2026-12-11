@@ -5,13 +5,13 @@ folder, so each stage can be inspected and tested on its own.
 """
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class Status(str, Enum):
-    PASS = "PASS"
+class Status(StrEnum):
+    PASS = "PASS"  # noqa: S105 - QC status, not a password
     WARN = "WARN"
     FAIL = "FAIL"
 

@@ -9,8 +9,9 @@ Algorithm
    PharmVar/CPIC tables: a blank (null) cell means "reference genome base".
    Missing positions act as wildcards but are recorded.
 4. Score = number of specified, *observed* definition positions of each allele
-   (missing positions are dropped from all definitions, as in PharmCAT). Highest-scoring diplotypes win; other valid phasings are kept
-   as alternatives so phase uncertainty is visible.
+   (missing positions are dropped from all definitions, as in PharmCAT). Highest-scoring
+   diplotypes win; other valid phasings are kept as alternatives so phase uncertainty
+   is visible.
 5. Phenotype from the CPIC diplotype table (function or activity score).
 """
 from __future__ import annotations
@@ -54,10 +55,10 @@ class GeneResult(BaseModel):
 
 def short_name(diplotype: str) -> str:
     """'rs9923231 reference (C)/rs9923231 variant (T)' -> 'rs9923231 C/T'; star alleles unchanged."""
-    m = re.findall(r"^(rs\d+) \w+ \((\w+)\)$", diplotype.split("/")[0]), \
-        [re.search(r"\((\w+)\)", x) for x in diplotype.split("/")]
-    if m[0] and all(m[1]):
-        return f"{m[0][0][0]} {'/'.join(x.group(1) for x in m[1])}"
+    head = re.findall(r"^(rs\d+) \w+ \((\w+)\)$", diplotype.split("/")[0])
+    bases = [re.search(r"\((\w+)\)", x) for x in diplotype.split("/")]
+    if head and all(bases):
+        return f"{head[0][0]} {'/'.join(b.group(1) for b in bases if b)}"
     return diplotype
 
 
@@ -79,8 +80,8 @@ class GeneDefinition:
         self.alleles = []
         for a in translation["namedAlleles"]:
             expected = {p: (x if x is not None else self.ref[p])
-                        for p, x in zip(self.positions, a["alleles"])}
-            defining = {p for p, x in zip(self.positions, a["alleles"]) if x is not None}
+                        for p, x in zip(self.positions, a["alleles"], strict=True)}
+            defining = {p for p, x in zip(self.positions, a["alleles"], strict=True) if x is not None}
             self.alleles.append((a["name"], expected, a.get("score") or len(defining), defining,
                                  a.get("reference", False)))
         self.phenotype = phenotype
@@ -115,7 +116,8 @@ class GeneDefinition:
 
 
 def _sort_pair(defn: GeneDefinition, a: str, b: str) -> tuple[str, str]:
-    return tuple(sorted((a, b), key=lambda x: (defn.order.get(x, 999), x)))
+    first, second = sorted((a, b), key=lambda x: (defn.order.get(x, 999), x))
+    return first, second
 
 
 def match_gene(defn: GeneDefinition, targets: GeneTargets,
@@ -140,7 +142,8 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
     candidates: dict[tuple[str, str], int] = {}
     flips = [()] if not hets else [(0,) + rest for rest in itertools.product((0, 1), repeat=len(hets) - 1)]
     for flip in flips:
-        h1, h2 = {}, {}
+        h1: dict[int, str | None] = {}
+        h2: dict[int, str | None] = {}
         for p, g in genotype.items():
             if g is None:
                 h1[p] = h2[p] = None

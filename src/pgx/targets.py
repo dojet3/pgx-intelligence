@@ -84,7 +84,7 @@ class CallableRegions:
                     self.starts[c].append(int(s))
                     self.ends[c].append(int(e))
         for c in self.starts:                      # BED should be sorted; make sure
-            pairs = sorted(zip(self.starts[c], self.ends[c]))
+            pairs = sorted(zip(self.starts[c], self.ends[c], strict=True))
             self.starts[c] = [p[0] for p in pairs]
             self.ends[c] = [p[1] for p in pairs]
 
@@ -108,7 +108,7 @@ def _records_by_key(vcf: pysam.VariantFile, chrom: str, start: int, end: int):
         if alt == "*" or alt.startswith("<"):
             by_pos[rec.pos].append(rec)
             continue
-        by_key[trim(rec.pos, rec.ref, alt)] = rec
+        by_key[trim(rec.pos, rec.ref or "", alt)] = rec
         by_pos[rec.pos].append(rec)
     return by_key, by_pos
 

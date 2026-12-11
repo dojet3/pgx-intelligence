@@ -7,7 +7,7 @@ and surfaced, never silently resolved.
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from pydantic import BaseModel, Field
 
@@ -74,10 +74,10 @@ class Findings(BaseModel):
 def integrate(sample: str, targets: TargetsReport, gene_results: dict[str, GeneResult],
               annotations: dict[str, Annotation], pharmcat: PharmcatResult | None,
               guidance: DrugGuidance, quality: dict, provenance: dict) -> Findings:
-    f = Findings(sample=sample, generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    f = Findings(sample=sample, generated_at=datetime.now(UTC).isoformat(timespec="seconds"),
                  pipeline_version=__version__, provenance=provenance, quality=quality,
                  drug_guidance=guidance, limitations=list(STATIC_LIMITATIONS))
-    ann_by_pos = {}
+    ann_by_pos: dict[tuple[str, int], Annotation] = {}
     for a in annotations.values():
         chrom, pos, *_ = a.key.split(":")
         ann_by_pos.setdefault((chrom, int(pos)), a)
@@ -95,12 +95,12 @@ def integrate(sample: str, targets: TargetsReport, gene_results: dict[str, GeneR
             alleles_not_excluded=r.alleles_not_excluded, messages=r.messages)
         for c in t.calls:
             if c.source in ("OBSERVED", "AMBIGUOUS", "FAILED_QC"):
-                a = ann_by_pos.get((c.chrom, c.position))
+                ann = ann_by_pos.get((c.chrom, c.position))
                 gf.evidence_variants.append(EvidenceVariant(
-                    position=c.position, rsid=c.rsid or (a.rsid if a else None), genotype=c.alleles,
-                    source=c.source, consequence=a.consequence if a else None,
-                    hgvsp=a.hgvsp if a else None, gnomad_af=a.gnomad_genomes_af if a else None,
-                    clinvar=a.clinvar if a else None))
+                    position=c.position, rsid=c.rsid or (ann.rsid if ann else None), genotype=c.alleles,
+                    source=c.source, consequence=ann.consequence if ann else None,
+                    hgvsp=ann.hgvsp if ann else None, gnomad_af=ann.gnomad_genomes_af if ann else None,
+                    clinvar=ann.clinvar if ann else None))
         if pharmcat and pharmcat.available and gene in pharmcat.calls:
             pc = pharmcat.calls[gene]
             gf.pharmcat_diplotypes = [] if pc.uncallable else pc.diplotypes

@@ -19,7 +19,7 @@ interface Findings {
   conflicts: string[]; limitations: string[]; explanations: Record<string, { summary: string; uncertainty: string; source: string; note?: string }>;
 }
 
-const STAGES = ["0_fetch", "1_ingestion", "2_normalization", "3_quality_control", "4_pgx_targets",
+const STAGES = ["0_fetch", "1_ingestion", "1b_region_subset", "2_normalization", "3_quality_control", "4_pgx_targets",
   "5_annotation", "6_interpretation", "7_evidence_integration", "8_explanations", "9_report"];
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;

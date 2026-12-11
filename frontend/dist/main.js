@@ -1,7 +1,7 @@
 "use strict";
 // PGx Intelligence frontend - typed client for the FastAPI backend.
 // No framework: the UI is small, and plain TypeScript keeps it dependency-free.
-const STAGES = ["0_fetch", "1_ingestion", "2_normalization", "3_quality_control", "4_pgx_targets",
+const STAGES = ["0_fetch", "1_ingestion", "1b_region_subset", "2_normalization", "3_quality_control", "4_pgx_targets",
     "5_annotation", "6_interpretation", "7_evidence_integration", "8_explanations", "9_report"];
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

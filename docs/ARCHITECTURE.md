@@ -21,7 +21,7 @@ flowchart TD
   KB[(Pinned knowledge<br/>PharmCAT v3.4.0 snapshot)] --> S4 & S6a & S6c
 ```
 
-Each stage is a plain function with typed (Pydantic) inputs and outputs. All stages run in one process with a synchronous orchestrator (`pipeline.py`). Every intermediate file is written to disk and listed in `manifest.json`.
+Each stage is a plain function with typed (Pydantic) inputs and outputs. All stages run in one process with a synchronous orchestrator (`pipeline.py`). Every intermediate file is written to a per-run directory and listed in `manifest.json`; `latest/` is replaced only after success (`runs.py`). Stage 1b (`subset.py`) cuts the input down to the PGx regions before any heavy work.
 
 - **Why not microservices or a queue?** One sample takes under a minute, and the bottleneck is remote I/O, not CPU. Distributing it would add operational cost without solving a real problem.
 - **How would it scale?** The stage boundaries are already the seams. You would shard by sample (or chromosome), move the job runner to a queue (Celery or a workflow engine such as Nextflow), replace remote FASTA reads with a local cached reference and replace VEP REST with a local VEP cache. For cohorts, per-sample `findings.json` files can be flattened into Parquet or DuckDB.
@@ -67,6 +67,18 @@ rs4244285 (CYP2C19\*2) is a *synonymous* variant (p.Pro227=) according to VEP. I
 - **Batching:** requests are sent in batches of 200 (the endpoint limit).
 - **Retries:** `Retry-After` is honoured on HTTP 429, with exponential back-off on 5xx errors.
 - **Failure isolation:** a VEP failure marks those variants with an error but does not stop the pipeline. Annotation is informative, not decisive.
+
+## Security model
+
+The web server (`pgx serve`) is a **local, single-user demo**, not a multi-user service.
+
+- **Network exposure:** there is no authentication. The server binds to `127.0.0.1` by default and prints a warning for any other host. The Docker image must be published as `-p 127.0.0.1:8000:8000`.
+- **Untrusted identifiers:** sample names from VCF headers and forms are reduced to `[A-Za-z0-9._-]` (`runs.safe_id`), and every output path is checked to stay inside `outputs/` (`runs.ensure_inside`).
+- **Uploads:** files are streamed to disk in 1 MB chunks with a size limit (`PGX_MAX_UPLOAD_MB`, default 500), deleted after the run (`PGX_KEEP_UPLOADS=1` keeps them), and the job queue is bounded (`PGX_MAX_PENDING_JOBS`, default 3).
+- **Error hygiene:** clients receive short error messages; tracebacks go only to the server log.
+- **Supply chain:** dependencies are pinned in `requirements.lock`, the PharmCAT jar is verified against a pinned SHA-256 before use, and the container runs as a non-root user. CI runs gitleaks over the full history and `pip-audit`.
+- **External services:** variant coordinates are sent to Ensembl VEP for annotation, and, only with `--explain llm`, the computed findings are sent to the Anthropic API. For a real person's genome, both count as sharing genetic data; disable them (`--no-annotation`, default `--explain template`) unless you have consent.
+- **Shareable outputs:** `findings.json` and `report.html` contain no local file-system paths; `manifest.json` and `pipeline.log` do, and stay local.
 
 ## Known limitations
 - **No CYP2D6.** Supporting it would need copy-number and structural-variant calling from BAM/CRAM (e.g. Cyrius, StellarPGx, Aldy).
