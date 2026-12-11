@@ -4,13 +4,27 @@ This walkthrough takes about 15 minutes. You will run every stage on **HG001 (NA
 
 ## 0. Install
 
+**Requirements.** Linux or macOS. On Windows, use **WSL2 (Ubuntu)**: `pysam` has no native Windows wheels.
+
+| Tool | Version | Notes |
+|---|---|---|
+| Python | **3.12** (3.11-3.13 supported) | `requirements.lock` is pinned for 3.12; newer interpreters such as 3.14 may lack wheels for the pinned packages |
+| Java | **21** (17+ works) | PharmCAT; the same version is used by CI and Docker |
+| Node | 22 | only to rebuild the UI |
+
+The simplest way to get the right Python without system packages or `sudo` is [uv](https://docs.astral.sh/uv/):
+
 ```bash
-git clone <this repo> && cd pgx-intelligence
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev,api]"
-./scripts/install_pharmcat.sh      # Java 17+; optional, enables the PharmCAT comparison
-pytest -q                          # should print "53 passed"
+git clone https://github.com/dojet3/pgx-intelligence && cd pgx-intelligence
+curl -LsSf https://astral.sh/uv/install.sh | sh        # once; installs uv into your home folder
+uv venv --python 3.12 .venv && source .venv/bin/activate
+uv pip install -c requirements.lock -e ".[dev,api]"    # runtime deps pinned as in CI
+sudo apt install -y openjdk-21-jre-headless            # Ubuntu/WSL; macOS: brew install openjdk@21
+bash scripts/install_pharmcat.sh                       # downloads and verifies the PharmCAT jar
+pytest -q                                              # should print "84 passed"
 ```
+
+With a system Python 3.12 instead: `python3.12 -m venv .venv` (on Ubuntu this needs the `python3.12-venv` package), then `pip install -c requirements.lock -e ".[dev,api]"`. Without Java, everything runs except the PharmCAT comparison, and its test is skipped.
 
 Network access is needed for: Ensembl REST (`rest.ensembl.org`), GIAB (`ftp-trace.ncbi.nlm.nih.gov`), 1000 Genomes (`ftp.1000genomes.ebi.ac.uk`) and GitHub (PharmCAT jar).
 If you are behind a TLS-inspecting proxy, export `CURL_CA_BUNDLE=/path/to/ca.pem` so htslib can read remote files.
