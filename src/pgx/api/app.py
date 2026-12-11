@@ -15,8 +15,10 @@ POST /api/runs/public                 fetch a public genome (GIAB / 1000G) and a
 GET  /api/runs, /api/runs/{job_id}    job status and current stage
 
 Hardening: uploads are streamed to disk with a size limit and deleted after the
-run; the job queue is bounded; sample names are sanitised before they touch the
-file system; clients get short error messages while details go to the server log.
+run; every job reaches a terminal state (done/failed) on any error, including
+cancelled requests, so failures cannot exhaust the bounded queue; sample names are
+mapped to collision-free storage IDs; results are read through the atomic LATEST
+pointer; clients get short error messages while details go to the server log.
 """
 from __future__ import annotations
 
@@ -38,7 +40,7 @@ from pydantic import BaseModel
 
 from .. import __version__
 from ..pipeline import RunOptions, run
-from ..runs import ensure_inside, safe_id
+from ..runs import display_id, ensure_inside, read_pointer, safe_id
 from ..sources import GIAB_CORIELL, GIAB_SAMPLES
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -82,7 +84,8 @@ def _set(job_id: str, **kw) -> None:
 def _fail(job_id: str, public_message: str) -> None:
     """Log the full traceback server-side; give the client a short message only."""
     log.exception("job %s failed", job_id)
-    _set(job_id, status="failed", detail=public_message)
+    if job_id in _jobs:
+        _set(job_id, status="failed", detail=public_message)
 
 
 def _execute(job_id: str, opts: RunOptions, cleanup: Path | None = None) -> None:
@@ -111,15 +114,17 @@ def _new_job(kind: str, label: str) -> str:
 
 
 def _latest_dir(sample: str) -> Path:
+    """`sample` is a storage ID; resolve it through the atomic LATEST pointer."""
     if safe_id(sample) != sample:
         raise HTTPException(404, "Unknown sample")
     try:
-        d = ensure_inside(OUTPUTS, OUTPUTS / sample / "latest")
+        sample_dir = ensure_inside(OUTPUTS, OUTPUTS / sample)
     except ValueError:
         raise HTTPException(404, "Unknown sample") from None
-    if not d.is_dir():
+    run_dir = read_pointer(sample_dir)
+    if run_dir is None:
         raise HTTPException(404, "Unknown sample")
-    return d
+    return run_dir
 
 
 def _file(sample: str, name: str) -> Path:
@@ -159,9 +164,13 @@ def genomes() -> dict:
 @app.get("/api/samples")
 def samples() -> list[dict]:
     out = []
-    for p in sorted(OUTPUTS.glob("*/latest/findings.json")):
-        f = json.loads(p.read_text())
-        out.append({"sample": p.parent.parent.name, "generated_at": f["generated_at"],
+    for sample_dir in sorted(d for d in OUTPUTS.glob("*") if d.is_dir()):
+        run_dir = read_pointer(sample_dir)
+        if run_dir is None or not (run_dir / "findings.json").exists():
+            continue
+        f = json.loads((run_dir / "findings.json").read_text())
+        out.append({"sample": sample_dir.name, "display_name": display_id(sample_dir),
+                    "generated_at": f["generated_at"],
                     "run_id": f.get("provenance", {}).get("run_id"),
                     "genes": [{"gene": g["gene"], "diplotypes": g["diplotypes"], "phenotype": g["phenotype"],
                                "status": g["status"], "concordant": g["concordant_with_pharmcat"]}
@@ -185,6 +194,15 @@ def report(sample: str):
     return FileResponse(_file(sample, "report.html"), media_type="text/html")
 
 
+def _submit(job_id: str, fn, *args) -> None:
+    """Hand a job to the worker; if that fails the job must still end in a terminal state."""
+    try:
+        _executor.submit(fn, *args)
+    except Exception:
+        _fail(job_id, "Could not start the job")
+        raise HTTPException(503, "Could not start the job") from None
+
+
 @app.post("/api/runs")
 async def create_run(vcf: UploadFile = File(...), bed: UploadFile | None = File(None),
                      sample: str | None = Form(None), annotate: bool = Form(True),
@@ -194,30 +212,39 @@ async def create_run(vcf: UploadFile = File(...), bed: UploadFile | None = File(
         raise HTTPException(400, "Upload a .vcf or bgzipped .vcf.gz file")
     job_id = _new_job("upload", name)
     work = UPLOADS / job_id
-    work.mkdir(parents=True, exist_ok=True)
+    handed_over = False
     try:
+        work.mkdir(parents=True, exist_ok=True)
         raw = work / name
         await _save_upload(vcf, raw, MAX_UPLOAD_BYTES)
         vcf_path = work / "input.vcf.gz"
-        if name.endswith(".vcf"):
-            pysam.tabix_compress(str(raw), str(vcf_path), force=True)
-        else:
-            vcf_path = raw
         try:
+            if name.endswith(".vcf"):
+                pysam.tabix_compress(str(raw), str(vcf_path), force=True)
+            else:
+                vcf_path = raw
             pysam.tabix_index(str(vcf_path), preset="vcf", force=True)
         except Exception:
-            raise HTTPException(400, "Could not index the VCF: it must be sorted and bgzip-compressed") from None
+            raise HTTPException(400, "Could not compress/index the VCF: it must be a sorted VCF, "
+                                     "plain or bgzip-compressed") from None
         bed_path = None
         if bed is not None and bed.filename:
             bed_path = work / "callable.bed"
             await _save_upload(bed, bed_path, MAX_BED_BYTES)
+        opts = RunOptions(input_vcf=vcf_path, sample=sample or None, output_dir=OUTPUTS,
+                          callable_bed=bed_path, annotate=annotate, pharmcat=pharmcat)
+        _submit(job_id, _execute, job_id, opts, work)
+        handed_over = True                         # the worker now owns `work` and cleans it up
     except HTTPException as exc:
-        shutil.rmtree(work, ignore_errors=True)
-        _set(job_id, status="failed", detail=exc.detail)
+        if _jobs[job_id]["status"] not in ("failed", "done"):
+            _set(job_id, status="failed", detail=str(exc.detail))
         raise
-    opts = RunOptions(input_vcf=vcf_path, sample=sample or None, output_dir=OUTPUTS,
-                      callable_bed=bed_path, annotate=annotate, pharmcat=pharmcat)
-    _executor.submit(_execute, job_id, opts, work)
+    except BaseException:                          # I/O errors, client disconnect / cancellation
+        _fail(job_id, "Upload failed")
+        raise
+    finally:
+        if not handed_over:
+            shutil.rmtree(work, ignore_errors=True)
     return _jobs[job_id]
 
 
@@ -256,7 +283,7 @@ def create_public_run(req: PublicRun) -> dict:
         _execute(job_id, RunOptions(input_vcf=vcf, output_dir=OUTPUTS, callable_bed=bed,
                                     annotate=req.annotate, pharmcat=req.pharmcat))
 
-    _executor.submit(task)
+    _submit(job_id, task)
     return _jobs[job_id]
 
 

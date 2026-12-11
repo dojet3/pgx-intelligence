@@ -58,7 +58,8 @@ class GeneFinding(BaseModel):
 
 
 class Findings(BaseModel):
-    sample: str
+    sample: str                          # sample ID as written in the VCF (display only)
+    storage_id: str | None = None        # safe folder name under outputs/
     generated_at: str
     pipeline_version: str
     research_only: bool = True

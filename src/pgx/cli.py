@@ -18,7 +18,7 @@ import yaml
 
 from .ingestion import validate_vcf
 from .models import Status
-from .runs import safe_id
+from .runs import read_pointer, storage_id_for
 
 ROOT = Path(__file__).resolve().parents[2]
 app = typer.Typer(add_completion=False, help="PGx Intelligence - research pharmacogenomics pipeline",
@@ -111,8 +111,8 @@ def analyze(
             else f"  [PharmCAT: {', '.join(map(short_name, g.pharmcat_diplotypes or [])) or 'no call'}]")
         dips = " or ".join(short_name(d) for d in g.diplotypes) or "-"
         typer.echo(f"  {g.gene:8} {dips:34} {(g.phenotype or '-'):28} {g.status}{pc}")
-    typer.echo(f"\nRun {manifest.run_id}: {manifest.run_dir}")
-    typer.echo(f"Report: {output / findings.sample / 'latest' / 'report.html'}")
+    typer.echo(f"\nRun {manifest.run_id} (published as LATEST for {findings.sample})")
+    typer.echo(f"Report: {Path(manifest.run_dir or '') / 'report.html'}")
 
 
 @app.command()
@@ -125,7 +125,8 @@ def validate(
 ) -> None:
     """Stage 1 only: validate the input VCF and write 01_ingestion.json."""
     report = validate_vcf(input, sample, build, max_records or None)
-    out_dir = output / safe_id(report.sample_id or "unknown_sample")
+    output.mkdir(parents=True, exist_ok=True)
+    out_dir = output / storage_id_for(output, report.sample_id or "unknown_sample")
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "01_ingestion.json").write_text(report.model_dump_json(indent=2))
     typer.echo(f"Status: {report.validation_status.value}   ->  {out_dir / '01_ingestion.json'}")
@@ -145,7 +146,8 @@ def normalize(
     from .normalization import normalize_vcf
     _ca_bundle()
     ref = yaml.safe_load((ROOT / "config/pipeline.yaml").read_text())["reference"]["fasta"]
-    out_dir = output / safe_id(sample)
+    output.mkdir(parents=True, exist_ok=True)
+    out_dir = output / storage_id_for(output, sample)
     report = normalize_vcf(input, ref, out_dir / "normalized.vcf.gz", sample)
     (out_dir / "02_normalization.json").write_text(report.model_dump_json(indent=2))
     typer.echo(f"Status: {report.validation_status.value}   in={report.records_in} out={report.records_out} "
@@ -153,6 +155,19 @@ def normalize(
                f"ref_mismatch={report.ref_mismatches}")
     for issue in report.issues:
         typer.echo(f"  [{issue.level.value}] {issue.code}: {issue.message}")
+
+
+@app.command()
+def latest(
+    sample: str = typer.Argument(..., help="storage ID (folder name under outputs/)"),
+    output: Path = typer.Option(Path("outputs"), "--output", "-o"),
+) -> None:
+    """Print the directory of the latest successful run of a sample."""
+    run_dir = read_pointer(output / sample)
+    if run_dir is None:
+        typer.echo(f"No successful run for {sample} under {output}")
+        raise typer.Exit(1)
+    typer.echo(run_dir)
 
 
 @app.command()

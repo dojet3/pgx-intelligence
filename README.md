@@ -57,7 +57,7 @@ pgx setup                              # gene coordinates from Ensembl
 pgx fetch giab HG002                   # PGx regions + confident BED of a GIAB genome
 pgx analyze -i data/samples/HG002_giab_pgx.vcf.gz \
             -b data/references/HG002_GRCh38_v4.2.1_benchmark.bed
-open outputs/HG002/latest/report.html
+open "$(pgx latest HG002)/report.html"     # newest successful run
 
 pgx serve                              # UI + API on http://127.0.0.1:8000
 ```
@@ -88,7 +88,7 @@ frontend/             TypeScript UI (src/ -> dist/)
 tests/                unit + offline integration (incl. PharmCAT concordance)
 ```
 
-Each run writes every intermediate file to its own directory, `outputs/<sample>/runs/<run_id>/`, together with a `manifest.json` (stage, status and duration) and a `pipeline.log`, so any stage can be inspected. `outputs/<sample>/latest/` is replaced only after a run finishes successfully, so a failed run never mixes with earlier results.
+Each run writes every intermediate file to its own directory, `outputs/<sample>/runs/<run_id>/`, together with a `manifest.json` (stage, status and duration) and a `pipeline.log`, so any stage can be inspected. A small pointer file, `outputs/<sample>/LATEST`, names the newest successful run. It is switched with a single atomic file replace only after a run finishes, so a failed or interrupted run never affects the previous result; `pgx latest <sample>` prints that run's directory. Sample IDs from the VCF are kept for display, while folder names are sanitised and never shared by two different IDs.
 
 > **The web server is a local demo.** It has no authentication and binds to `127.0.0.1` by default. Don't expose it to a network, and don't upload genomes of real people you are not authorised to process. See [the security model](docs/ARCHITECTURE.md#security-model).
 

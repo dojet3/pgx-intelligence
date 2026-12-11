@@ -6,6 +6,7 @@ disagreement comes from the algorithms, not the input.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -31,12 +32,40 @@ class PharmcatResult(BaseModel):
     error: str | None = None
 
 
+ROOT = Path(__file__).resolve().parents[3]
+_verified: dict[tuple[str, float], bool] = {}
+
+
+def pinned_sha256() -> str | None:
+    f = ROOT / "scripts/pharmcat.sha256"
+    return f.read_text().split()[0] if f.exists() else None
+
+
+def verify_jar(jar: Path) -> bool:
+    """SHA-256 check against scripts/pharmcat.sha256, cached per (path, mtime)."""
+    expected = pinned_sha256()
+    if expected is None:
+        return False
+    key = (str(jar.resolve()), jar.stat().st_mtime)
+    if key not in _verified:
+        h = hashlib.sha256()
+        with open(jar, "rb") as fh:
+            for block in iter(lambda: fh.read(1 << 20), b""):
+                h.update(block)
+        _verified[key] = h.hexdigest() == expected
+    return _verified[key]
+
+
 def find_jar(explicit: str | Path | None = None) -> Path | None:
-    root = Path(__file__).resolve().parents[3]
-    for cand in [explicit, os.getenv("PHARMCAT_JAR"), root / "tools/pharmcat.jar"]:
+    """First existing jar among explicit / $PHARMCAT_JAR / tools/pharmcat.jar.
+
+    The default location must match the pinned checksum; an explicitly chosen jar
+    (argument or PHARMCAT_JAR) is the user's decision and is used as given."""
+    for cand in [explicit, os.getenv("PHARMCAT_JAR")]:
         if cand and Path(cand).exists():
             return Path(cand)
-    return None
+    default = ROOT / "tools/pharmcat.jar"
+    return default if default.exists() and verify_jar(default) else None
 
 
 def run_pharmcat(targets_vcf: Path, out_dir: Path, genes: list[str],
@@ -44,7 +73,8 @@ def run_pharmcat(targets_vcf: Path, out_dir: Path, genes: list[str],
     jar = find_jar(jar)
     if jar is None or shutil.which("java") is None:
         return PharmcatResult(available=False,
-                              error="PharmCAT jar or Java not found (run scripts/install_pharmcat.sh)")
+                              error="PharmCAT jar not found, failed its checksum, or Java is missing "
+                                    "(run scripts/install_pharmcat.sh)")
     out_dir.mkdir(parents=True, exist_ok=True)
     cmd = ["java", "-jar", str(Path(jar).resolve()), "-vcf", str(Path(targets_vcf).resolve()),
            "-o", str(out_dir.resolve()),

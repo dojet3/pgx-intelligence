@@ -21,7 +21,7 @@ flowchart TD
   KB[(Pinned knowledge<br/>PharmCAT v3.4.0 snapshot)] --> S4 & S6a & S6c
 ```
 
-Each stage is a plain function with typed (Pydantic) inputs and outputs. All stages run in one process with a synchronous orchestrator (`pipeline.py`). Every intermediate file is written to a per-run directory and listed in `manifest.json`; `latest/` is replaced only after success (`runs.py`). Stage 1b (`subset.py`) cuts the input down to the PGx regions before any heavy work.
+Each stage is a plain function with typed (Pydantic) inputs and outputs. All stages run in one process with a synchronous orchestrator (`pipeline.py`). Every intermediate file is written to a per-run directory and listed in `manifest.json`; the `LATEST` pointer is switched atomically only after success (`runs.py`). Stage 1b (`subset.py`) cuts the input down to the PGx regions before any heavy work.
 
 - **Why not microservices or a queue?** One sample takes under a minute, and the bottleneck is remote I/O, not CPU. Distributing it would add operational cost without solving a real problem.
 - **How would it scale?** The stage boundaries are already the seams. You would shard by sample (or chromosome), move the job runner to a queue (Celery or a workflow engine such as Nextflow), replace remote FASTA reads with a local cached reference and replace VEP REST with a local VEP cache. For cohorts, per-sample `findings.json` files can be flattened into Parquet or DuckDB.
@@ -78,7 +78,10 @@ The web server (`pgx serve`) is a **local, single-user demo**, not a multi-user 
 - **Error hygiene:** clients receive short error messages; tracebacks go only to the server log.
 - **Supply chain:** dependencies are pinned in `requirements.lock`, the PharmCAT jar is verified against a pinned SHA-256 before use, and the container runs as a non-root user. CI runs gitleaks over the full history and `pip-audit`.
 - **External services:** variant coordinates are sent to Ensembl VEP for annotation, and, only with `--explain llm`, the computed findings are sent to the Anthropic API. For a real person's genome, both count as sharing genetic data; disable them (`--no-annotation`, default `--explain template`) unless you have consent.
-- **Shareable outputs:** `findings.json` and `report.html` contain no local file-system paths; `manifest.json` and `pipeline.log` do, and stay local.
+- **Portable, not public:** `findings.json` and `report.html` contain no local file-system paths, so they can be moved between machines; `manifest.json` and `pipeline.log` do contain paths and stay local. Path-free does **not** mean safe to share: both files hold a person's genotypes and pharmacogenomic phenotypes, which are personal genetic data. Share them only with consent, unless they come from public reference genomes such as GIAB or 1000 Genomes.
+- **Run integrity:** each run writes only to its own directory; `LATEST` is replaced with one atomic `os.replace`. Readers therefore always see a complete run, and a failed publication leaves the previous result in place (failure-injection and concurrent-reader tests in `tests/unit/test_runs_subset.py`).
+- **Sample identity:** the VCF sample ID is display-only. Storage folders are claimed atomically through `sample.json`, and an ID that would collide after sanitising (e.g. `A/B` vs `A_B`) gets a hash-suffixed folder.
+- **Job lifecycle:** every API failure after a job is created, including I/O errors, cancelled requests and a worker that cannot start, marks the job `failed` and deletes its upload, so failures cannot fill the job queue.
 
 ## Known limitations
 - **No CYP2D6.** Supporting it would need copy-number and structural-variant calling from BAM/CRAM (e.g. Cyrius, StellarPGx, Aldy).

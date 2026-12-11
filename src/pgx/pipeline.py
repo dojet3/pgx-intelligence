@@ -1,10 +1,11 @@
 """Orchestration: runs stages 1-9 in order, writes every intermediate file and a
 manifest.json, and stops early when a stage FAILs (bad build, REF mismatch...).
 
-Every run gets its own directory; latest/ is replaced only after a successful run
-(see runs.py):
+Every run gets its own directory; the LATEST pointer is switched atomically only
+after a successful run (see runs.py):
 
-outputs/<sample>/runs/<run_id>/     outputs/<sample>/latest/  (same content)
+outputs/<storage_id>/LATEST         -> run_id of the newest successful run
+outputs/<storage_id>/runs/<run_id>/
   manifest.json            stage, status, duration, outputs
   01_ingestion.json        stage 1
   01b_pgx_regions.vcf.gz   stage 1b (+ 01b_subset.json): only the padded PGx regions
@@ -40,7 +41,7 @@ from .normalization import normalize_vcf
 from .quality import QCConfig, run_qc
 from .reporting import render_html, write_json
 from .runs import RunLayout
-from .subset import subset_to_regions
+from .subset import SubsetError, subset_to_regions
 from .targets import extract_targets
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -71,7 +72,8 @@ class StageRecord(BaseModel):
 
 
 class Manifest(BaseModel):
-    sample: str | None
+    sample: str | None                   # storage ID (folder name)
+    display_sample: str | None = None    # sample ID as written in the VCF
     run_id: str | None = None
     run_dir: str | None = None
     pipeline_version: str = __version__
@@ -97,10 +99,10 @@ def run(opts: RunOptions, progress=None) -> tuple[Manifest, Findings | None]:
 
     ing = validate_vcf(opts.input_vcf, opts.sample)
     sample = ing.sample_id or opts.sample or "unknown_sample"   # name inside the VCF
-    layout = RunLayout(opts.output_dir, sample)                  # sanitised path component
+    layout = RunLayout(opts.output_dir, sample)                  # collision-free storage ID
     out = layout.create()
     log = _logger(out / "pipeline.log")
-    manifest = Manifest(sample=layout.sample, run_id=layout.run_id, run_dir=str(out),
+    manifest = Manifest(sample=layout.sample, display_sample=sample, run_id=layout.run_id, run_dir=str(out),
                         options=json.loads(opts.model_dump_json()))
 
     def stage(name, status, t0, outputs=(), detail=None):
@@ -122,11 +124,16 @@ def run(opts: RunOptions, progress=None) -> tuple[Manifest, Findings | None]:
     # 1b --------------------------------------------------------------------
     t0 = time.time()
     regions = json.loads(opts.gene_regions.read_text())
-    sub = subset_to_regions(opts.input_vcf, regions, out / "01b_pgx_regions.vcf.gz", sample)
+    try:
+        sub = subset_to_regions(opts.input_vcf, regions, out / "01b_pgx_regions.vcf.gz", sample)
+    except SubsetError as exc:
+        stage("1b_region_subset", "FAIL", t0, detail=str(exc))
+        return manifest, None
     (out / "01b_subset.json").write_text(sub.model_dump_json(indent=2))
     stage("1b_region_subset", "PASS" if sub.records_kept else "FAIL", t0,
           [out / "01b_pgx_regions.vcf.gz", out / "01b_subset.json"],
-          f"kept={sub.records_kept} index={'yes' if sub.used_index else 'no (streamed)'}")
+          f"kept={sub.records_kept} mode={sub.mode}" + ("" if sub.records_kept else
+                                                         " - no records in the PGx regions"))
     if not sub.records_kept:
         return manifest, None
 
@@ -207,7 +214,8 @@ def run(opts: RunOptions, progress=None) -> tuple[Manifest, Findings | None]:
     quality = {"ingestion": ing.model_dump(exclude={"issues"} | paths),
                "normalization": norm.model_dump(exclude={"issues", "reference"} | paths),
                "qc": qc.model_dump(exclude={"issues", "config"} | paths)}
-    findings = integrate(layout.sample, targets, results, annotations, pc, guidance, quality, provenance)
+    findings = integrate(sample, targets, results, annotations, pc, guidance, quality, provenance)
+    findings.storage_id = layout.sample
     stage("7_evidence_integration", "WARN" if findings.conflicts else "PASS", t0,
           [out / "findings.json"], f"{len(findings.conflicts)} conflicts with PharmCAT")
 
@@ -226,5 +234,11 @@ def run(opts: RunOptions, progress=None) -> tuple[Manifest, Findings | None]:
     stage("9_report", "PASS", t0, [out / "findings.json", out / "report.html"])
     manifest.finished = True
     (out / "manifest.json").write_text(manifest.model_dump_json(indent=2))
-    layout.publish()                      # only now does latest/ change
+    t0 = time.time()
+    try:
+        layout.publish()                  # atomic LATEST switch; previous result stays valid on failure
+    except OSError as exc:
+        manifest.finished = False
+        stage("10_publish", "FAIL", t0, detail=f"could not update LATEST: {exc}")
+        return manifest, None
     return manifest, findings
