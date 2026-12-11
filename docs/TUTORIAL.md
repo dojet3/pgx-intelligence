@@ -8,7 +8,7 @@ This walkthrough takes about 15 minutes. You will run every stage on **HG001 (NA
 
 | Tool | Version | Notes |
 |---|---|---|
-| Python | **3.12** (3.11-3.13 supported) | `requirements.lock` is pinned for 3.12; newer interpreters such as 3.14 may lack wheels for the pinned packages |
+| Python | **3.12** (tested; 3.11 and 3.13 are expected to work) | `requirements.lock` is pinned for 3.12; newer interpreters such as 3.14 may lack wheels for the pinned packages |
 | Java | **21** (17+ works) | PharmCAT; the same version is used by CI and Docker |
 | Node | 22 | only to rebuild the UI |
 
