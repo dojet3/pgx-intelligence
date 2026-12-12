@@ -9,6 +9,16 @@ Dockerfile  text eol=lf
 *.py        text eol=lf
 *.toml      text eol=lf
 *.lock      text eol=lf
+# Data and docs that the pipeline reads or regenerates under WSL/Linux: without this, a Windows
+# checkout gets CRLF and `pgx setup` (which writes LF) makes the working tree look modified.
+*.json      text eol=lf
+*.bed       text eol=lf
+*.vcf       text eol=lf
+*.tsv       text eol=lf
+*.md        text eol=lf
+*.html      text eol=lf
+*.ts        text eol=lf
+*.js        text eol=lf
 # Genomic and binary data: never touch
 *.gz        binary
 *.tbi       binary
