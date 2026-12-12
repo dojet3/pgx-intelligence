@@ -33,6 +33,7 @@ pgx = ["reporting/templates/*.j2"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+markers = ["native: needs Java, PharmCAT jar + preprocessor, bcftools and a GRCh38 FASTA (release validation)"]
 
 [tool.ruff]
 line-length = 120

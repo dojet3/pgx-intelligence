@@ -126,10 +126,13 @@ def analyze(
     if cc is not None:
         typer.echo("\nNative PharmCAT cross-check (original VCF, PharmCAT preprocessor"
                    + (", --absent-to-ref" if cc.absent_to_ref else "") + "):")
-        if cc.error:
-            typer.echo(f"  not run: {cc.error}")
+        if cc.status != "OK":
+            typer.echo(f"  {cc.status} ({cc.error_kind}): {cc.error}  - the report was still produced")
         for c in cc.genes:
-            typer.echo(f"  {c.gene:8} {c.verdict:22} {c.explanation if c.verdict != 'MATCH' else ''}")
+            typer.echo(f"  {c.gene:8} diplotype {c.diplotype_verdict:22} phenotype {c.phenotype_agreement:15}"
+                       + (f" possible factors: {'; '.join(c.possible_factors)}" if c.possible_factors else ""))
+        if cc.status == "OK":
+            typer.echo(f"  CPIC drug lists identical: {cc.drug_lists_identical}")
     typer.echo(f"\nRun {manifest.run_id} (published as LATEST for {findings.sample})")
     typer.echo(f"Report: {Path(manifest.run_dir or '') / 'report.html'}")
 

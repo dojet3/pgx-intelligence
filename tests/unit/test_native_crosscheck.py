@@ -1,9 +1,24 @@
-"""Stage 7b: comparison logic for the independent PharmCAT run (no Java / bcftools needed)."""
+"""Stage 7b: comparison logic and failure isolation (no Java / bcftools needed)."""
+import json
+import subprocess
 from pathlib import Path
 from types import SimpleNamespace as NS
 
+import pytest
+
+import pgx.interpretation.pharmcat_native as nat
 from pgx.interpretation.pharmcat import PharmcatCall, PharmcatResult
-from pgx.interpretation.pharmcat_native import MAX_LISTED, _missing_by_gene, compare, crosscheck, missing_requirements
+from pgx.interpretation.pharmcat_native import (
+    MAX_LISTED,
+    NativeError,
+    _missing_by_gene,
+    check_reference,
+    compare,
+    crosscheck,
+    load_native_report,
+    missing_requirements,
+    scrub,
+)
 
 
 def gene(name, dips, phenotype=None, **sources):
@@ -28,7 +43,7 @@ def test_verdicts_cover_every_case():
                   gene("D", ["*1/*2"]), gene("E", []), gene("F", ["*1/*1"]), gene("G", [])])
     n = native({"A": ["*1/*2"], "B": ["*1/*2", "*1/*4"], "C": ["*1/*2"], "D": ["*1/*3"],
                 "E": ["*1/*1"], "F": [], "G": []})
-    v = {c.gene: c.verdict for c in compare(f, n, {}).genes}
+    v = {c.gene: c.diplotype_verdict for c in compare(f, n, {}).genes}
     assert v == {"A": "MATCH", "B": "OURS_MORE_SPECIFIC", "C": "NATIVE_MORE_SPECIFIC", "D": "DIFFERENT",
                  "E": "OURS_NO_CALL", "F": "NATIVE_NO_CALL", "G": "BOTH_NO_CALL"}
 
@@ -36,18 +51,19 @@ def test_verdicts_cover_every_case():
 def test_explanations_name_the_missing_position_policy():
     f = findings([gene("TPMT", ["*1/*1"], INFERRED_REF=45)])
     c = compare(f, native({"TPMT": []}), {"TPMT": 47}).genes[0]
-    assert c.verdict == "NATIVE_NO_CALL"
-    assert "47 defining position(s)" in c.explanation and "inferred reference at 45" in c.explanation
+    assert c.diplotype_verdict == "NATIVE_NO_CALL"
+    assert "47 defining position(s)" in "; ".join(c.possible_factors) and "inferred reference at 45" in "; ".join(c.possible_factors)
 
     f = findings([gene("SLCO1B1", ["*1/*15", "*1/*45"], MISSING=1)])
     c = compare(f, native({"SLCO1B1": ["*1/*15"]}), {"SLCO1B1": 33}, absent_to_ref=True).genes[0]
-    assert c.verdict == "NATIVE_MORE_SPECIFIC"
-    assert "outside the callable BED" in c.explanation and "PharmCAT assumed reference" in c.explanation
+    assert c.diplotype_verdict == "NATIVE_MORE_SPECIFIC"
+    factors = "; ".join(c.possible_factors)
+    assert "outside the callable BED" in factors and "PharmCAT assumed reference" in factors
 
     f = findings([gene("CYP2C9", [], MISSING=60)], bed=False)
     c = compare(f, native({"CYP2C9": ["*1/*2"]}), {"CYP2C9": 65}, absent_to_ref=True).genes[0]
-    assert c.verdict == "OURS_NO_CALL"
-    assert "no callable BED" in c.explanation and "max_missing_fraction" in c.explanation
+    assert c.diplotype_verdict == "OURS_NO_CALL"
+    assert "no callable BED" in "; ".join(c.possible_factors) and "max_missing_fraction" in "; ".join(c.possible_factors)
 
 
 def test_long_native_lists_are_truncated_but_counted():
@@ -74,6 +90,154 @@ def test_missing_report_is_counted_per_gene(tmp_path):
 
 def test_missing_requirements_are_reported_not_raised(tmp_path):
     assert "reference-fasta" in missing_requirements(None)
-    assert "not found" in missing_requirements(tmp_path / "nope.fa")
     cc = crosscheck(Path("in.vcf.gz"), tmp_path / "native", None, ["TPMT"], "S", findings([]))
-    assert cc.error and not cc.genes
+    assert cc.status == "SKIPPED" and cc.error_kind == "requirements" and not cc.genes
+
+
+# ---- failure isolation (P1.2): every failure is contained, typed and path-free --------------
+
+
+
+SECRET = "/home/alice/private-genomes"
+
+
+@pytest.fixture
+def ready(monkeypatch, tmp_path):
+    """Pretend every requirement is met; individual tests then break one thing."""
+    monkeypatch.setattr(nat, "missing_requirements", lambda ref: None)
+    monkeypatch.setattr(nat, "check_reference", lambda ref: None)
+    monkeypatch.setattr(nat, "tool_versions", lambda: {})
+    return tmp_path
+
+
+def run_cc(tmp_path, **kw):
+    f = findings([gene("TPMT", ["*1/*1"])])
+    return crosscheck(Path(f"{SECRET}/in.vcf.gz"), tmp_path / "native", Path(f"{SECRET}/ref.fa"),
+                      ["TPMT"], "S", f, **kw)
+
+
+def fake_preprocessor(tmp_path, monkeypatch, body: str) -> None:
+    script = tmp_path / "fake_pre.py"
+    script.write_text("import sys, pathlib\nout = pathlib.Path(sys.argv[sys.argv.index('-o') + 1])\n" + body)
+    monkeypatch.setattr(nat, "PREPROCESSOR", script)
+
+
+def test_startup_error_is_contained(ready, monkeypatch):
+    def boom(*a, **k):
+        raise FileNotFoundError(2, "No such file", f"{SECRET}/python")
+    monkeypatch.setattr(nat.subprocess, "run", boom)
+    cc = run_cc(ready)
+    assert cc.status == "FAILED" and cc.error_kind == "startup" and not cc.genes
+    assert SECRET not in cc.error
+
+
+def test_timeout_is_contained(ready, monkeypatch):
+    def slow(*a, **k):
+        raise subprocess.TimeoutExpired(cmd="x", timeout=1)
+    monkeypatch.setattr(nat.subprocess, "run", slow)
+    cc = run_cc(ready, timeout=1)
+    assert cc.status == "FAILED" and cc.error_kind == "timeout"
+
+
+def test_tool_error_is_scrubbed(ready, monkeypatch):
+    fake_preprocessor(ready, monkeypatch, f"sys.stderr.write('cannot read {SECRET}/in.vcf.gz')\nsys.exit(3)\n")
+    cc = run_cc(ready)
+    assert cc.status == "FAILED" and cc.error_kind == "tool_error"
+    assert SECRET not in cc.error and "in.vcf.gz" in cc.error
+
+
+def test_missing_output_is_contained(ready, monkeypatch):
+    fake_preprocessor(ready, monkeypatch, "sys.exit(0)\n")       # succeeds but writes nothing
+    cc = run_cc(ready)
+    assert cc.status == "FAILED" and cc.error_kind == "missing_output"
+
+
+def test_malformed_pharmcat_json_is_contained(ready, monkeypatch):
+    fake_preprocessor(ready, monkeypatch, "(out / 'native.preprocessed.vcf.bgz').write_bytes(b'')\n")
+
+    def fake_jar(vcf, out_dir, genes, basename, timeout):
+        (out_dir / f"{basename}.report.json").write_text("{not json")
+        return nat.parse_report(out_dir / f"{basename}.report.json", genes)
+    monkeypatch.setattr(nat, "run_pharmcat", fake_jar)
+    cc = run_cc(ready)
+    assert cc.status == "FAILED" and cc.error_kind == "malformed_output"
+
+
+def test_unexpected_exception_is_contained(ready, monkeypatch):
+    def broken(*a, **k):
+        raise RuntimeError(f"bug near {SECRET}/x")
+    monkeypatch.setattr(nat, "run_native", broken)
+    cc = run_cc(ready)
+    assert cc.status == "FAILED" and cc.error_kind == "internal" and SECRET not in cc.error
+
+
+def test_load_native_report_errors(tmp_path):
+    with pytest.raises(NativeError) as e:
+        load_native_report(tmp_path, ["TPMT"])
+    assert e.value.kind == "missing_output"
+    (tmp_path / "native.report.json").write_text(json.dumps({"genes": ["not", "a", "dict"]}))
+    with pytest.raises(NativeError) as e:
+        load_native_report(tmp_path, ["TPMT"])
+    assert e.value.kind == "malformed_output"
+
+
+def test_old_bcftools_is_rejected(monkeypatch, tmp_path):
+    monkeypatch.setattr(nat, "PREPROCESSOR", tmp_path / "pre")
+    monkeypatch.setattr(nat, "POSITIONS", tmp_path / "pos")
+    (tmp_path / "pre").write_text("")
+    (tmp_path / "pos").write_text("")
+    monkeypatch.setattr(nat, "find_jar", lambda: tmp_path / "pre")
+    monkeypatch.setattr(nat.shutil, "which", lambda t: "/usr/bin/" + t)
+    monkeypatch.setattr(nat, "_tool_version", lambda t: (1, 13))
+    assert "bcftools >= 1.18 required (found 1.13)" in missing_requirements(tmp_path / "ref.fa")
+
+
+def test_reference_index_validation(monkeypatch, tmp_path):
+    monkeypatch.setattr(nat, "_positions_contigs", lambda: frozenset({"chr1", "chr2"}))
+    ref = tmp_path / "ref.fa"
+    ref.write_text(">chr1\nACGT\n>chr2\nACGT\n")
+
+    def kind_of(path):
+        with pytest.raises(NativeError) as e:
+            check_reference(path)
+        assert e.value.kind == "reference_index"
+        return str(e.value)
+
+    assert ".fai" in kind_of(ref)                                     # no index
+    (tmp_path / "ref.fa.fai").write_text("chr1\tfour\t6\t4\t5\n")
+    assert "not a valid .fai record" in kind_of(ref)                  # malformed index
+    (tmp_path / "ref.fa.fai").write_text("chr1\t4\t6\t4\t5\n")
+    assert "lacks contigs" in kind_of(ref) and "chr2" in kind_of(ref)  # incomplete reference
+    (tmp_path / "ref.fa.fai").write_text("chr1\t4\t6\t4\t5\nchr2\t4\t17\t4\t5\n")
+    check_reference(ref)                                              # valid plain FASTA
+
+    import gzip as gz
+    plain_gz = tmp_path / "ref2.fa.gz"
+    plain_gz.write_bytes(gz.compress(ref.read_bytes()))
+    (tmp_path / "ref2.fa.gz.fai").write_text("chr1\t4\t6\t4\t5\nchr2\t4\t17\t4\t5\n")
+    assert "not bgzip" in kind_of(plain_gz)                           # gzip is not indexable
+
+    import pysam
+    bgz = tmp_path / "ref3.fa.bgz"
+    pysam.tabix_compress(str(ref), str(bgz))
+    (tmp_path / "ref3.fa.bgz.fai").write_text("chr1\t4\t6\t4\t5\nchr2\t4\t17\t4\t5\n")
+    assert ".gzi" in kind_of(bgz)                                     # bgzip needs .gzi too
+
+
+def test_scrub_removes_absolute_paths():
+    msg = scrub("Error: /home/alice/genomes/patient7.vcf.gz and C:\\Users\\bob\\ref.fa failed at line 3")
+    assert "alice" not in msg and "bob" not in msg and "patient7.vcf.gz" in msg and "ref.fa" in msg
+    assert scrub("plain message") == "plain message"
+
+
+def test_phenotype_agreement_compares_sets():
+    def agree(ours, theirs):
+        n = PharmcatResult(available=True, version="3.4.0")
+        n.calls["G"] = PharmcatCall(gene="G", diplotypes=list(theirs), uncallable=False,
+                                    per_diplotype={d: {"phenotype": p} for d, p in theirs.items()})
+        return compare(findings([gene("G", ["*1/*1"], ours)]), n, {}).genes[0].phenotype_agreement
+    assert agree("NM", {"*1/*1": "NM"}) == "AGREE"
+    assert agree("Indeterminate | NF", {"*1/*1": "NF", "*1/*2": "Indeterminate"}) == "AGREE"
+    assert agree("IM", {"*1/*1": "IM", "*1/*3": "Indeterminate"}) == "OVERLAP"   # native less specific
+    assert agree("IM", {"*1/*1": "PM"}) == "DISAGREE"
+    assert agree(None, {"*1/*1": "PM"}) == "NOT_COMPARABLE"

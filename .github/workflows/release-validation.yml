@@ -1,0 +1,57 @@
+# Release validation: the real native toolchain (PharmCAT preprocessor + jar + bcftools), which the
+# fast CI deliberately skips. Runs on demand and for release tags; optionally the full validation set.
+name: release-validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      validation_set:
+        description: "Also run scripts/run_validation.py on all public genomes (~10 min)"
+        type: boolean
+        default: false
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: native PharmCAT end-to-end
+    runs-on: ubuntu-24.04            # bcftools 1.19 from apt (>= 1.18 required)
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: System tools
+        run: sudo apt-get update -q && sudo apt-get install -y -q bcftools tabix
+      - name: Install (pinned core + native dependencies)
+        run: pip install -c requirements.lock -c requirements-native.lock -e ".[dev,native]"
+      - name: PharmCAT jar + preprocessor (SHA-256 verified)
+        run: bash scripts/install_pharmcat.sh && bash scripts/install_pharmcat_preprocessor.sh
+      - name: Cache masked reference
+        id: ref
+        uses: actions/cache@v6
+        with:
+          path: data/references/grch38_pgx_masked.fa.bgz*
+          key: masked-ref-${{ hashFiles('scripts/build_masked_reference.py', 'scripts/pharmcat_preprocessor.sha256') }}
+      - name: Build masked reference (PGx regions of GRCh38, ~1 min)
+        if: steps.ref.outputs.cache-hit != 'true'
+        run: python3 scripts/build_masked_reference.py tools/preprocessor/pharmcat_positions.vcf.bgz data/references/grch38_pgx_masked.fa.bgz
+      - name: Native end-to-end tests (must run, not skip)
+        run: pytest -q -m native -rs tests/integration/test_native_e2e.py | tee native.txt && ! grep -q SKIPPED native.txt
+      - name: Validation set (optional)
+        if: inputs.validation_set
+        run: python3 scripts/run_validation.py --reference data/references/grch38_pgx_masked.fa.bgz
+      - uses: actions/upload-artifact@v7
+        if: inputs.validation_set
+        with:
+          name: validation-results
+          path: docs/validation/

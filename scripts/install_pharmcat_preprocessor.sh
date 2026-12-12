@@ -3,7 +3,7 @@
 # "native" cross-check (pgx analyze --pharmcat-native --reference-fasta ...).
 # Both downloads are verified against scripts/pharmcat_preprocessor.sha256.
 # Needs: bcftools >= 1.18 and bgzip on PATH, Python packages pandas + colorama
-# (pip install -e '.[native]').
+# (pip install -c requirements.lock -c requirements-native.lock -e '.[native]').
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 DEST="$(cd "$HERE/.." && pwd)/tools/preprocessor"
@@ -28,5 +28,5 @@ mkdir -p "$DEST"
 fetch "pharmcat-preprocessor-${VERSION}.tar.gz" "$DEST/../pharmcat-preprocessor.tar.gz"
 tar -xzf "$DEST/../pharmcat-preprocessor.tar.gz" -C "$DEST" --strip-components=1
 fetch "pharmcat_positions_${VERSION}.vcf.bgz" "$DEST/pharmcat_positions.vcf.bgz"
-python3 -c "import pandas, colorama" 2>/dev/null || echo "note: pip install -e '.[native]' (pandas, colorama) before use" >&2
+python3 -c "import pandas, colorama" 2>/dev/null || echo "note: pip install -c requirements.lock -c requirements-native.lock -e '.[native]' before use" >&2
 echo "PharmCAT preprocessor ${VERSION} -> $DEST"

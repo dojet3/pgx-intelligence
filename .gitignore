@@ -15,7 +15,6 @@ tools/preprocessor/
 tools/*.tar.gz
 frontend/node_modules/
 *.tbi
-!data/samples/*.tbi
 !tests/fixtures/*.tbi
 pharmcat.log
 outputs_*/

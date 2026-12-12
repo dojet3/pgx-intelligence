@@ -75,7 +75,8 @@ class StageRecord(BaseModel):
     stage: str
     status: str
     seconds: float
-    max_rss_mb: float | None = None      # peak RSS of this Python process up to the end of the stage
+    max_rss_mb: float | None = None      # ru_maxrss: CUMULATIVE peak RSS of this Python process from start
+                                         # to the end of this stage (not a per-stage figure; excludes children)
     outputs: list[str] = Field(default_factory=list)
     detail: str | None = None
 
@@ -238,12 +239,15 @@ def run(opts: RunOptions, progress=None) -> tuple[Manifest, Findings | None]:
     # 7b (optional) ------------------------------------------------------------
     if opts.pharmcat_native:
         t0 = time.time()
+        # crosscheck() never raises; an execution failure is a WARN, never a failed run
         cc = crosscheck(opts.input_vcf, out / "native", opts.reference_fasta, genes, sample, findings,
                         absent_to_ref=opts.native_absent_to_ref)
         findings.native_crosscheck = cc
-        verdicts = " ".join(f"{c.gene}={c.verdict}" for c in cc.genes)
-        stage("7b_pharmcat_native", "WARN" if cc.error else "PASS", t0, [out / "native"],
-              cc.error or f"{verdicts} | peak child RSS {cc.peak_child_rss_mb} MB")
+        verdicts = " ".join(f"{c.gene}={c.diplotype_verdict}" for c in cc.genes)
+        stage("7b_pharmcat_native", {"OK": "PASS", "SKIPPED": "SKIPPED", "FAILED": "WARN"}[cc.status], t0,
+              [out / "native"] if (out / "native").exists() else [],
+              f"{cc.status} ({cc.error_kind}): {cc.error}" if cc.error
+              else f"{verdicts} | peak child RSS {cc.peak_child_rss_mb} MB")
 
     # 8 ---------------------------------------------------------------------
     t0 = time.time()
