@@ -20,7 +20,7 @@ A research-only pharmacogenomics pipeline for six genes on GRCh38: CYP2C19, CYP2
 
 **Optional native cross-check (stage 7b, `--pharmcat-native`)**
 - Runs PharmCAT's own preprocessor (SHA-256 pinned) and matcher on the original VCF.
-- Reports diplotype agreement, phenotype agreement (set-based), our own uncertainty and drug-list agreement separately, each with *possible contributing factors*.
+- Reports diplotype agreement, preferred-phenotype agreement (set-based), our own uncertainty and drug-list agreement separately, each with *possible contributing factors*.
 - The stage is fully isolated: typed SKIPPED or FAILED status, path-free errors, and the report is always produced.
 - Checks before running: bcftools and bgzip >= 1.18, and a valid FASTA index.
 - Optional Python dependencies are pinned in `requirements-native.lock` and audited.
@@ -38,6 +38,8 @@ A research-only pharmacogenomics pipeline for six genes on GRCh38: CYP2C19, CYP2
   - tool versions;
   - path-free manifests;
   - wall time and peak memory.
+
+  The script exits non-zero if any required run fails, or if a native cross-check is skipped or fails. Missing inputs, BEDs included, are fetched or reported by name.
 - Results are in `docs/validation/` and are interpreted in `docs/VALIDATION.md`. They are consistency checks between tools, measured on one 2-vCPU VM. They are not accuracy estimates.
 - `scripts/build_masked_reference.py` is an *experimental* PGx-only reference builder for the cross-check. It is not a GRCh38 replacement.
 

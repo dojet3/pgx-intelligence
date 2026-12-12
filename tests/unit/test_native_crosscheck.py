@@ -241,3 +241,22 @@ def test_phenotype_agreement_compares_sets():
     assert agree("IM", {"*1/*1": "IM", "*1/*3": "Indeterminate"}) == "OVERLAP"   # native less specific
     assert agree("IM", {"*1/*1": "PM"}) == "DISAGREE"
     assert agree(None, {"*1/*1": "PM"}) == "NOT_COMPARABLE"
+
+
+def test_report_structure_is_checked_before_no_calls_are_trusted(tmp_path):
+    from pgx.interpretation.pharmcat_native import validate_report_structure
+    rep = tmp_path / "native.report.json"
+
+    def kind(payload):
+        rep.write_text(payload if isinstance(payload, str) else json.dumps(payload))
+        with pytest.raises(NativeError) as e:
+            validate_report_structure(rep, ["TPMT", "NUDT15"])
+        return e.value.kind, str(e.value)
+
+    assert kind("[]")[0] == "malformed_output"
+    assert kind({"genes": []})[0] == "malformed_output"
+    k, msg = kind({"genes": {"TPMT": {"sourceDiplotypes": []}}})          # requested gene absent
+    assert k == "malformed_output" and "NUDT15" in msg
+    assert kind({"genes": {"TPMT": {"sourceDiplotypes": {}}, "NUDT15": {}}})[0] == "malformed_output"
+    rep.write_text(json.dumps({"genes": {"TPMT": {"sourceDiplotypes": []}, "NUDT15": {}}}))
+    validate_report_structure(rep, ["TPMT", "NUDT15"])                     # empty = genuine no-call

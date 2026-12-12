@@ -102,24 +102,60 @@ def reference_info(ref: Path) -> dict:
             "chr1_length": lengths.get("chr1")}
 
 
-def ensure_input(sample: dict, include_download: bool) -> Path:
+def _fetch(args: list[str]) -> None:
+    proc = subprocess.run([sys.executable, "-m", "pgx.cli", "fetch", *args], cwd=ROOT)
+    if proc.returncode != 0:
+        print(f"warning: `pgx fetch {' '.join(args)}` failed (exit {proc.returncode})", file=sys.stderr)
+
+
+def ensure_inputs(sample: dict, allow_download: bool) -> Path:
+    """Make sure the sample's VCF and (if configured) BED exist; fetch what is missing.
+
+    Raises SystemExit naming every required input that is still missing."""
     vcf = ROOT / sample["vcf"]
-    if vcf.exists():
-        return vcf
-    if "fetch" in sample:
-        subprocess.run([sys.executable, "-m", "pgx.cli", "fetch", *sample["fetch"]], check=True, cwd=ROOT)
-        fetched = ROOT / "data/samples" / (f"{sample['fetch'][1]}_giab_pgx.vcf.gz" if sample["fetch"][0] == "giab"
-                                           else f"{sample['fetch'][1]}_1kgp_raw_pgx.vcf.gz")
-        if fetched != vcf and fetched.exists():
-            return fetched
-    elif include_download and "url" in sample:
+    bed = ROOT / sample["bed"] if sample.get("bed") else None
+    if "fetch" in sample and (not vcf.exists() or (bed is not None and not bed.exists())):
+        _fetch(sample["fetch"])                      # `pgx fetch giab X` provides the VCF subset and the BED
+        source, name = sample["fetch"]
+        fetched = ROOT / "data/samples" / (f"{name}_giab_pgx.vcf.gz" if source == "giab"
+                                           else f"{name}_1kgp_raw_pgx.vcf.gz")
+        if not vcf.exists() and fetched.exists():
+            vcf = fetched
+    if bed is not None and not bed.exists() and "bed_fetch" in sample:
+        _fetch(sample["bed_fetch"])
+    if not vcf.exists() and allow_download and "url" in sample:
         for suffix in ("", ".tbi"):
             subprocess.run(["curl", "-fL", "--retry", "3", "-o", f"{vcf}{suffix}", sample["url"] + suffix], check=True)
         if sample.get("sha256") and sha256(vcf) != sample["sha256"]:
             raise SystemExit(f"SHA-256 mismatch for {vcf.name}")
-    if not vcf.exists():
-        raise SystemExit(f"input missing: {sample['vcf']}")
+    missing = [rel(p) for p in (vcf, bed) if p is not None and not p.exists()]
+    if missing:
+        hint = (f"`pgx fetch {' '.join(sample['fetch'])}`" if "fetch" in sample
+                else "--include-wgs (downloads the VCF)" if "url" in sample else "see config/validation.yaml")
+        raise SystemExit(f"{sample['id']}: required input(s) missing: {', '.join(missing)} - provide them via {hint}")
     return vcf
+
+
+def failures(results: dict) -> list[str]:
+    """Every run that did not complete as required: a non-zero exit, a missing result, or a
+    native mode whose cross-check was not executed successfully (SKIPPED counts as a failure)."""
+    out = []
+    for s in results["samples"] + results.get("wgs", []):
+        for mode, r in s["modes"].items():
+            label = f"{s['id']}/{mode}"
+            if r.get("exit_code") != 0 or r.get("error"):
+                out.append(f"{label}: {r.get('error') or 'exit ' + str(r.get('exit_code'))}")
+            elif "--pharmcat-native" in results["modes"].get(mode, []):
+                cc = r.get("native_crosscheck") or {}
+                if cc.get("status") != "OK":
+                    out.append(f"{label}: native cross-check {cc.get('status', 'missing')} "
+                               f"({cc.get('error_kind')}: {cc.get('error')})")
+    return out
+
+
+def md(cell: object) -> str:
+    """Escape a value for a Markdown table cell ('|' separates multiple phenotypes)."""
+    return str(cell).replace("\\", "\\\\").replace("|", "\\|").replace("\n", " ")
 
 
 def run_one(vcf: Path, sample: dict, extra: list[str], ref: Path, out: Path) -> dict:
@@ -174,17 +210,18 @@ def summary(results: dict) -> str:
     for s in results["samples"]:
         r = s["modes"].get("pipeline", {})
         for g in r.get("genes", []):
-            lines.append(f"| {s['id']} | {g['gene']} | {' or '.join(g['diplotypes']) or 'no call'} | "
-                         f"{g['phenotype'] or '-'} | {g['phenotype_resolution']} | {g['concordant_with_pharmcat']} |")
+            lines.append(f"| {s['id']} | {g['gene']} | {md(' or '.join(g['diplotypes']) or 'no call')} | "
+                         f"{md(g['phenotype'] or '-')} | {g['phenotype_resolution']} | "
+                         f"{g['concordant_with_pharmcat']} |")
     for mode in ("native_default", "native_absent_to_ref"):
         lines += ["", f"## Native PharmCAT cross-check, mode `{mode}`", "",
-                  "| Sample | Gene | Diplotype verdict | Phenotype agreement | Native candidates "
+                  "| Sample | Gene | Diplotype verdict | Preferred-phenotype agreement | Native candidates "
                   "| CPIC drug lists identical |",
                   "|---|---|---|---|---|---|"]
         for s in results["samples"]:
             cc = s["modes"].get(mode, {}).get("native_crosscheck") or {}
             if cc.get("status") != "OK":
-                lines.append(f"| {s['id']} | - | {cc.get('status', 'not run')} ({cc.get('error_kind')}) | | | |")
+                lines.append(f"| {s['id']} | - | {md(cc.get('status', 'not run'))} ({cc.get('error_kind')}) | | | |")
                 continue
             for c in cc["genes"]:
                 lines.append(f"| {s['id']} | {c['gene']} | {c['diplotype_verdict']} | {c['phenotype_agreement']} | "
@@ -208,6 +245,8 @@ def main() -> None:
     ap.add_argument("--samples", nargs="*", help="subset of sample IDs")
     ap.add_argument("--modes", nargs="*", help="subset of modes")
     ap.add_argument("--include-wgs", action="store_true", help="also time the whole-genome input")
+    ap.add_argument("--allow-failures", action="store_true",
+                    help="exit 0 even if a required run failed or a native cross-check did not run")
     args = ap.parse_args()
 
     cfg = yaml.safe_load(args.config.read_text())
@@ -226,7 +265,7 @@ def main() -> None:
             for sample in samples:
                 if args.samples and sample["id"] not in args.samples:
                     continue
-                vcf = ensure_input(sample, include_download=group == "wgs")
+                vcf = ensure_inputs(sample, allow_download=group == "wgs")
                 entry = {"id": sample["id"], "source": sample.get("source"), "url": sample.get("url"),
                          "input": {"file": rel(vcf), "sha256": sha256(vcf), "bytes": vcf.stat().st_size},
                          "bed": ({"file": sample["bed"], "sha256": sha256(ROOT / sample["bed"])}
@@ -239,12 +278,20 @@ def main() -> None:
                     entry["modes"][mode] = run_one(vcf, sample, list(extra), args.reference, out)
                     r = entry["modes"][mode]
                     print(f"exit={r['exit_code']} {r['wall_seconds']} s, {r['peak_rss_mb_largest_process']} MB")
-                    if r.get("error"):
+                    if r.get("error") and (out / "analyze.log").exists():
                         shutil.copy(out / "analyze.log", args.out / f"failed-{sample['id']}-{mode}.log")
                 results[group].append(entry)
     (args.out / f"results-{cfg['release']}.json").write_text(json.dumps(results, indent=1) + "\n")
     (args.out / f"summary-{cfg['release']}.md").write_text(summary(results))
     print(f"-> {rel(args.out)}/results-{cfg['release']}.json, summary-{cfg['release']}.md")
+    failed = failures(results)
+    results_ran = sum(len(s["modes"]) for s in results["samples"] + results["wgs"])
+    if results_ran == 0:
+        failed.append("no runs were executed (check --samples / --modes)")
+    if failed:
+        print("\nVALIDATION FAILED:\n  " + "\n  ".join(failed), file=sys.stderr)
+        if not args.allow_failures:
+            raise SystemExit(1)
 
 
 if __name__ == "__main__":

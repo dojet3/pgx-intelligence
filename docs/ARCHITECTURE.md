@@ -87,7 +87,7 @@ QC distinguishes three outcomes: `PASS`, a concrete failure (`LOW_GQ`, `FILTERED
 Agreement in stage 6 cannot catch errors in normalisation, QC or reference inference, because
 PharmCAT receives our stage-4 VCF. Stage 7b (`--pharmcat-native`) therefore runs PharmCAT's own
 preprocessor on the original input VCF and compares the result gene by gene. Diplotype agreement,
-phenotype agreement (set-based), our own uncertainty and drug-list agreement are reported separately.
+preferred-phenotype agreement (set-based), our own uncertainty and drug-list agreement are reported separately.
 Differences come with *possible contributing factors* derived from the data (absent positions, BED
 inference, QC rejections, the missing-fraction policy). These are not demonstrated causes. The comparison is
 reported only and never changes our calls.

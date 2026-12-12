@@ -45,8 +45,11 @@ POSITIONS = ROOT / "tools/preprocessor/pharmcat_positions.vcf.bgz"
 
 DiplotypeVerdict = Literal["MATCH", "OURS_MORE_SPECIFIC", "NATIVE_MORE_SPECIFIC", "DIFFERENT",
                            "NATIVE_NO_CALL", "OURS_NO_CALL", "BOTH_NO_CALL"]
-# AGREE = same set of possible phenotypes; OVERLAP = the sets share a value but differ (one side less
-# specific); DISAGREE = no phenotype in common; NOT_COMPARABLE = a side has no phenotype
+# Preferred-phenotype agreement: the phenotype(s) of OUR PREFERRED (reported) diplotypes vs the phenotypes
+# of ALL diplotypes PharmCAT reports. Our lower-ranked compatible alternatives are not included here; they
+# are covered by phenotype_resolution / competing_outcomes.
+# AGREE = same set; OVERLAP = the sets share a value but differ (one side less specific);
+# DISAGREE = no phenotype in common; NOT_COMPARABLE = a side has no phenotype
 PhenotypeAgreement = Literal["AGREE", "OVERLAP", "DISAGREE", "NOT_COMPARABLE"]
 Status = Literal["OK", "SKIPPED", "FAILED"]
 ErrorKind = Literal["requirements", "reference_index", "startup", "timeout", "tool_error",
@@ -62,7 +65,7 @@ class NativeGeneComparison(BaseModel):
     ours_phenotype: str | None = None
     ours_phenotype_resolution: str | None = None   # our own uncertainty (UNIQUE / PARTIAL / ...)
     native_phenotypes: list[str] = Field(default_factory=list)
-    phenotype_agreement: PhenotypeAgreement = "NOT_COMPARABLE"
+    phenotype_agreement: PhenotypeAgreement = "NOT_COMPARABLE"   # preferred-phenotype agreement (see above)
     native_missing_positions: int = 0        # defining positions absent from the input VCF
     possible_factors: list[str] = Field(default_factory=list)   # data-derived, not proven causes
 
@@ -247,14 +250,35 @@ def run_native(input_vcf: Path, out_dir: Path, reference: Path, genes: list[str]
         if not (out_dir / "native.report.json").exists() and kind == "tool_error":
             kind = "missing_output"
         raise NativeError(kind, pc.error)
+    validate_report_structure(out_dir / "native.report.json", genes)
     return pc, missing
+
+
+def validate_report_structure(report_json: Path, genes: list[str]) -> None:
+    """Check that the PharmCAT report has the expected shape *before* an absent result is read as a
+    biological no-call: a JSON object with a 'genes' object that contains every requested gene, each
+    with a 'sourceDiplotypes' list. Raises NativeError('missing_output' | 'malformed_output')."""
+    if not report_json.exists():
+        raise NativeError("missing_output", f"{report_json.name} not found")
+    try:
+        data = json.loads(report_json.read_text())
+    except (json.JSONDecodeError, UnicodeDecodeError) as e:
+        raise NativeError("malformed_output", f"{report_json.name} is not valid JSON ({type(e).__name__})") from e
+    if not isinstance(data, dict) or not isinstance(data.get("genes"), dict):
+        raise NativeError("malformed_output", f"{report_json.name} has no 'genes' object")
+    absent = [g for g in genes if g not in data["genes"]]
+    if absent:
+        raise NativeError("malformed_output", f"{report_json.name} lacks requested gene(s): {', '.join(absent)}")
+    bad = [g for g in genes if not isinstance(data["genes"][g], dict)
+           or not isinstance(data["genes"][g].get("sourceDiplotypes", []), list)]
+    if bad:
+        raise NativeError("malformed_output", f"unexpected structure for gene(s): {', '.join(bad)}")
 
 
 def load_native_report(out_dir: Path, genes: list[str]) -> PharmcatResult:
     """Parse an existing native report (used by tests and re-analysis); raises NativeError."""
     path = out_dir / "native.report.json"
-    if not path.exists():
-        raise NativeError("missing_output", "native.report.json not found")
+    validate_report_structure(path, genes)
     try:
         return parse_report(path, genes)
     except (json.JSONDecodeError, UnicodeDecodeError, AttributeError, TypeError) as e:

@@ -35,13 +35,13 @@ Agreement between tools is a consistency check, not a measure of accuracy.
 | NA19240 | CYP2C19 | *1/*17 | Rapid Metabolizer | PARTIAL | True |
 | NA19240 | CYP2C9 | no call | - | NONE | False |
 | NA19240 | VKORC1 | rs9923231 reference (C)/rs9923231 reference (C) | rs9923231 C/C | UNIQUE | True |
-| NA19240 | SLCO1B1 | *37/*37 or *37/*42 or *37/*52 or *42/*42 or *42/*52 or *52/*52 | Indeterminate | Normal Function | MULTIPLE | True |
+| NA19240 | SLCO1B1 | *37/*37 or *37/*42 or *37/*52 or *42/*42 or *42/*52 or *52/*52 | Indeterminate \| Normal Function | MULTIPLE | True |
 | NA19240 | TPMT | no call | - | NONE | False |
 | NA19240 | NUDT15 | no call | - | NONE | False |
 
 ## Native PharmCAT cross-check, mode `native_default`
 
-| Sample | Gene | Diplotype verdict | Phenotype agreement | Native candidates | CPIC drug lists identical |
+| Sample | Gene | Diplotype verdict | Preferred-phenotype agreement | Native candidates | CPIC drug lists identical |
 |---|---|---|---|---|---|
 | HG001 | CYP2C19 | MATCH | AGREE | 1 | False |
 | HG001 | CYP2C9 | OURS_MORE_SPECIFIC | OVERLAP | 4 | False |
@@ -76,7 +76,7 @@ Agreement between tools is a consistency check, not a measure of accuracy.
 
 ## Native PharmCAT cross-check, mode `native_absent_to_ref`
 
-| Sample | Gene | Diplotype verdict | Phenotype agreement | Native candidates | CPIC drug lists identical |
+| Sample | Gene | Diplotype verdict | Preferred-phenotype agreement | Native candidates | CPIC drug lists identical |
 |---|---|---|---|---|---|
 | HG001 | CYP2C19 | MATCH | AGREE | 1 | True |
 | HG001 | CYP2C9 | MATCH | AGREE | 1 | True |

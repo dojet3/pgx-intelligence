@@ -202,7 +202,7 @@ pgx analyze -i data/samples/HG001_pgx.vcf.gz -b tests/fixtures/HG001_confident_p
 For each gene the CLI and `report.html` show:
 
 - the diplotype verdict (MATCH, OURS_MORE_SPECIFIC, NATIVE_NO_CALL, ...);
-- the phenotype agreement (AGREE, OVERLAP, DISAGREE, NOT_COMPARABLE);
+- the preferred-phenotype agreement (AGREE, OVERLAP, DISAGREE, NOT_COMPARABLE), which compares the phenotypes of our reported diplotypes with those of PharmCAT's;
 - the possible contributing factors.
 
 Agreement between the two tools is a consistency check, not a measure of accuracy.
@@ -213,5 +213,7 @@ To reproduce the full validation set (five public genomes × three modes, about 
 python3 scripts/run_validation.py --reference data/references/grch38_pgx_masked.fa.bgz   # [--include-wgs]
 ```
 
-This writes `docs/validation/results-v0.1.0.json` and `summary-v0.1.0.md`. The expected results and their
+Missing inputs, including the GIAB benchmark BEDs, are fetched automatically, or reported by name if they
+cannot be fetched. The script exits non-zero if any required run fails or a native cross-check is
+skipped or fails (`--allow-failures` overrides this). It writes `docs/validation/results-v0.1.0.json` and `summary-v0.1.0.md`. The expected results and their
 interpretation are in [VALIDATION.md](VALIDATION.md).

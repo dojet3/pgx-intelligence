@@ -129,7 +129,7 @@ def analyze(
         if cc.status != "OK":
             typer.echo(f"  {cc.status} ({cc.error_kind}): {cc.error}  - the report was still produced")
         for c in cc.genes:
-            typer.echo(f"  {c.gene:8} diplotype {c.diplotype_verdict:22} phenotype {c.phenotype_agreement:15}"
+            typer.echo(f"  {c.gene:8} diplotype {c.diplotype_verdict:22} preferred phenotype {c.phenotype_agreement:15}"
                        + (f" possible factors: {'; '.join(c.possible_factors)}" if c.possible_factors else ""))
         if cc.status == "OK":
             typer.echo(f"  CPIC drug lists identical: {cc.drug_lists_identical}")

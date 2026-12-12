@@ -41,6 +41,7 @@ wgs:
     vcf: data/samples/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz
     bed: data/references/HG002_GRCh38_v4.2.1_benchmark.bed
     qc_profile: truth_set
+    bed_fetch: [giab, HG002]                           # BED only; the VCF comes from url
     url: https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz
     sha256: adb4d4a50048aa13353a06b84fcfcbca09a5d17525efaa4cea44f8822e81175c
     source: GIAB NISTv4.2.1 HG002 whole-genome benchmark VCF (156 MB)

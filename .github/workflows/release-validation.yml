@@ -56,12 +56,15 @@ jobs:
         if: steps.ref.outputs.cache-hit != 'true'
         run: python3 scripts/build_masked_reference.py tools/preprocessor/pharmcat_positions.vcf.bgz data/references/grch38_pgx_masked.fa.bgz
       - name: Native end-to-end tests (must run, not skip)
-        run: pytest -q -m native -rs tests/integration/test_native_e2e.py | tee native.txt && ! grep -q SKIPPED native.txt
+        run: |
+          set -euo pipefail
+          pytest -q -m native -rs tests/integration/test_native_e2e.py | tee native.txt
+          if grep -qiE "skipped|no tests ran" native.txt; then echo "native tests were skipped" >&2; exit 1; fi
       - name: Validation set (optional)
         if: inputs.validation_set
-        run: python3 scripts/run_validation.py --reference data/references/grch38_pgx_masked.fa.bgz
+        run: python3 scripts/run_validation.py --reference data/references/grch38_pgx_masked.fa.bgz   # non-zero on any failed run
       - uses: actions/upload-artifact@v7
-        if: inputs.validation_set
+        if: ${{ always() && inputs.validation_set }}
         with:
           name: validation-results
           path: docs/validation/

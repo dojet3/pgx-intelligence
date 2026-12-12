@@ -46,7 +46,7 @@ In this stage the **original** input VCF goes through PharmCAT's official prepro
 | Field | Meaning |
 |---|---|
 | `diplotype_verdict` | `MATCH`, `OURS_MORE_SPECIFIC` (our candidate set is a strict subset of PharmCAT's), `NATIVE_MORE_SPECIFIC`, `DIFFERENT`, or a no-call on one or both sides |
-| `phenotype_agreement` | Compares the *sets* of possible phenotypes. `AGREE` means identical sets. `OVERLAP` means the sets share a value, but one side is less specific. `DISAGREE` means no value in common. `NOT_COMPARABLE` means one side has no phenotype |
+| `phenotype_agreement` | **Preferred-phenotype agreement.** Compares the phenotype(s) of *our preferred (reported) diplotypes* with the phenotypes of *all* diplotypes that PharmCAT reports. `AGREE` means identical sets. `OVERLAP` means the sets share a value, but one side is less specific. `DISAGREE` means no value in common. `NOT_COMPARABLE` means one side has no phenotype. Our lower-ranked compatible alternatives are not part of this comparison. They are reported by `ours_phenotype_resolution` and `competing_outcomes` |
 | `ours_phenotype_resolution` | Our own uncertainty (`UNIQUE` / `PARTIAL` / `MULTIPLE` / `UNKNOWN`) |
 | `drug_lists_identical` | Whether the CPIC drugs with a matched recommendation are the same, per sample |
 
@@ -80,13 +80,13 @@ Diplotype verdicts across the six genes of each sample. Per-gene values are in t
 The four kinds of agreement, summarised separately for the three GIAB genomes in the `--absent-to-ref` configuration:
 
 - **Diplotypes:** 17 of 18 gene calls are identical.
-- **Phenotypes:** all 15 comparable gene calls `AGREE`. VKORC1 has no CPIC phenotype, so it is not comparable.
+- **Preferred phenotypes:** all 15 comparable gene calls `AGREE`. VKORC1 has no CPIC phenotype, so it is not comparable.
 - **Our uncertainty:** SLCO1B1 is `PARTIAL` for all three genomes. For HG002 and HG003 the diplotypes and phenotypes agree with PharmCAT anyway. Agreement between tools therefore does not remove the uncertainty that our pipeline reports. That uncertainty comes from a defining position outside the confident BED, which neither tool can resolve from this VCF.
 - **Drug lists:** identical for all three genomes.
 
 These are concordance figures under a sensitivity configuration. They are not accuracy estimates.
 
-In the default configuration the GIAB drug lists differ, and where both tools call a gene the phenotype agreement is `AGREE` or `OVERLAP`. In both configurations the drug lists of the two raw call sets differ, which follows from our no-calls.
+In the default configuration the GIAB drug lists differ, and where both tools call a gene the preferred-phenotype agreement is `AGREE` or `OVERLAP`. In both configurations the drug lists of the two raw call sets differ, which follows from our no-calls.
 
 ### Observations and possible contributing factors
 
@@ -97,7 +97,7 @@ In the default configuration the GIAB drug lists differ, and where both tools ca
 2. **HG001 SLCO1B1** (`NATIVE_MORE_SPECIFIC`). One SLCO1B1 defining position lies outside HG001's confident BED.
    - Our pipeline leaves that position uncalled. It reports *1/*15 or *1/*45 with a `PARTIAL` phenotype resolution and provisional statin guidance.
    - PharmCAT, assuming reference there, reports *1/*15 only.
-   - Both phenotype sets are {Decreased Function} (`AGREE`), so in this configuration the diplotype difference does not change the phenotype or the drug list.
+   - Both preferred-phenotype sets are {Decreased Function} (`AGREE`), so in this configuration the diplotype difference does not change the reported phenotype or the drug list.
    - The VCF and BED cannot settle whether *1/*45 is excluded.
 3. **Raw 1000G calls without a BED** (`OURS_NO_CALL` for CYP2C9, TPMT and NUDT15 in both configurations).
    - Many defining positions of these genes are absent from the VCF (the preprocessor reports 13–65 per gene).
@@ -105,7 +105,7 @@ In the default configuration the GIAB drug lists differ, and where both tools ca
    - See [use case 2](USE_CASES.md#2-same-person-two-call-sets-why-missing-is-not-reference).
    - For NA12878 CYP2C9, PharmCAT's *1/*2 agrees with the GIAB HG001 truth-set result for the same person.
    - That is a single example of a plausible call that the conservative policy withholds. It is not an error rate in either direction.
-4. **NA19240 SLCO1B1 under `--absent-to-ref`** (`NATIVE_MORE_SPECIFIC`, phenotype `OVERLAP`).
+4. **NA19240 SLCO1B1 under `--absent-to-ref`** (`NATIVE_MORE_SPECIFIC`, preferred phenotype `OVERLAP`).
    - PharmCAT returns *37/*37.
    - Our pipeline keeps six candidates, whose possible phenotypes include Indeterminate.
    - Positions that PharmCAT assumes to be reference and we leave missing are a possible contributing factor. This has not been verified.
