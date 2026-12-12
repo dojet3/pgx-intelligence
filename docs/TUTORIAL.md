@@ -21,7 +21,7 @@ uv venv --python 3.12 .venv && source .venv/bin/activate
 uv pip install -c requirements.lock -e ".[dev,api]"    # runtime deps pinned as in CI
 sudo apt install -y openjdk-21-jre-headless            # Ubuntu/WSL; macOS: brew install openjdk@21
 bash scripts/install_pharmcat.sh                       # downloads and verifies the PharmCAT jar
-pytest -q                                              # should print "119 passed"
+pytest -q                                              # "133 passed, 8 skipped" (the 8 need section 9)
 ```
 
 With a system Python 3.12 instead: `python3.12 -m venv .venv` (on Ubuntu this needs the `python3.12-venv` package), then `pip install -c requirements.lock -e ".[dev,api]"`. Without Java, everything runs except the PharmCAT comparison, and its test is skipped.
@@ -174,27 +174,44 @@ pgx analyze -i ... --explain llm
 ```
 The model receives only the computed findings. Its JSON answer is checked before use for selected inconsistencies: it must not name unknown star alleles, phenotypes that differ from the computed ones, or doses. This is a targeted check, not a proof that every sentence is correct. A gene whose explanation fails validation gets the deterministic template, and the reason is shown in the report.
 
-## 9. Optional: independent cross-check with PharmCAT's own pipeline
+## 9. Optional: cross-check with PharmCAT's own pipeline
 
-Stage 6 compares the two matchers on the *same* preprocessed input. Stage 7b goes further: it
-gives the **original** VCF to PharmCAT's official preprocessor and matcher, bypassing this pipeline's
-normalisation, QC and BED inference, and then explains every difference.
+Stage 6 compares the two matchers on the *same* preprocessed input. Stage 7b gives the **original** VCF to
+PharmCAT's official preprocessor and matcher, bypassing this pipeline's normalisation, QC and BED
+inference, and reports each difference with possible contributing factors. It is optional. If anything is
+missing or fails, the stage is marked SKIPPED or FAILED and the report is still written.
 
 ```bash
-sudo apt install -y bcftools tabix                 # bcftools >= 1.18
-./scripts/install_pharmcat_preprocessor.sh          # SHA-256-pinned PharmCAT 3.4.0 preprocessor
-pip install -c requirements.lock -e ".[native]"
+sudo apt install -y bcftools tabix                  # bcftools and bgzip >= 1.18 (checked at run time)
+bash scripts/install_pharmcat_preprocessor.sh       # SHA-256-pinned PharmCAT 3.4.0 preprocessor
+uv pip install -c requirements.lock -c requirements-native.lock -e ".[native]"   # or pip install ...
 
-# a local GRCh38 FASTA is required. Either use the full one, or build a 10 MB PGx-only masked copy:
+# A local GRCh38 FASTA with a .fai index (and .gzi if bgzip-compressed) is required.
+# Preferably use the full GRCh38 reference. If you cannot download it, an EXPERIMENTAL
+# 10 MB copy that is real sequence only near PharmCAT positions (N elsewhere, ~1 min):
 python3 scripts/build_masked_reference.py tools/preprocessor/pharmcat_positions.vcf.bgz \
         data/references/grch38_pgx_masked.fa.bgz
 
-pgx analyze -i data/samples/HG002_giab_pgx.vcf.gz -b data/references/HG002_GRCh38_v4.2.1_benchmark.bed \
+pytest -q -m native                                 # 8 end-to-end tests: preprocessor + jar + report
+
+pgx analyze -i data/samples/HG001_pgx.vcf.gz -b tests/fixtures/HG001_confident_pgx_regions.bed \
             --qc-profile truth_set --pharmcat-native --reference-fasta data/references/grch38_pgx_masked.fa.bgz
-# add --native-absent-to-ref to see PharmCAT with absent positions assumed reference
+# add --native-absent-to-ref for the sensitivity configuration (PharmCAT assumes 0/0 at every absent site)
 ```
 
-The CLI prints one verdict per gene (MATCH, OURS_MORE_SPECIFIC, NATIVE_NO_CALL, ...) with the
-reason. The same table appears in `report.html`. The expected results for the public genomes are
-in [VALIDATION.md](VALIDATION.md).
+For each gene the CLI and `report.html` show:
 
+- the diplotype verdict (MATCH, OURS_MORE_SPECIFIC, NATIVE_NO_CALL, ...);
+- the phenotype agreement (AGREE, OVERLAP, DISAGREE, NOT_COMPARABLE);
+- the possible contributing factors.
+
+Agreement between the two tools is a consistency check, not a measure of accuracy.
+
+To reproduce the full validation set (five public genomes × three modes, about 7 minutes plus downloads):
+
+```bash
+python3 scripts/run_validation.py --reference data/references/grch38_pgx_masked.fa.bgz   # [--include-wgs]
+```
+
+This writes `docs/validation/results-v0.1.0.json` and `summary-v0.1.0.md`. The expected results and their
+interpretation are in [VALIDATION.md](VALIDATION.md).

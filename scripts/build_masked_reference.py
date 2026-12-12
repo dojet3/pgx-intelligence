@@ -8,8 +8,10 @@ window (default +/-100 kb) around every PharmCAT position and N elsewhere.
 The result is bgzip-compressed and indexed (~10 MB) and is read remotely from the
 same 1000 Genomes GRCh38 analysis set that the main pipeline uses.
 
-Use the full reference when you have it; this is a convenience, and it is only
-valid for PGx regions (never use it for anything else).
+EXPERIMENTAL convenience, not a validated replacement for GRCh38. It is meant only for
+the optional native PharmCAT cross-check. Sequence identity with the source was spot-checked,
+not exhaustively verified. Use the full reference whenever you have it, and never use this
+file for anything else (alignment, variant calling, other regions).
 
     python3 scripts/build_masked_reference.py \
         tools/preprocessor/pharmcat_positions.vcf.bgz data/references/grch38_pgx_masked.fa.bgz

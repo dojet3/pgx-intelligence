@@ -86,10 +86,19 @@ QC distinguishes three outcomes: `PASS`, a concrete failure (`LOW_GQ`, `FILTERED
 
 Agreement in stage 6 cannot catch errors in normalisation, QC or reference inference, because
 PharmCAT receives our stage-4 VCF. Stage 7b (`--pharmcat-native`) therefore runs PharmCAT's own
-preprocessor on the original input VCF and compares the result gene by gene. Each
-difference gets a data-driven explanation, such as absent positions, BED inference, QC rejections or the
-missing-fraction policy. The comparison is reported only and never changes our calls. The preprocessor and the
-positions file are SHA-256 pinned, like the jar. Results: [VALIDATION.md](VALIDATION.md).
+preprocessor on the original input VCF and compares the result gene by gene. Diplotype agreement,
+phenotype agreement (set-based), our own uncertainty and drug-list agreement are reported separately.
+Differences come with *possible contributing factors* derived from the data (absent positions, BED
+inference, QC rejections, the missing-fraction policy). These are not demonstrated causes. The comparison is
+reported only and never changes our calls.
+
+The stage is isolated. Every problem becomes `status` SKIPPED (requirements not met) or FAILED with a
+typed `error_kind` (`reference_index`, `startup`, `timeout`, `tool_error`, `missing_output`,
+`malformed_output`, `internal`), and the run and its report continue. An execution failure carries no
+gene results, so it can never look like a biological no-call. Error text is stripped of absolute paths. The
+preprocessor and positions file are SHA-256 pinned like the jar. bcftools and bgzip >= 1.18 and a valid
+FASTA index (`.fai`, plus `.gzi` for bgzip, with all required contigs) are checked before running.
+Results: [VALIDATION.md](VALIDATION.md).
 
 ### 5. VEP consequence ≠ pharmacogenomic function
 rs4244285 (CYP2C19\*2) is a *synonymous* variant (p.Pro227=) according to VEP. It is nevertheless a no-function allele, because it creates a cryptic splice site. The report shows both views side by side, and allele function always comes from the allele definitions.
@@ -120,6 +129,9 @@ The web server (`pgx serve`) is a **local, single-user demo**, not a multi-user 
 - **Job lifecycle:** every API failure after a job is created, including I/O errors, cancelled requests and a worker that cannot start, marks the job `failed` and deletes its upload, so failures cannot fill the job queue.
 
 ## Known limitations
+
+- **Candidate caps.** Our matcher enumerates at most 200,000 compatible diplotype pairs per gene. Reaching the cap marks the phenotype `PARTIAL`, never resolved. The native cross-check lists at most 20 PharmCAT candidates per gene (`native_count` keeps the total).
+- **Memory figures.** `manifest.json → max_rss_mb` is the process's *cumulative* peak (`ru_maxrss`) up to the end of each stage, not a per-stage value, and it excludes child processes such as the PharmCAT JVM.
 - **No CYP2D6.** Supporting it would need copy-number and structural-variant calling from BAM/CRAM (e.g. Cyrius, StellarPGx, Aldy).
 - **Unphased input** is resolved by scoring, so phase ambiguity is reported rather than solved. Read-backed phasing (WhatsHap) or long reads would resolve it.
 - **Simple benchmarking.** `pgx benchmark` compares alleles after normalisation. Haplotype-aware tools (hap.py, vcfeval) are the standard for full benchmarking.

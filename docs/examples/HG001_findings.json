@@ -1,14 +1,14 @@
 {
   "sample": "HG001",
   "storage_id": "HG001",
-  "generated_at": "2026-12-12T15:29:26+00:00",
+  "generated_at": "2026-12-12T19:19:55+00:00",
   "pipeline_version": "0.1.0",
   "research_only": true,
   "provenance": {
     "genome_build": "GRCh38",
     "reference_fasta": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa",
     "input_vcf": "HG001_pgx.vcf.gz",
-    "run_id": "20261212T152912Z-02fbc1",
+    "run_id": "20261212T191941Z-455a9d",
     "callable_bed": "HG001_GRCh38_v4.2.1_benchmark.bed",
     "pharmcat_knowledge": "v3.4.0 (41f21b7188)",
     "pharmcat_data_version": "2026-07-13-11-40",
@@ -1558,13 +1558,19 @@
   },
   "conflicts": [],
   "native_crosscheck": {
-    "available": true,
+    "status": "OK",
+    "error_kind": null,
     "error": null,
     "pharmcat_version": "3.4.0",
+    "tool_versions": {
+      "preprocessor": "3.4.0",
+      "bcftools": "1.19",
+      "bgzip": "1.19"
+    },
     "reference_fasta": "grch38_pgx_masked.fa.bgz",
     "absent_to_ref": false,
     "seconds": 3.7,
-    "peak_child_rss_mb": 776.8,
+    "peak_child_rss_mb": 787.6,
     "genes": [
       {
         "gene": "CYP2C19",
@@ -1575,14 +1581,15 @@
           "*1/*2"
         ],
         "native_count": 1,
+        "diplotype_verdict": "MATCH",
         "ours_phenotype": "Intermediate Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
         "native_phenotypes": [
           "Intermediate Metabolizer"
         ],
-        "phenotype_match": true,
+        "phenotype_agreement": "AGREE",
         "native_missing_positions": 32,
-        "verdict": "MATCH",
-        "explanation": "Same result."
+        "possible_factors": []
       },
       {
         "gene": "CYP2C9",
@@ -1596,15 +1603,19 @@
           "*1/*92"
         ],
         "native_count": 4,
+        "diplotype_verdict": "OURS_MORE_SPECIFIC",
         "ours_phenotype": "Intermediate Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
         "native_phenotypes": [
           "Indeterminate",
           "Intermediate Metabolizer"
         ],
-        "phenotype_match": false,
+        "phenotype_agreement": "OVERLAP",
         "native_missing_positions": 91,
-        "verdict": "OURS_MORE_SPECIFIC",
-        "explanation": "91 defining position(s) are absent from the input VCF; PharmCAT treats them as missing; our pipeline inferred reference at 87 position(s) inside the callable BED"
+        "possible_factors": [
+          "91 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+          "our pipeline inferred reference at 87 position(s) inside the callable BED"
+        ]
       },
       {
         "gene": "VKORC1",
@@ -1615,12 +1626,13 @@
           "rs9923231 reference (C)/rs9923231 variant (T)"
         ],
         "native_count": 1,
+        "diplotype_verdict": "MATCH",
         "ours_phenotype": "rs9923231 C/T",
+        "ours_phenotype_resolution": "UNIQUE",
         "native_phenotypes": [],
-        "phenotype_match": null,
+        "phenotype_agreement": "NOT_COMPARABLE",
         "native_missing_positions": 0,
-        "verdict": "MATCH",
-        "explanation": "Same result."
+        "possible_factors": []
       },
       {
         "gene": "SLCO1B1",
@@ -1637,15 +1649,19 @@
           "*45/*47"
         ],
         "native_count": 6,
+        "diplotype_verdict": "OURS_MORE_SPECIFIC",
         "ours_phenotype": "Decreased Function",
+        "ours_phenotype_resolution": "PARTIAL",
         "native_phenotypes": [
           "Decreased Function",
           "Poor Function"
         ],
-        "phenotype_match": false,
+        "phenotype_agreement": "OVERLAP",
         "native_missing_positions": 33,
-        "verdict": "OURS_MORE_SPECIFIC",
-        "explanation": "33 defining position(s) are absent from the input VCF; PharmCAT treats them as missing; our pipeline inferred reference at 32 position(s) inside the callable BED"
+        "possible_factors": [
+          "33 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+          "our pipeline inferred reference at 32 position(s) inside the callable BED"
+        ]
       },
       {
         "gene": "TPMT",
@@ -1654,12 +1670,16 @@
         ],
         "native": [],
         "native_count": 0,
+        "diplotype_verdict": "NATIVE_NO_CALL",
         "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
         "native_phenotypes": [],
-        "phenotype_match": null,
+        "phenotype_agreement": "NOT_COMPARABLE",
         "native_missing_positions": 47,
-        "verdict": "NATIVE_NO_CALL",
-        "explanation": "47 defining position(s) are absent from the input VCF; PharmCAT treats them as missing; our pipeline inferred reference at 45 position(s) inside the callable BED"
+        "possible_factors": [
+          "47 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+          "our pipeline inferred reference at 45 position(s) inside the callable BED"
+        ]
       },
       {
         "gene": "NUDT15",
@@ -1668,14 +1688,19 @@
         ],
         "native": [],
         "native_count": 0,
+        "diplotype_verdict": "NATIVE_NO_CALL",
         "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
         "native_phenotypes": [],
-        "phenotype_match": null,
+        "phenotype_agreement": "NOT_COMPARABLE",
         "native_missing_positions": 21,
-        "verdict": "NATIVE_NO_CALL",
-        "explanation": "21 defining position(s) are absent from the input VCF; PharmCAT treats them as missing; our pipeline inferred reference at 20 position(s) inside the callable BED"
+        "possible_factors": [
+          "21 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+          "our pipeline inferred reference at 20 position(s) inside the callable BED"
+        ]
       }
     ],
+    "drug_lists_identical": false,
     "drugs_ours_only": [
       "azathioprine",
       "mercaptopurine",
