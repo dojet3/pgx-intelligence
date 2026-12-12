@@ -249,6 +249,10 @@ def main() -> None:
                     help="exit 0 even if a required run failed or a native cross-check did not run")
     args = ap.parse_args()
 
+    for required in (args.reference, Path(f"{args.reference}.fai")):
+        if not required.is_file():
+            raise SystemExit(f"--reference: {required.name} not found (a GRCh38 FASTA with .fai is required; "
+                             "see scripts/build_masked_reference.py)")
     cfg = yaml.safe_load(args.config.read_text())
     modes = {k: v for k, v in cfg["modes"].items() if not args.modes or k in args.modes}
     results: dict = {
