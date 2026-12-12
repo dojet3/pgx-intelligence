@@ -1,0 +1,6903 @@
+{
+ "release": "v0.1.0",
+ "environment": {
+  "date_utc": "2026-12-12T19:12:25+00:00",
+  "git_commit": "80aae5d9d6288d49517b9e147869d1dcabeaded7",
+  "git_dirty": false,
+  "pgx_version": "0.1.0",
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+  "cpus": 2,
+  "memory_gb": 7.8,
+  "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+  "pharmcat_jar_sha256": "9317ef632bf6c9786ff0d9d455d4c9f6d2882ebd66ad7256b4ae958ddf454741",
+  "pharmcat_knowledge": "v3.4.0",
+  "native_preprocessor": "3.4.0",
+  "native_bcftools": "1.19",
+  "native_bgzip": "1.19"
+ },
+ "reference": {
+  "file": "grch38_pgx_masked.fa.bgz",
+  "sha256": "acac30c4051342a43feb063ae36d5818285a86c1274bdf6df4bb486840315bba",
+  "fai_sha256": "7b261e5aabc25f8871819ee7bb09ca3a5b3d07f49cb30e2b2b6108aaa36bfdaa",
+  "type": "region-masked GRCh38 (scripts/build_masked_reference.py, experimental)",
+  "contigs": 14,
+  "chr1_length": 248956422
+ },
+ "configs": {
+  "config/validation.yaml": "9d97be64cb7c2ceeb7d0709aaebac3671fa5bdf8747ba3d62c224454625e2200",
+  "config/quality.yaml": "c4bc668b6a2bfb2e3475331913d2c031fa9b59e05101db86ff7738bd3a70fa0d",
+  "config/genes.yaml": "a37ba5fe62f85c8ff5944846da43be774005c6f1e0d4f4d196faa9c03c39dd3d",
+  "config/pipeline.yaml": "8fb07f50366995400ab8716f425f62fadbd55134eaad68fd8e2598c85affa779"
+ },
+ "qc_profiles": {
+  "quality_control": {
+   "default_profile": "default",
+   "require_pass_filter": true,
+   "min_qual": 30,
+   "min_depth": 10,
+   "min_genotype_quality": 20,
+   "heterozygous_allele_balance": {
+    "min": 0.25,
+    "max": 0.75
+   },
+   "required_metrics": [
+    "DP",
+    "GQ"
+   ],
+   "require_qual": true,
+   "missing_filter_is_unknown": true,
+   "profiles": {
+    "truth_set": {
+     "required_metrics": [],
+     "require_qual": false,
+     "missing_filter_is_unknown": false
+    }
+   }
+  }
+ },
+ "modes": {
+  "pipeline": [],
+  "native_default": [
+   "--pharmcat-native"
+  ],
+  "native_absent_to_ref": [
+   "--pharmcat-native",
+   "--native-absent-to-ref"
+  ]
+ },
+ "samples": [
+  {
+   "id": "HG001",
+   "source": "GIAB NISTv4.2.1 GRCh38 benchmark VCF + BED (NA12878)",
+   "url": null,
+   "input": {
+    "file": "data/samples/HG001_pgx.vcf.gz",
+    "sha256": "44fa2de72bfb175bde4bcbf876efe5cfc9b6b76ed77e3e0930d915890f3d4b61",
+    "bytes": 27998
+   },
+   "bed": {
+    "file": "data/references/HG001_GRCh38_v4.2.1_benchmark.bed",
+    "sha256": "dc3485e60447a3e863c34dfc063c3710ea5ed5efae50855c5197ba62538263b9"
+   },
+   "qc_profile": "truth_set",
+   "modes": {
+    "pipeline": {
+     "exit_code": 0,
+     "wall_seconds": 14.36,
+     "peak_rss_mb_largest_process": 758.8,
+     "stages": [
+      {
+       "stage": "1_ingestion",
+       "status": "WARN",
+       "seconds": 0.0,
+       "max_rss_mb": 51.8
+      },
+      {
+       "stage": "1b_region_subset",
+       "status": "PASS",
+       "seconds": 0.01,
+       "max_rss_mb": 53.4
+      },
+      {
+       "stage": "2_normalization",
+       "status": "WARN",
+       "seconds": 10.55,
+       "max_rss_mb": 69.8
+      },
+      {
+       "stage": "3_quality_control",
+       "status": "PASS",
+       "seconds": 0.02,
+       "max_rss_mb": 70.5
+      },
+      {
+       "stage": "4_pgx_targets",
+       "status": "PASS",
+       "seconds": 0.22,
+       "max_rss_mb": 91.7
+      },
+      {
+       "stage": "5_annotation",
+       "status": "PASS",
+       "seconds": 0.04,
+       "max_rss_mb": 91.7
+      },
+      {
+       "stage": "6_interpretation",
+       "status": "PASS",
+       "seconds": 3.14,
+       "max_rss_mb": 91.7
+      },
+      {
+       "stage": "7_evidence_integration",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 91.7
+      },
+      {
+       "stage": "8_explanations",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 91.7
+      },
+      {
+       "stage": "9_report",
+       "status": "PASS",
+       "seconds": 0.03,
+       "max_rss_mb": 91.7
+      }
+     ],
+     "genes": [
+      {
+       "gene": "CYP2C19",
+       "diplotypes": [
+        "*1/*2"
+       ],
+       "phenotype": "Intermediate Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 3,
+        "REF_CALL": 0,
+        "INFERRED_REF": 32,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "CYP2C9",
+       "diplotypes": [
+        "*1/*2"
+       ],
+       "phenotype": "Intermediate Metabolizer",
+       "activity_score": "1.5",
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 87,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "VKORC1",
+       "diplotypes": [
+        "rs9923231 reference (C)/rs9923231 variant (T)"
+       ],
+       "phenotype": "rs9923231 C/T",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "SLCO1B1",
+       "diplotypes": [
+        "*1/*15",
+        "*1/*45"
+       ],
+       "phenotype": "Decreased Function",
+       "activity_score": null,
+       "status": "CALLED_WITH_MISSING",
+       "diplotype_resolution": "MULTIPLE",
+       "phenotype_resolution": "PARTIAL",
+       "competing_outcomes": [
+        "*15/*45 -> Poor Function"
+       ],
+       "position_sources": {
+        "OBSERVED": 2,
+        "REF_CALL": 0,
+        "INFERRED_REF": 32,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 1
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "TPMT",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 45,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "NUDT15",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 20,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      }
+     ],
+     "stage6_guidance_comparison": {
+      "pipeline_only": [],
+      "pharmcat_only": [],
+      "both": 34,
+      "concordant": true,
+      "genes_not_resolved_by_pipeline": [],
+      "note": "a difference may be explained by unresolved genes; causality is not established"
+     },
+     "cpic_drugs_matched": [
+      "amitriptyline",
+      "atorvastatin",
+      "azathioprine",
+      "celecoxib",
+      "citalopram",
+      "clomipramine",
+      "clopidogrel",
+      "dexlansoprazole",
+      "doxepin",
+      "escitalopram",
+      "flurbiprofen",
+      "fluvastatin",
+      "fosphenytoin",
+      "ibuprofen",
+      "imipramine",
+      "lansoprazole",
+      "lornoxicam",
+      "lovastatin",
+      "meloxicam",
+      "mercaptopurine",
+      "omeprazole",
+      "pantoprazole",
+      "phenytoin",
+      "piroxicam",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "sertraline",
+      "simvastatin",
+      "tenoxicam",
+      "thioguanine",
+      "trimipramine",
+      "voriconazole",
+      "warfarin"
+     ],
+     "provisional_drugs": [
+      "atorvastatin",
+      "fluvastatin",
+      "lovastatin",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "simvastatin"
+     ]
+    },
+    "native_default": {
+     "exit_code": 0,
+     "wall_seconds": 19.29,
+     "peak_rss_mb_largest_process": 816.2,
+     "stages": [
+      {
+       "stage": "1_ingestion",
+       "status": "WARN",
+       "seconds": 0.0,
+       "max_rss_mb": 52.1
+      },
+      {
+       "stage": "1b_region_subset",
+       "status": "PASS",
+       "seconds": 0.01,
+       "max_rss_mb": 53.6
+      },
+      {
+       "stage": "2_normalization",
+       "status": "WARN",
+       "seconds": 11.9,
+       "max_rss_mb": 70.6
+      },
+      {
+       "stage": "3_quality_control",
+       "status": "PASS",
+       "seconds": 0.02,
+       "max_rss_mb": 71.2
+      },
+      {
+       "stage": "4_pgx_targets",
+       "status": "PASS",
+       "seconds": 0.24,
+       "max_rss_mb": 92.3
+      },
+      {
+       "stage": "5_annotation",
+       "status": "PASS",
+       "seconds": 0.03,
+       "max_rss_mb": 92.3
+      },
+      {
+       "stage": "6_interpretation",
+       "status": "PASS",
+       "seconds": 3.11,
+       "max_rss_mb": 92.3
+      },
+      {
+       "stage": "7_evidence_integration",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 92.3
+      },
+      {
+       "stage": "7b_pharmcat_native",
+       "status": "PASS",
+       "seconds": 3.62,
+       "max_rss_mb": 113.8
+      },
+      {
+       "stage": "8_explanations",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 113.8
+      },
+      {
+       "stage": "9_report",
+       "status": "PASS",
+       "seconds": 0.03,
+       "max_rss_mb": 114.9
+      }
+     ],
+     "genes": [
+      {
+       "gene": "CYP2C19",
+       "diplotypes": [
+        "*1/*2"
+       ],
+       "phenotype": "Intermediate Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 3,
+        "REF_CALL": 0,
+        "INFERRED_REF": 32,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "CYP2C9",
+       "diplotypes": [
+        "*1/*2"
+       ],
+       "phenotype": "Intermediate Metabolizer",
+       "activity_score": "1.5",
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 87,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "VKORC1",
+       "diplotypes": [
+        "rs9923231 reference (C)/rs9923231 variant (T)"
+       ],
+       "phenotype": "rs9923231 C/T",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "SLCO1B1",
+       "diplotypes": [
+        "*1/*15",
+        "*1/*45"
+       ],
+       "phenotype": "Decreased Function",
+       "activity_score": null,
+       "status": "CALLED_WITH_MISSING",
+       "diplotype_resolution": "MULTIPLE",
+       "phenotype_resolution": "PARTIAL",
+       "competing_outcomes": [
+        "*15/*45 -> Poor Function"
+       ],
+       "position_sources": {
+        "OBSERVED": 2,
+        "REF_CALL": 0,
+        "INFERRED_REF": 32,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 1
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "TPMT",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 45,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "NUDT15",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 20,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      }
+     ],
+     "stage6_guidance_comparison": {
+      "pipeline_only": [],
+      "pharmcat_only": [],
+      "both": 34,
+      "concordant": true,
+      "genes_not_resolved_by_pipeline": [],
+      "note": "a difference may be explained by unresolved genes; causality is not established"
+     },
+     "cpic_drugs_matched": [
+      "amitriptyline",
+      "atorvastatin",
+      "azathioprine",
+      "celecoxib",
+      "citalopram",
+      "clomipramine",
+      "clopidogrel",
+      "dexlansoprazole",
+      "doxepin",
+      "escitalopram",
+      "flurbiprofen",
+      "fluvastatin",
+      "fosphenytoin",
+      "ibuprofen",
+      "imipramine",
+      "lansoprazole",
+      "lornoxicam",
+      "lovastatin",
+      "meloxicam",
+      "mercaptopurine",
+      "omeprazole",
+      "pantoprazole",
+      "phenytoin",
+      "piroxicam",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "sertraline",
+      "simvastatin",
+      "tenoxicam",
+      "thioguanine",
+      "trimipramine",
+      "voriconazole",
+      "warfarin"
+     ],
+     "provisional_drugs": [
+      "atorvastatin",
+      "fluvastatin",
+      "lovastatin",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "simvastatin"
+     ],
+     "native_crosscheck": {
+      "status": "OK",
+      "error_kind": null,
+      "error": null,
+      "pharmcat_version": "3.4.0",
+      "tool_versions": {
+       "preprocessor": "3.4.0",
+       "bcftools": "1.19",
+       "bgzip": "1.19"
+      },
+      "reference_fasta": "grch38_pgx_masked.fa.bgz",
+      "absent_to_ref": false,
+      "seconds": 3.6,
+      "peak_child_rss_mb": 816.2,
+      "genes": [
+       {
+        "gene": "CYP2C19",
+        "ours": [
+         "*1/*2"
+        ],
+        "native": [
+         "*1/*2"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Intermediate Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [
+         "Intermediate Metabolizer"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 32,
+        "possible_factors": []
+       },
+       {
+        "gene": "CYP2C9",
+        "ours": [
+         "*1/*2"
+        ],
+        "native": [
+         "*1/*2",
+         "*1/*35",
+         "*1/*61",
+         "*1/*92"
+        ],
+        "native_count": 4,
+        "diplotype_verdict": "OURS_MORE_SPECIFIC",
+        "ours_phenotype": "Intermediate Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [
+         "Indeterminate",
+         "Intermediate Metabolizer"
+        ],
+        "phenotype_agreement": "OVERLAP",
+        "native_missing_positions": 91,
+        "possible_factors": [
+         "91 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our pipeline inferred reference at 87 position(s) inside the callable BED"
+        ]
+       },
+       {
+        "gene": "VKORC1",
+        "ours": [
+         "rs9923231 reference (C)/rs9923231 variant (T)"
+        ],
+        "native": [
+         "rs9923231 reference (C)/rs9923231 variant (T)"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "rs9923231 C/T",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 0,
+        "possible_factors": []
+       },
+       {
+        "gene": "SLCO1B1",
+        "ours": [
+         "*1/*15",
+         "*1/*45"
+        ],
+        "native": [
+         "*1/*15",
+         "*1/*45",
+         "*1/*47",
+         "*15/*45",
+         "*45/*45",
+         "*45/*47"
+        ],
+        "native_count": 6,
+        "diplotype_verdict": "OURS_MORE_SPECIFIC",
+        "ours_phenotype": "Decreased Function",
+        "ours_phenotype_resolution": "PARTIAL",
+        "native_phenotypes": [
+         "Decreased Function",
+         "Poor Function"
+        ],
+        "phenotype_agreement": "OVERLAP",
+        "native_missing_positions": 33,
+        "possible_factors": [
+         "33 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our pipeline inferred reference at 32 position(s) inside the callable BED"
+        ]
+       },
+       {
+        "gene": "TPMT",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [],
+        "native_count": 0,
+        "diplotype_verdict": "NATIVE_NO_CALL",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 47,
+        "possible_factors": [
+         "47 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our pipeline inferred reference at 45 position(s) inside the callable BED"
+        ]
+       },
+       {
+        "gene": "NUDT15",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [],
+        "native_count": 0,
+        "diplotype_verdict": "NATIVE_NO_CALL",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 21,
+        "possible_factors": [
+         "21 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our pipeline inferred reference at 20 position(s) inside the callable BED"
+        ]
+       }
+      ],
+      "drug_lists_identical": false,
+      "drugs_ours_only": [
+       "azathioprine",
+       "mercaptopurine",
+       "thioguanine"
+      ],
+      "drugs_native_only": []
+     }
+    },
+    "native_absent_to_ref": {
+     "exit_code": 0,
+     "wall_seconds": 18.73,
+     "peak_rss_mb_largest_process": 800.1,
+     "stages": [
+      {
+       "stage": "1_ingestion",
+       "status": "WARN",
+       "seconds": 0.0,
+       "max_rss_mb": 52.2
+      },
+      {
+       "stage": "1b_region_subset",
+       "status": "PASS",
+       "seconds": 0.01,
+       "max_rss_mb": 53.6
+      },
+      {
+       "stage": "2_normalization",
+       "status": "WARN",
+       "seconds": 11.42,
+       "max_rss_mb": 70.4
+      },
+      {
+       "stage": "3_quality_control",
+       "status": "PASS",
+       "seconds": 0.02,
+       "max_rss_mb": 70.9
+      },
+      {
+       "stage": "4_pgx_targets",
+       "status": "PASS",
+       "seconds": 0.23,
+       "max_rss_mb": 91.9
+      },
+      {
+       "stage": "5_annotation",
+       "status": "PASS",
+       "seconds": 0.03,
+       "max_rss_mb": 91.9
+      },
+      {
+       "stage": "6_interpretation",
+       "status": "PASS",
+       "seconds": 3.08,
+       "max_rss_mb": 91.9
+      },
+      {
+       "stage": "7_evidence_integration",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 91.9
+      },
+      {
+       "stage": "7b_pharmcat_native",
+       "status": "PASS",
+       "seconds": 3.53,
+       "max_rss_mb": 112.2
+      },
+      {
+       "stage": "8_explanations",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 112.2
+      },
+      {
+       "stage": "9_report",
+       "status": "PASS",
+       "seconds": 0.03,
+       "max_rss_mb": 112.9
+      }
+     ],
+     "genes": [
+      {
+       "gene": "CYP2C19",
+       "diplotypes": [
+        "*1/*2"
+       ],
+       "phenotype": "Intermediate Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 3,
+        "REF_CALL": 0,
+        "INFERRED_REF": 32,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "CYP2C9",
+       "diplotypes": [
+        "*1/*2"
+       ],
+       "phenotype": "Intermediate Metabolizer",
+       "activity_score": "1.5",
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 87,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "VKORC1",
+       "diplotypes": [
+        "rs9923231 reference (C)/rs9923231 variant (T)"
+       ],
+       "phenotype": "rs9923231 C/T",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "SLCO1B1",
+       "diplotypes": [
+        "*1/*15",
+        "*1/*45"
+       ],
+       "phenotype": "Decreased Function",
+       "activity_score": null,
+       "status": "CALLED_WITH_MISSING",
+       "diplotype_resolution": "MULTIPLE",
+       "phenotype_resolution": "PARTIAL",
+       "competing_outcomes": [
+        "*15/*45 -> Poor Function"
+       ],
+       "position_sources": {
+        "OBSERVED": 2,
+        "REF_CALL": 0,
+        "INFERRED_REF": 32,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 1
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "TPMT",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 45,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "NUDT15",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 20,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      }
+     ],
+     "stage6_guidance_comparison": {
+      "pipeline_only": [],
+      "pharmcat_only": [],
+      "both": 34,
+      "concordant": true,
+      "genes_not_resolved_by_pipeline": [],
+      "note": "a difference may be explained by unresolved genes; causality is not established"
+     },
+     "cpic_drugs_matched": [
+      "amitriptyline",
+      "atorvastatin",
+      "azathioprine",
+      "celecoxib",
+      "citalopram",
+      "clomipramine",
+      "clopidogrel",
+      "dexlansoprazole",
+      "doxepin",
+      "escitalopram",
+      "flurbiprofen",
+      "fluvastatin",
+      "fosphenytoin",
+      "ibuprofen",
+      "imipramine",
+      "lansoprazole",
+      "lornoxicam",
+      "lovastatin",
+      "meloxicam",
+      "mercaptopurine",
+      "omeprazole",
+      "pantoprazole",
+      "phenytoin",
+      "piroxicam",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "sertraline",
+      "simvastatin",
+      "tenoxicam",
+      "thioguanine",
+      "trimipramine",
+      "voriconazole",
+      "warfarin"
+     ],
+     "provisional_drugs": [
+      "atorvastatin",
+      "fluvastatin",
+      "lovastatin",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "simvastatin"
+     ],
+     "native_crosscheck": {
+      "status": "OK",
+      "error_kind": null,
+      "error": null,
+      "pharmcat_version": "3.4.0",
+      "tool_versions": {
+       "preprocessor": "3.4.0",
+       "bcftools": "1.19",
+       "bgzip": "1.19"
+      },
+      "reference_fasta": "grch38_pgx_masked.fa.bgz",
+      "absent_to_ref": true,
+      "seconds": 3.5,
+      "peak_child_rss_mb": 800.1,
+      "genes": [
+       {
+        "gene": "CYP2C19",
+        "ours": [
+         "*1/*2"
+        ],
+        "native": [
+         "*1/*2"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Intermediate Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [
+         "Intermediate Metabolizer"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 32,
+        "possible_factors": []
+       },
+       {
+        "gene": "CYP2C9",
+        "ours": [
+         "*1/*2"
+        ],
+        "native": [
+         "*1/*2"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Intermediate Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [
+         "Intermediate Metabolizer"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 91,
+        "possible_factors": []
+       },
+       {
+        "gene": "VKORC1",
+        "ours": [
+         "rs9923231 reference (C)/rs9923231 variant (T)"
+        ],
+        "native": [
+         "rs9923231 reference (C)/rs9923231 variant (T)"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "rs9923231 C/T",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 0,
+        "possible_factors": []
+       },
+       {
+        "gene": "SLCO1B1",
+        "ours": [
+         "*1/*15",
+         "*1/*45"
+        ],
+        "native": [
+         "*1/*15"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "NATIVE_MORE_SPECIFIC",
+        "ours_phenotype": "Decreased Function",
+        "ours_phenotype_resolution": "PARTIAL",
+        "native_phenotypes": [
+         "Decreased Function"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 33,
+        "possible_factors": [
+         "33 defining position(s) absent from the input VCF; PharmCAT assumed reference there (--absent-to-ref)",
+         "1 position(s) outside the callable BED stayed uncalled in our pipeline while PharmCAT assumed reference"
+        ]
+       },
+       {
+        "gene": "TPMT",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [
+         "Normal Metabolizer"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 47,
+        "possible_factors": []
+       },
+       {
+        "gene": "NUDT15",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [
+         "Normal Metabolizer"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 21,
+        "possible_factors": []
+       }
+      ],
+      "drug_lists_identical": true,
+      "drugs_ours_only": [],
+      "drugs_native_only": []
+     }
+    }
+   }
+  },
+  {
+   "id": "HG002",
+   "source": "GIAB NISTv4.2.1 GRCh38 benchmark VCF + BED (NA24385)",
+   "url": null,
+   "input": {
+    "file": "data/samples/HG002_giab_pgx.vcf.gz",
+    "sha256": "c9e72d32501f511aa79172c497f8782ca6223e41ddaa3b5fd365696b0038d7d4",
+    "bytes": 14881
+   },
+   "bed": {
+    "file": "data/references/HG002_GRCh38_v4.2.1_benchmark.bed",
+    "sha256": "fba9a57c36ec88e5d14ea3e259c8866c7935f4998d3ec0fa2d6c3962da5b5575"
+   },
+   "qc_profile": "truth_set",
+   "modes": {
+    "pipeline": {
+     "exit_code": 0,
+     "wall_seconds": 13.61,
+     "peak_rss_mb_largest_process": 722.3,
+     "stages": [
+      {
+       "stage": "1_ingestion",
+       "status": "WARN",
+       "seconds": 0.0,
+       "max_rss_mb": 52.3
+      },
+      {
+       "stage": "1b_region_subset",
+       "status": "PASS",
+       "seconds": 0.01,
+       "max_rss_mb": 53.8
+      },
+      {
+       "stage": "2_normalization",
+       "status": "PASS",
+       "seconds": 10.12,
+       "max_rss_mb": 70.6
+      },
+      {
+       "stage": "3_quality_control",
+       "status": "PASS",
+       "seconds": 0.01,
+       "max_rss_mb": 71.1
+      },
+      {
+       "stage": "4_pgx_targets",
+       "status": "PASS",
+       "seconds": 0.18,
+       "max_rss_mb": 87.3
+      },
+      {
+       "stage": "5_annotation",
+       "status": "PASS",
+       "seconds": 0.01,
+       "max_rss_mb": 87.3
+      },
+      {
+       "stage": "6_interpretation",
+       "status": "PASS",
+       "seconds": 2.93,
+       "max_rss_mb": 87.3
+      },
+      {
+       "stage": "7_evidence_integration",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 87.3
+      },
+      {
+       "stage": "8_explanations",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 87.3
+      },
+      {
+       "stage": "9_report",
+       "status": "PASS",
+       "seconds": 0.04,
+       "max_rss_mb": 87.3
+      }
+     ],
+     "genes": [
+      {
+       "gene": "CYP2C19",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 34,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "CYP2C9",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": "2.0",
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 88,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "VKORC1",
+       "diplotypes": [
+        "rs9923231 variant (T)/rs9923231 variant (T)"
+       ],
+       "phenotype": "rs9923231 T/T",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "SLCO1B1",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Function",
+       "activity_score": null,
+       "status": "CALLED_WITH_MISSING",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "PARTIAL",
+       "competing_outcomes": [
+        "*1/*45 -> Decreased Function",
+        "*45/*45 -> Poor Function"
+       ],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 34,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 1
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "TPMT",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 45,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "NUDT15",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 20,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      }
+     ],
+     "stage6_guidance_comparison": {
+      "pipeline_only": [],
+      "pharmcat_only": [],
+      "both": 34,
+      "concordant": true,
+      "genes_not_resolved_by_pipeline": [],
+      "note": "a difference may be explained by unresolved genes; causality is not established"
+     },
+     "cpic_drugs_matched": [
+      "amitriptyline",
+      "atorvastatin",
+      "azathioprine",
+      "celecoxib",
+      "citalopram",
+      "clomipramine",
+      "clopidogrel",
+      "dexlansoprazole",
+      "doxepin",
+      "escitalopram",
+      "flurbiprofen",
+      "fluvastatin",
+      "fosphenytoin",
+      "ibuprofen",
+      "imipramine",
+      "lansoprazole",
+      "lornoxicam",
+      "lovastatin",
+      "meloxicam",
+      "mercaptopurine",
+      "omeprazole",
+      "pantoprazole",
+      "phenytoin",
+      "piroxicam",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "sertraline",
+      "simvastatin",
+      "tenoxicam",
+      "thioguanine",
+      "trimipramine",
+      "voriconazole",
+      "warfarin"
+     ],
+     "provisional_drugs": [
+      "atorvastatin",
+      "fluvastatin",
+      "lovastatin",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "simvastatin"
+     ]
+    },
+    "native_default": {
+     "exit_code": 0,
+     "wall_seconds": 25.96,
+     "peak_rss_mb_largest_process": 1057.1,
+     "stages": [
+      {
+       "stage": "1_ingestion",
+       "status": "WARN",
+       "seconds": 0.0,
+       "max_rss_mb": 52.2
+      },
+      {
+       "stage": "1b_region_subset",
+       "status": "PASS",
+       "seconds": 0.01,
+       "max_rss_mb": 53.7
+      },
+      {
+       "stage": "2_normalization",
+       "status": "PASS",
+       "seconds": 11.33,
+       "max_rss_mb": 70.7
+      },
+      {
+       "stage": "3_quality_control",
+       "status": "PASS",
+       "seconds": 0.01,
+       "max_rss_mb": 71.2
+      },
+      {
+       "stage": "4_pgx_targets",
+       "status": "PASS",
+       "seconds": 0.22,
+       "max_rss_mb": 87.1
+      },
+      {
+       "stage": "5_annotation",
+       "status": "PASS",
+       "seconds": 0.01,
+       "max_rss_mb": 87.1
+      },
+      {
+       "stage": "6_interpretation",
+       "status": "PASS",
+       "seconds": 2.87,
+       "max_rss_mb": 87.1
+      },
+      {
+       "stage": "7_evidence_integration",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 87.1
+      },
+      {
+       "stage": "7b_pharmcat_native",
+       "status": "PASS",
+       "seconds": 11.12,
+       "max_rss_mb": 269.9
+      },
+      {
+       "stage": "8_explanations",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 269.9
+      },
+      {
+       "stage": "9_report",
+       "status": "PASS",
+       "seconds": 0.03,
+       "max_rss_mb": 269.9
+      }
+     ],
+     "genes": [
+      {
+       "gene": "CYP2C19",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 34,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "CYP2C9",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": "2.0",
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 88,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "VKORC1",
+       "diplotypes": [
+        "rs9923231 variant (T)/rs9923231 variant (T)"
+       ],
+       "phenotype": "rs9923231 T/T",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "SLCO1B1",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Function",
+       "activity_score": null,
+       "status": "CALLED_WITH_MISSING",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "PARTIAL",
+       "competing_outcomes": [
+        "*1/*45 -> Decreased Function",
+        "*45/*45 -> Poor Function"
+       ],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 34,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 1
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "TPMT",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 45,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "NUDT15",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 20,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      }
+     ],
+     "stage6_guidance_comparison": {
+      "pipeline_only": [],
+      "pharmcat_only": [],
+      "both": 34,
+      "concordant": true,
+      "genes_not_resolved_by_pipeline": [],
+      "note": "a difference may be explained by unresolved genes; causality is not established"
+     },
+     "cpic_drugs_matched": [
+      "amitriptyline",
+      "atorvastatin",
+      "azathioprine",
+      "celecoxib",
+      "citalopram",
+      "clomipramine",
+      "clopidogrel",
+      "dexlansoprazole",
+      "doxepin",
+      "escitalopram",
+      "flurbiprofen",
+      "fluvastatin",
+      "fosphenytoin",
+      "ibuprofen",
+      "imipramine",
+      "lansoprazole",
+      "lornoxicam",
+      "lovastatin",
+      "meloxicam",
+      "mercaptopurine",
+      "omeprazole",
+      "pantoprazole",
+      "phenytoin",
+      "piroxicam",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "sertraline",
+      "simvastatin",
+      "tenoxicam",
+      "thioguanine",
+      "trimipramine",
+      "voriconazole",
+      "warfarin"
+     ],
+     "provisional_drugs": [
+      "atorvastatin",
+      "fluvastatin",
+      "lovastatin",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "simvastatin"
+     ],
+     "native_crosscheck": {
+      "status": "OK",
+      "error_kind": null,
+      "error": null,
+      "pharmcat_version": "3.4.0",
+      "tool_versions": {
+       "preprocessor": "3.4.0",
+       "bcftools": "1.19",
+       "bgzip": "1.19"
+      },
+      "reference_fasta": "grch38_pgx_masked.fa.bgz",
+      "absent_to_ref": false,
+      "seconds": 11.1,
+      "peak_child_rss_mb": 1057.1,
+      "genes": [
+       {
+        "gene": "CYP2C19",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [
+         "*1/*1",
+         "*1/*2",
+         "*1/*3",
+         "*1/*4",
+         "*1/*5",
+         "*1/*6",
+         "*1/*7",
+         "*1/*8",
+         "*1/*9",
+         "*1/*10",
+         "*1/*11",
+         "*1/*12",
+         "*1/*13",
+         "*1/*14",
+         "*1/*15",
+         "*1/*17",
+         "*1/*18",
+         "*1/*19",
+         "*1/*22",
+         "*1/*23"
+        ],
+        "native_count": 528,
+        "diplotype_verdict": "OURS_MORE_SPECIFIC",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [
+         "Indeterminate",
+         "Intermediate Metabolizer",
+         "Likely Intermediate Metabolizer",
+         "Likely Poor Metabolizer",
+         "Normal Metabolizer",
+         "Poor Metabolizer",
+         "Rapid Metabolizer",
+         "Ultrarapid Metabolizer"
+        ],
+        "phenotype_agreement": "OVERLAP",
+        "native_missing_positions": 34,
+        "possible_factors": [
+         "34 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our pipeline inferred reference at 34 position(s) inside the callable BED"
+        ]
+       },
+       {
+        "gene": "CYP2C9",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [],
+        "native_count": 0,
+        "diplotype_verdict": "NATIVE_NO_CALL",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 92,
+        "possible_factors": [
+         "92 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our pipeline inferred reference at 88 position(s) inside the callable BED"
+        ]
+       },
+       {
+        "gene": "VKORC1",
+        "ours": [
+         "rs9923231 variant (T)/rs9923231 variant (T)"
+        ],
+        "native": [
+         "rs9923231 variant (T)/rs9923231 variant (T)"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "rs9923231 T/T",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 0,
+        "possible_factors": []
+       },
+       {
+        "gene": "SLCO1B1",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [],
+        "native_count": 0,
+        "diplotype_verdict": "NATIVE_NO_CALL",
+        "ours_phenotype": "Normal Function",
+        "ours_phenotype_resolution": "PARTIAL",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 35,
+        "possible_factors": [
+         "35 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our pipeline inferred reference at 34 position(s) inside the callable BED"
+        ]
+       },
+       {
+        "gene": "TPMT",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [],
+        "native_count": 0,
+        "diplotype_verdict": "NATIVE_NO_CALL",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 47,
+        "possible_factors": [
+         "47 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our pipeline inferred reference at 45 position(s) inside the callable BED"
+        ]
+       },
+       {
+        "gene": "NUDT15",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [],
+        "native_count": 0,
+        "diplotype_verdict": "NATIVE_NO_CALL",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 21,
+        "possible_factors": [
+         "21 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our pipeline inferred reference at 20 position(s) inside the callable BED"
+        ]
+       }
+      ],
+      "drug_lists_identical": false,
+      "drugs_ours_only": [
+       "atorvastatin",
+       "azathioprine",
+       "celecoxib",
+       "flurbiprofen",
+       "fluvastatin",
+       "fosphenytoin",
+       "ibuprofen",
+       "lornoxicam",
+       "lovastatin",
+       "meloxicam",
+       "mercaptopurine",
+       "phenytoin",
+       "piroxicam",
+       "pitavastatin",
+       "pravastatin",
+       "rosuvastatin",
+       "simvastatin",
+       "tenoxicam",
+       "thioguanine"
+      ],
+      "drugs_native_only": []
+     }
+    },
+    "native_absent_to_ref": {
+     "exit_code": 0,
+     "wall_seconds": 18.43,
+     "peak_rss_mb_largest_process": 814.4,
+     "stages": [
+      {
+       "stage": "1_ingestion",
+       "status": "WARN",
+       "seconds": 0.0,
+       "max_rss_mb": 52.2
+      },
+      {
+       "stage": "1b_region_subset",
+       "status": "PASS",
+       "seconds": 0.01,
+       "max_rss_mb": 53.7
+      },
+      {
+       "stage": "2_normalization",
+       "status": "PASS",
+       "seconds": 10.54,
+       "max_rss_mb": 70.7
+      },
+      {
+       "stage": "3_quality_control",
+       "status": "PASS",
+       "seconds": 0.01,
+       "max_rss_mb": 71.2
+      },
+      {
+       "stage": "4_pgx_targets",
+       "status": "PASS",
+       "seconds": 0.17,
+       "max_rss_mb": 87.0
+      },
+      {
+       "stage": "5_annotation",
+       "status": "PASS",
+       "seconds": 0.01,
+       "max_rss_mb": 87.0
+      },
+      {
+       "stage": "6_interpretation",
+       "status": "PASS",
+       "seconds": 3.1,
+       "max_rss_mb": 87.0
+      },
+      {
+       "stage": "7_evidence_integration",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 87.0
+      },
+      {
+       "stage": "7b_pharmcat_native",
+       "status": "PASS",
+       "seconds": 4.18,
+       "max_rss_mb": 110.4
+      },
+      {
+       "stage": "8_explanations",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 110.4
+      },
+      {
+       "stage": "9_report",
+       "status": "PASS",
+       "seconds": 0.03,
+       "max_rss_mb": 110.8
+      }
+     ],
+     "genes": [
+      {
+       "gene": "CYP2C19",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 34,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "CYP2C9",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": "2.0",
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 88,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "VKORC1",
+       "diplotypes": [
+        "rs9923231 variant (T)/rs9923231 variant (T)"
+       ],
+       "phenotype": "rs9923231 T/T",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "SLCO1B1",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Function",
+       "activity_score": null,
+       "status": "CALLED_WITH_MISSING",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "PARTIAL",
+       "competing_outcomes": [
+        "*1/*45 -> Decreased Function",
+        "*45/*45 -> Poor Function"
+       ],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 34,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 1
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "TPMT",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 45,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "NUDT15",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 20,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      }
+     ],
+     "stage6_guidance_comparison": {
+      "pipeline_only": [],
+      "pharmcat_only": [],
+      "both": 34,
+      "concordant": true,
+      "genes_not_resolved_by_pipeline": [],
+      "note": "a difference may be explained by unresolved genes; causality is not established"
+     },
+     "cpic_drugs_matched": [
+      "amitriptyline",
+      "atorvastatin",
+      "azathioprine",
+      "celecoxib",
+      "citalopram",
+      "clomipramine",
+      "clopidogrel",
+      "dexlansoprazole",
+      "doxepin",
+      "escitalopram",
+      "flurbiprofen",
+      "fluvastatin",
+      "fosphenytoin",
+      "ibuprofen",
+      "imipramine",
+      "lansoprazole",
+      "lornoxicam",
+      "lovastatin",
+      "meloxicam",
+      "mercaptopurine",
+      "omeprazole",
+      "pantoprazole",
+      "phenytoin",
+      "piroxicam",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "sertraline",
+      "simvastatin",
+      "tenoxicam",
+      "thioguanine",
+      "trimipramine",
+      "voriconazole",
+      "warfarin"
+     ],
+     "provisional_drugs": [
+      "atorvastatin",
+      "fluvastatin",
+      "lovastatin",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "simvastatin"
+     ],
+     "native_crosscheck": {
+      "status": "OK",
+      "error_kind": null,
+      "error": null,
+      "pharmcat_version": "3.4.0",
+      "tool_versions": {
+       "preprocessor": "3.4.0",
+       "bcftools": "1.19",
+       "bgzip": "1.19"
+      },
+      "reference_fasta": "grch38_pgx_masked.fa.bgz",
+      "absent_to_ref": true,
+      "seconds": 4.2,
+      "peak_child_rss_mb": 814.4,
+      "genes": [
+       {
+        "gene": "CYP2C19",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [
+         "Normal Metabolizer"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 34,
+        "possible_factors": []
+       },
+       {
+        "gene": "CYP2C9",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [
+         "Normal Metabolizer"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 92,
+        "possible_factors": []
+       },
+       {
+        "gene": "VKORC1",
+        "ours": [
+         "rs9923231 variant (T)/rs9923231 variant (T)"
+        ],
+        "native": [
+         "rs9923231 variant (T)/rs9923231 variant (T)"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "rs9923231 T/T",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 0,
+        "possible_factors": []
+       },
+       {
+        "gene": "SLCO1B1",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Normal Function",
+        "ours_phenotype_resolution": "PARTIAL",
+        "native_phenotypes": [
+         "Normal Function"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 35,
+        "possible_factors": []
+       },
+       {
+        "gene": "TPMT",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [
+         "Normal Metabolizer"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 47,
+        "possible_factors": []
+       },
+       {
+        "gene": "NUDT15",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [
+         "Normal Metabolizer"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 21,
+        "possible_factors": []
+       }
+      ],
+      "drug_lists_identical": true,
+      "drugs_ours_only": [],
+      "drugs_native_only": []
+     }
+    }
+   }
+  },
+  {
+   "id": "HG003",
+   "source": "GIAB NISTv4.2.1 GRCh38 benchmark VCF + BED (NA24149)",
+   "url": null,
+   "input": {
+    "file": "data/samples/HG003_giab_pgx.vcf.gz",
+    "sha256": "103afb9c589517d5e9e7581a26b381301107cd63ad9531c85a4c5dbfc3eeab8e",
+    "bytes": 18659
+   },
+   "bed": {
+    "file": "data/references/HG003_GRCh38_v4.2.1_benchmark.bed",
+    "sha256": "652afd3046705af3200f9c87c255fef11bb212dd76c75a19999c9b2df8a3180c"
+   },
+   "qc_profile": "truth_set",
+   "modes": {
+    "pipeline": {
+     "exit_code": 0,
+     "wall_seconds": 14.3,
+     "peak_rss_mb_largest_process": 756.8,
+     "stages": [
+      {
+       "stage": "1_ingestion",
+       "status": "WARN",
+       "seconds": 0.0,
+       "max_rss_mb": 52.2
+      },
+      {
+       "stage": "1b_region_subset",
+       "status": "PASS",
+       "seconds": 0.01,
+       "max_rss_mb": 53.7
+      },
+      {
+       "stage": "2_normalization",
+       "status": "WARN",
+       "seconds": 10.74,
+       "max_rss_mb": 70.7
+      },
+      {
+       "stage": "3_quality_control",
+       "status": "PASS",
+       "seconds": 0.01,
+       "max_rss_mb": 71.2
+      },
+      {
+       "stage": "4_pgx_targets",
+       "status": "PASS",
+       "seconds": 0.2,
+       "max_rss_mb": 89.4
+      },
+      {
+       "stage": "5_annotation",
+       "status": "PASS",
+       "seconds": 0.02,
+       "max_rss_mb": 89.4
+      },
+      {
+       "stage": "6_interpretation",
+       "status": "PASS",
+       "seconds": 2.96,
+       "max_rss_mb": 89.4
+      },
+      {
+       "stage": "7_evidence_integration",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 89.4
+      },
+      {
+       "stage": "8_explanations",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 89.4
+      },
+      {
+       "stage": "9_report",
+       "status": "PASS",
+       "seconds": 0.03,
+       "max_rss_mb": 89.4
+      }
+     ],
+     "genes": [
+      {
+       "gene": "CYP2C19",
+       "diplotypes": [
+        "*1/*17"
+       ],
+       "phenotype": "Rapid Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 2,
+        "REF_CALL": 0,
+        "INFERRED_REF": 33,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "CYP2C9",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": "2.0",
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 88,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "VKORC1",
+       "diplotypes": [
+        "rs9923231 variant (T)/rs9923231 variant (T)"
+       ],
+       "phenotype": "rs9923231 T/T",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "SLCO1B1",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Function",
+       "activity_score": null,
+       "status": "CALLED_WITH_MISSING",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "PARTIAL",
+       "competing_outcomes": [
+        "*1/*45 -> Decreased Function",
+        "*45/*45 -> Poor Function"
+       ],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 34,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 1
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "TPMT",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 45,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "NUDT15",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 20,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      }
+     ],
+     "stage6_guidance_comparison": {
+      "pipeline_only": [],
+      "pharmcat_only": [],
+      "both": 34,
+      "concordant": true,
+      "genes_not_resolved_by_pipeline": [],
+      "note": "a difference may be explained by unresolved genes; causality is not established"
+     },
+     "cpic_drugs_matched": [
+      "amitriptyline",
+      "atorvastatin",
+      "azathioprine",
+      "celecoxib",
+      "citalopram",
+      "clomipramine",
+      "clopidogrel",
+      "dexlansoprazole",
+      "doxepin",
+      "escitalopram",
+      "flurbiprofen",
+      "fluvastatin",
+      "fosphenytoin",
+      "ibuprofen",
+      "imipramine",
+      "lansoprazole",
+      "lornoxicam",
+      "lovastatin",
+      "meloxicam",
+      "mercaptopurine",
+      "omeprazole",
+      "pantoprazole",
+      "phenytoin",
+      "piroxicam",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "sertraline",
+      "simvastatin",
+      "tenoxicam",
+      "thioguanine",
+      "trimipramine",
+      "voriconazole",
+      "warfarin"
+     ],
+     "provisional_drugs": [
+      "atorvastatin",
+      "fluvastatin",
+      "lovastatin",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "simvastatin"
+     ]
+    },
+    "native_default": {
+     "exit_code": 0,
+     "wall_seconds": 17.56,
+     "peak_rss_mb_largest_process": 816.7,
+     "stages": [
+      {
+       "stage": "1_ingestion",
+       "status": "WARN",
+       "seconds": 0.0,
+       "max_rss_mb": 52.3
+      },
+      {
+       "stage": "1b_region_subset",
+       "status": "PASS",
+       "seconds": 0.01,
+       "max_rss_mb": 53.8
+      },
+      {
+       "stage": "2_normalization",
+       "status": "WARN",
+       "seconds": 10.52,
+       "max_rss_mb": 70.7
+      },
+      {
+       "stage": "3_quality_control",
+       "status": "PASS",
+       "seconds": 0.01,
+       "max_rss_mb": 71.1
+      },
+      {
+       "stage": "4_pgx_targets",
+       "status": "PASS",
+       "seconds": 0.2,
+       "max_rss_mb": 89.3
+      },
+      {
+       "stage": "5_annotation",
+       "status": "PASS",
+       "seconds": 0.02,
+       "max_rss_mb": 89.3
+      },
+      {
+       "stage": "6_interpretation",
+       "status": "PASS",
+       "seconds": 3.02,
+       "max_rss_mb": 89.3
+      },
+      {
+       "stage": "7_evidence_integration",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 89.3
+      },
+      {
+       "stage": "7b_pharmcat_native",
+       "status": "PASS",
+       "seconds": 3.38,
+       "max_rss_mb": 111.4
+      },
+      {
+       "stage": "8_explanations",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 111.4
+      },
+      {
+       "stage": "9_report",
+       "status": "PASS",
+       "seconds": 0.03,
+       "max_rss_mb": 112.0
+      }
+     ],
+     "genes": [
+      {
+       "gene": "CYP2C19",
+       "diplotypes": [
+        "*1/*17"
+       ],
+       "phenotype": "Rapid Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 2,
+        "REF_CALL": 0,
+        "INFERRED_REF": 33,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "CYP2C9",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": "2.0",
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 88,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "VKORC1",
+       "diplotypes": [
+        "rs9923231 variant (T)/rs9923231 variant (T)"
+       ],
+       "phenotype": "rs9923231 T/T",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "SLCO1B1",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Function",
+       "activity_score": null,
+       "status": "CALLED_WITH_MISSING",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "PARTIAL",
+       "competing_outcomes": [
+        "*1/*45 -> Decreased Function",
+        "*45/*45 -> Poor Function"
+       ],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 34,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 1
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "TPMT",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 45,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "NUDT15",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 20,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      }
+     ],
+     "stage6_guidance_comparison": {
+      "pipeline_only": [],
+      "pharmcat_only": [],
+      "both": 34,
+      "concordant": true,
+      "genes_not_resolved_by_pipeline": [],
+      "note": "a difference may be explained by unresolved genes; causality is not established"
+     },
+     "cpic_drugs_matched": [
+      "amitriptyline",
+      "atorvastatin",
+      "azathioprine",
+      "celecoxib",
+      "citalopram",
+      "clomipramine",
+      "clopidogrel",
+      "dexlansoprazole",
+      "doxepin",
+      "escitalopram",
+      "flurbiprofen",
+      "fluvastatin",
+      "fosphenytoin",
+      "ibuprofen",
+      "imipramine",
+      "lansoprazole",
+      "lornoxicam",
+      "lovastatin",
+      "meloxicam",
+      "mercaptopurine",
+      "omeprazole",
+      "pantoprazole",
+      "phenytoin",
+      "piroxicam",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "sertraline",
+      "simvastatin",
+      "tenoxicam",
+      "thioguanine",
+      "trimipramine",
+      "voriconazole",
+      "warfarin"
+     ],
+     "provisional_drugs": [
+      "atorvastatin",
+      "fluvastatin",
+      "lovastatin",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "simvastatin"
+     ],
+     "native_crosscheck": {
+      "status": "OK",
+      "error_kind": null,
+      "error": null,
+      "pharmcat_version": "3.4.0",
+      "tool_versions": {
+       "preprocessor": "3.4.0",
+       "bcftools": "1.19",
+       "bgzip": "1.19"
+      },
+      "reference_fasta": "grch38_pgx_masked.fa.bgz",
+      "absent_to_ref": false,
+      "seconds": 3.4,
+      "peak_child_rss_mb": 816.7,
+      "genes": [
+       {
+        "gene": "CYP2C19",
+        "ours": [
+         "*1/*17"
+        ],
+        "native": [
+         "*1/*4",
+         "*1/*17",
+         "*4/*17"
+        ],
+        "native_count": 3,
+        "diplotype_verdict": "OURS_MORE_SPECIFIC",
+        "ours_phenotype": "Rapid Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [
+         "Intermediate Metabolizer",
+         "Rapid Metabolizer"
+        ],
+        "phenotype_agreement": "OVERLAP",
+        "native_missing_positions": 33,
+        "possible_factors": [
+         "33 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our pipeline inferred reference at 33 position(s) inside the callable BED"
+        ]
+       },
+       {
+        "gene": "CYP2C9",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [],
+        "native_count": 0,
+        "diplotype_verdict": "NATIVE_NO_CALL",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 92,
+        "possible_factors": [
+         "92 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our pipeline inferred reference at 88 position(s) inside the callable BED"
+        ]
+       },
+       {
+        "gene": "VKORC1",
+        "ours": [
+         "rs9923231 variant (T)/rs9923231 variant (T)"
+        ],
+        "native": [
+         "rs9923231 variant (T)/rs9923231 variant (T)"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "rs9923231 T/T",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 0,
+        "possible_factors": []
+       },
+       {
+        "gene": "SLCO1B1",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [],
+        "native_count": 0,
+        "diplotype_verdict": "NATIVE_NO_CALL",
+        "ours_phenotype": "Normal Function",
+        "ours_phenotype_resolution": "PARTIAL",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 35,
+        "possible_factors": [
+         "35 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our pipeline inferred reference at 34 position(s) inside the callable BED"
+        ]
+       },
+       {
+        "gene": "TPMT",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [],
+        "native_count": 0,
+        "diplotype_verdict": "NATIVE_NO_CALL",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 47,
+        "possible_factors": [
+         "47 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our pipeline inferred reference at 45 position(s) inside the callable BED"
+        ]
+       },
+       {
+        "gene": "NUDT15",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [],
+        "native_count": 0,
+        "diplotype_verdict": "NATIVE_NO_CALL",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 21,
+        "possible_factors": [
+         "21 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our pipeline inferred reference at 20 position(s) inside the callable BED"
+        ]
+       }
+      ],
+      "drug_lists_identical": false,
+      "drugs_ours_only": [
+       "atorvastatin",
+       "azathioprine",
+       "celecoxib",
+       "flurbiprofen",
+       "fluvastatin",
+       "fosphenytoin",
+       "ibuprofen",
+       "lornoxicam",
+       "lovastatin",
+       "meloxicam",
+       "mercaptopurine",
+       "phenytoin",
+       "piroxicam",
+       "pitavastatin",
+       "pravastatin",
+       "rosuvastatin",
+       "simvastatin",
+       "tenoxicam",
+       "thioguanine"
+      ],
+      "drugs_native_only": []
+     }
+    },
+    "native_absent_to_ref": {
+     "exit_code": 0,
+     "wall_seconds": 16.94,
+     "peak_rss_mb_largest_process": 801.8,
+     "stages": [
+      {
+       "stage": "1_ingestion",
+       "status": "WARN",
+       "seconds": 0.0,
+       "max_rss_mb": 52.3
+      },
+      {
+       "stage": "1b_region_subset",
+       "status": "PASS",
+       "seconds": 0.01,
+       "max_rss_mb": 53.7
+      },
+      {
+       "stage": "2_normalization",
+       "status": "WARN",
+       "seconds": 10.12,
+       "max_rss_mb": 70.6
+      },
+      {
+       "stage": "3_quality_control",
+       "status": "PASS",
+       "seconds": 0.01,
+       "max_rss_mb": 71.2
+      },
+      {
+       "stage": "4_pgx_targets",
+       "status": "PASS",
+       "seconds": 0.2,
+       "max_rss_mb": 89.5
+      },
+      {
+       "stage": "5_annotation",
+       "status": "PASS",
+       "seconds": 0.02,
+       "max_rss_mb": 89.5
+      },
+      {
+       "stage": "6_interpretation",
+       "status": "PASS",
+       "seconds": 2.79,
+       "max_rss_mb": 89.5
+      },
+      {
+       "stage": "7_evidence_integration",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 89.5
+      },
+      {
+       "stage": "7b_pharmcat_native",
+       "status": "PASS",
+       "seconds": 3.4,
+       "max_rss_mb": 111.0
+      },
+      {
+       "stage": "8_explanations",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 111.0
+      },
+      {
+       "stage": "9_report",
+       "status": "PASS",
+       "seconds": 0.03,
+       "max_rss_mb": 111.4
+      }
+     ],
+     "genes": [
+      {
+       "gene": "CYP2C19",
+       "diplotypes": [
+        "*1/*17"
+       ],
+       "phenotype": "Rapid Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 2,
+        "REF_CALL": 0,
+        "INFERRED_REF": 33,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "CYP2C9",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": "2.0",
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 88,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "VKORC1",
+       "diplotypes": [
+        "rs9923231 variant (T)/rs9923231 variant (T)"
+       ],
+       "phenotype": "rs9923231 T/T",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "SLCO1B1",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Function",
+       "activity_score": null,
+       "status": "CALLED_WITH_MISSING",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "PARTIAL",
+       "competing_outcomes": [
+        "*1/*45 -> Decreased Function",
+        "*45/*45 -> Poor Function"
+       ],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 34,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 1
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "TPMT",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 45,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "NUDT15",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 20,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      }
+     ],
+     "stage6_guidance_comparison": {
+      "pipeline_only": [],
+      "pharmcat_only": [],
+      "both": 34,
+      "concordant": true,
+      "genes_not_resolved_by_pipeline": [],
+      "note": "a difference may be explained by unresolved genes; causality is not established"
+     },
+     "cpic_drugs_matched": [
+      "amitriptyline",
+      "atorvastatin",
+      "azathioprine",
+      "celecoxib",
+      "citalopram",
+      "clomipramine",
+      "clopidogrel",
+      "dexlansoprazole",
+      "doxepin",
+      "escitalopram",
+      "flurbiprofen",
+      "fluvastatin",
+      "fosphenytoin",
+      "ibuprofen",
+      "imipramine",
+      "lansoprazole",
+      "lornoxicam",
+      "lovastatin",
+      "meloxicam",
+      "mercaptopurine",
+      "omeprazole",
+      "pantoprazole",
+      "phenytoin",
+      "piroxicam",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "sertraline",
+      "simvastatin",
+      "tenoxicam",
+      "thioguanine",
+      "trimipramine",
+      "voriconazole",
+      "warfarin"
+     ],
+     "provisional_drugs": [
+      "atorvastatin",
+      "fluvastatin",
+      "lovastatin",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "simvastatin"
+     ],
+     "native_crosscheck": {
+      "status": "OK",
+      "error_kind": null,
+      "error": null,
+      "pharmcat_version": "3.4.0",
+      "tool_versions": {
+       "preprocessor": "3.4.0",
+       "bcftools": "1.19",
+       "bgzip": "1.19"
+      },
+      "reference_fasta": "grch38_pgx_masked.fa.bgz",
+      "absent_to_ref": true,
+      "seconds": 3.4,
+      "peak_child_rss_mb": 801.8,
+      "genes": [
+       {
+        "gene": "CYP2C19",
+        "ours": [
+         "*1/*17"
+        ],
+        "native": [
+         "*1/*17"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Rapid Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [
+         "Rapid Metabolizer"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 33,
+        "possible_factors": []
+       },
+       {
+        "gene": "CYP2C9",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [
+         "Normal Metabolizer"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 92,
+        "possible_factors": []
+       },
+       {
+        "gene": "VKORC1",
+        "ours": [
+         "rs9923231 variant (T)/rs9923231 variant (T)"
+        ],
+        "native": [
+         "rs9923231 variant (T)/rs9923231 variant (T)"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "rs9923231 T/T",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 0,
+        "possible_factors": []
+       },
+       {
+        "gene": "SLCO1B1",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Normal Function",
+        "ours_phenotype_resolution": "PARTIAL",
+        "native_phenotypes": [
+         "Normal Function"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 35,
+        "possible_factors": []
+       },
+       {
+        "gene": "TPMT",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [
+         "Normal Metabolizer"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 47,
+        "possible_factors": []
+       },
+       {
+        "gene": "NUDT15",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [
+         "Normal Metabolizer"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 21,
+        "possible_factors": []
+       }
+      ],
+      "drug_lists_identical": true,
+      "drugs_ours_only": [],
+      "drugs_native_only": []
+     }
+    }
+   }
+  },
+  {
+   "id": "NA12878",
+   "source": "1000 Genomes 30x high-coverage raw GATK joint calls (same person as HG001), no callable BED",
+   "url": null,
+   "input": {
+    "file": "data/samples/NA12878_1kgp_raw_pgx.vcf.gz",
+    "sha256": "e6c30e3eed3bb07899ff969176ac25e56cc36472c27b91079e363031c6d6b227",
+    "bytes": 3072517
+   },
+   "bed": null,
+   "qc_profile": "default",
+   "modes": {
+    "pipeline": {
+     "exit_code": 0,
+     "wall_seconds": 21.51,
+     "peak_rss_mb_largest_process": 816.8,
+     "stages": [
+      {
+       "stage": "1_ingestion",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 54.5
+      },
+      {
+       "stage": "1b_region_subset",
+       "status": "PASS",
+       "seconds": 0.5,
+       "max_rss_mb": 58.8
+      },
+      {
+       "stage": "2_normalization",
+       "status": "WARN",
+       "seconds": 16.22,
+       "max_rss_mb": 83.4
+      },
+      {
+       "stage": "3_quality_control",
+       "status": "WARN",
+       "seconds": 0.69,
+       "max_rss_mb": 83.4
+      },
+      {
+       "stage": "4_pgx_targets",
+       "status": "PASS",
+       "seconds": 0.13,
+       "max_rss_mb": 83.5
+      },
+      {
+       "stage": "5_annotation",
+       "status": "PASS",
+       "seconds": 0.21,
+       "max_rss_mb": 85.7
+      },
+      {
+       "stage": "6_interpretation",
+       "status": "PASS",
+       "seconds": 3.19,
+       "max_rss_mb": 89.3
+      },
+      {
+       "stage": "7_evidence_integration",
+       "status": "WARN",
+       "seconds": 0.0,
+       "max_rss_mb": 89.3
+      },
+      {
+       "stage": "8_explanations",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 89.3
+      },
+      {
+       "stage": "9_report",
+       "status": "PASS",
+       "seconds": 0.04,
+       "max_rss_mb": 89.3
+      }
+     ],
+     "genes": [
+      {
+       "gene": "CYP2C19",
+       "diplotypes": [
+        "*1/*2"
+       ],
+       "phenotype": "Intermediate Metabolizer",
+       "activity_score": null,
+       "status": "CALLED_WITH_MISSING",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "PARTIAL",
+       "competing_outcomes": [
+        "*2/*5 -> Poor Metabolizer",
+        "*2/*12 -> Indeterminate",
+        "*2/*19 -> Likely Poor Metabolizer",
+        "*2/*41 -> no CPIC phenotype"
+       ],
+       "position_sources": {
+        "OBSERVED": 3,
+        "REF_CALL": 16,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 16
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "CYP2C9",
+       "diplotypes": [],
+       "phenotype": null,
+       "activity_score": null,
+       "status": "NO_CALL",
+       "diplotype_resolution": "NONE",
+       "phenotype_resolution": "NONE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 27,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 60
+       },
+       "concordant_with_pharmcat": false,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "VKORC1",
+       "diplotypes": [
+        "rs9923231 reference (C)/rs9923231 variant (T)"
+       ],
+       "phenotype": "rs9923231 C/T",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "SLCO1B1",
+       "diplotypes": [
+        "*1/*15"
+       ],
+       "phenotype": "Decreased Function",
+       "activity_score": null,
+       "status": "CALLED_WITH_MISSING",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "PARTIAL",
+       "competing_outcomes": [
+        "*2/*15 -> Possible Decreased Function",
+        "*15/*23 -> Poor Function",
+        "*5/*52 -> no CPIC phenotype"
+       ],
+       "position_sources": {
+        "OBSERVED": 2,
+        "REF_CALL": 21,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 12
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "TPMT",
+       "diplotypes": [],
+       "phenotype": null,
+       "activity_score": null,
+       "status": "NO_CALL",
+       "diplotype_resolution": "NONE",
+       "phenotype_resolution": "NONE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 12,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 33
+       },
+       "concordant_with_pharmcat": false,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "NUDT15",
+       "diplotypes": [],
+       "phenotype": null,
+       "activity_score": null,
+       "status": "NO_CALL",
+       "diplotype_resolution": "NONE",
+       "phenotype_resolution": "NONE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 6,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 2,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 12
+       },
+       "concordant_with_pharmcat": false,
+       "phenotype_concordant_with_pharmcat": null
+      }
+     ],
+     "stage6_guidance_comparison": {
+      "pipeline_only": [],
+      "pharmcat_only": [
+       "azathioprine",
+       "celecoxib",
+       "flurbiprofen",
+       "fosphenytoin",
+       "ibuprofen",
+       "lornoxicam",
+       "meloxicam",
+       "mercaptopurine",
+       "phenytoin",
+       "piroxicam",
+       "tenoxicam",
+       "thioguanine"
+      ],
+      "both": 22,
+      "concordant": false,
+      "genes_not_resolved_by_pipeline": [
+       "CYP2C9",
+       "TPMT",
+       "NUDT15"
+      ],
+      "note": "a difference may be explained by unresolved genes; causality is not established"
+     },
+     "cpic_drugs_matched": [
+      "amitriptyline",
+      "atorvastatin",
+      "citalopram",
+      "clomipramine",
+      "clopidogrel",
+      "dexlansoprazole",
+      "doxepin",
+      "escitalopram",
+      "fluvastatin",
+      "imipramine",
+      "lansoprazole",
+      "lovastatin",
+      "omeprazole",
+      "pantoprazole",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "sertraline",
+      "simvastatin",
+      "trimipramine",
+      "voriconazole",
+      "warfarin"
+     ],
+     "provisional_drugs": [
+      "amitriptyline",
+      "atorvastatin",
+      "citalopram",
+      "clomipramine",
+      "clopidogrel",
+      "dexlansoprazole",
+      "doxepin",
+      "escitalopram",
+      "fluvastatin",
+      "imipramine",
+      "lansoprazole",
+      "lovastatin",
+      "omeprazole",
+      "pantoprazole",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "sertraline",
+      "simvastatin",
+      "trimipramine",
+      "voriconazole"
+     ]
+    },
+    "native_default": {
+     "exit_code": 0,
+     "wall_seconds": 22.18,
+     "peak_rss_mb_largest_process": 818.9,
+     "stages": [
+      {
+       "stage": "1_ingestion",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 54.4
+      },
+      {
+       "stage": "1b_region_subset",
+       "status": "PASS",
+       "seconds": 0.52,
+       "max_rss_mb": 59.0
+      },
+      {
+       "stage": "2_normalization",
+       "status": "WARN",
+       "seconds": 12.88,
+       "max_rss_mb": 83.2
+      },
+      {
+       "stage": "3_quality_control",
+       "status": "WARN",
+       "seconds": 0.65,
+       "max_rss_mb": 83.2
+      },
+      {
+       "stage": "4_pgx_targets",
+       "status": "PASS",
+       "seconds": 0.13,
+       "max_rss_mb": 83.2
+      },
+      {
+       "stage": "5_annotation",
+       "status": "PASS",
+       "seconds": 0.21,
+       "max_rss_mb": 85.4
+      },
+      {
+       "stage": "6_interpretation",
+       "status": "PASS",
+       "seconds": 2.88,
+       "max_rss_mb": 89.1
+      },
+      {
+       "stage": "7_evidence_integration",
+       "status": "WARN",
+       "seconds": 0.0,
+       "max_rss_mb": 89.1
+      },
+      {
+       "stage": "7b_pharmcat_native",
+       "status": "PASS",
+       "seconds": 4.22,
+       "max_rss_mb": 116.2
+      },
+      {
+       "stage": "8_explanations",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 116.2
+      },
+      {
+       "stage": "9_report",
+       "status": "PASS",
+       "seconds": 0.03,
+       "max_rss_mb": 116.4
+      }
+     ],
+     "genes": [
+      {
+       "gene": "CYP2C19",
+       "diplotypes": [
+        "*1/*2"
+       ],
+       "phenotype": "Intermediate Metabolizer",
+       "activity_score": null,
+       "status": "CALLED_WITH_MISSING",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "PARTIAL",
+       "competing_outcomes": [
+        "*2/*5 -> Poor Metabolizer",
+        "*2/*12 -> Indeterminate",
+        "*2/*19 -> Likely Poor Metabolizer",
+        "*2/*41 -> no CPIC phenotype"
+       ],
+       "position_sources": {
+        "OBSERVED": 3,
+        "REF_CALL": 16,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 16
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "CYP2C9",
+       "diplotypes": [],
+       "phenotype": null,
+       "activity_score": null,
+       "status": "NO_CALL",
+       "diplotype_resolution": "NONE",
+       "phenotype_resolution": "NONE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 27,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 60
+       },
+       "concordant_with_pharmcat": false,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "VKORC1",
+       "diplotypes": [
+        "rs9923231 reference (C)/rs9923231 variant (T)"
+       ],
+       "phenotype": "rs9923231 C/T",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "SLCO1B1",
+       "diplotypes": [
+        "*1/*15"
+       ],
+       "phenotype": "Decreased Function",
+       "activity_score": null,
+       "status": "CALLED_WITH_MISSING",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "PARTIAL",
+       "competing_outcomes": [
+        "*2/*15 -> Possible Decreased Function",
+        "*15/*23 -> Poor Function",
+        "*5/*52 -> no CPIC phenotype"
+       ],
+       "position_sources": {
+        "OBSERVED": 2,
+        "REF_CALL": 21,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 12
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "TPMT",
+       "diplotypes": [],
+       "phenotype": null,
+       "activity_score": null,
+       "status": "NO_CALL",
+       "diplotype_resolution": "NONE",
+       "phenotype_resolution": "NONE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 12,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 33
+       },
+       "concordant_with_pharmcat": false,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "NUDT15",
+       "diplotypes": [],
+       "phenotype": null,
+       "activity_score": null,
+       "status": "NO_CALL",
+       "diplotype_resolution": "NONE",
+       "phenotype_resolution": "NONE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 6,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 2,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 12
+       },
+       "concordant_with_pharmcat": false,
+       "phenotype_concordant_with_pharmcat": null
+      }
+     ],
+     "stage6_guidance_comparison": {
+      "pipeline_only": [],
+      "pharmcat_only": [
+       "azathioprine",
+       "celecoxib",
+       "flurbiprofen",
+       "fosphenytoin",
+       "ibuprofen",
+       "lornoxicam",
+       "meloxicam",
+       "mercaptopurine",
+       "phenytoin",
+       "piroxicam",
+       "tenoxicam",
+       "thioguanine"
+      ],
+      "both": 22,
+      "concordant": false,
+      "genes_not_resolved_by_pipeline": [
+       "CYP2C9",
+       "TPMT",
+       "NUDT15"
+      ],
+      "note": "a difference may be explained by unresolved genes; causality is not established"
+     },
+     "cpic_drugs_matched": [
+      "amitriptyline",
+      "atorvastatin",
+      "citalopram",
+      "clomipramine",
+      "clopidogrel",
+      "dexlansoprazole",
+      "doxepin",
+      "escitalopram",
+      "fluvastatin",
+      "imipramine",
+      "lansoprazole",
+      "lovastatin",
+      "omeprazole",
+      "pantoprazole",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "sertraline",
+      "simvastatin",
+      "trimipramine",
+      "voriconazole",
+      "warfarin"
+     ],
+     "provisional_drugs": [
+      "amitriptyline",
+      "atorvastatin",
+      "citalopram",
+      "clomipramine",
+      "clopidogrel",
+      "dexlansoprazole",
+      "doxepin",
+      "escitalopram",
+      "fluvastatin",
+      "imipramine",
+      "lansoprazole",
+      "lovastatin",
+      "omeprazole",
+      "pantoprazole",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "sertraline",
+      "simvastatin",
+      "trimipramine",
+      "voriconazole"
+     ],
+     "native_crosscheck": {
+      "status": "OK",
+      "error_kind": null,
+      "error": null,
+      "pharmcat_version": "3.4.0",
+      "tool_versions": {
+       "preprocessor": "3.4.0",
+       "bcftools": "1.19",
+       "bgzip": "1.19"
+      },
+      "reference_fasta": "grch38_pgx_masked.fa.bgz",
+      "absent_to_ref": false,
+      "seconds": 4.2,
+      "peak_child_rss_mb": 818.9,
+      "genes": [
+       {
+        "gene": "CYP2C19",
+        "ours": [
+         "*1/*2"
+        ],
+        "native": [
+         "*1/*2"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Intermediate Metabolizer",
+        "ours_phenotype_resolution": "PARTIAL",
+        "native_phenotypes": [
+         "Intermediate Metabolizer"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 16,
+        "possible_factors": []
+       },
+       {
+        "gene": "CYP2C9",
+        "ours": [],
+        "native": [
+         "*1/*2",
+         "*1/*92"
+        ],
+        "native_count": 2,
+        "diplotype_verdict": "OURS_NO_CALL",
+        "ours_phenotype": null,
+        "ours_phenotype_resolution": "NONE",
+        "native_phenotypes": [
+         "Indeterminate",
+         "Intermediate Metabolizer"
+        ],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 65,
+        "possible_factors": [
+         "65 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our pipeline no-calls a gene above max_missing_fraction instead of assuming reference"
+        ]
+       },
+       {
+        "gene": "VKORC1",
+        "ours": [
+         "rs9923231 reference (C)/rs9923231 variant (T)"
+        ],
+        "native": [
+         "rs9923231 reference (C)/rs9923231 variant (T)"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "rs9923231 C/T",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 0,
+        "possible_factors": []
+       },
+       {
+        "gene": "SLCO1B1",
+        "ours": [
+         "*1/*15"
+        ],
+        "native": [
+         "*1/*15"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Decreased Function",
+        "ours_phenotype_resolution": "PARTIAL",
+        "native_phenotypes": [
+         "Decreased Function"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 12,
+        "possible_factors": []
+       },
+       {
+        "gene": "TPMT",
+        "ours": [],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "OURS_NO_CALL",
+        "ours_phenotype": null,
+        "ours_phenotype_resolution": "NONE",
+        "native_phenotypes": [
+         "Normal Metabolizer"
+        ],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 35,
+        "possible_factors": [
+         "35 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our pipeline no-calls a gene above max_missing_fraction instead of assuming reference"
+        ]
+       },
+       {
+        "gene": "NUDT15",
+        "ours": [],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "OURS_NO_CALL",
+        "ours_phenotype": null,
+        "ours_phenotype_resolution": "NONE",
+        "native_phenotypes": [
+         "Normal Metabolizer"
+        ],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 13,
+        "possible_factors": [
+         "13 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our QC rejected 2 call(s); PharmCAT applies no equivalent filter",
+         "our pipeline no-calls a gene above max_missing_fraction instead of assuming reference"
+        ]
+       }
+      ],
+      "drug_lists_identical": false,
+      "drugs_ours_only": [],
+      "drugs_native_only": [
+       "azathioprine",
+       "celecoxib",
+       "flurbiprofen",
+       "fosphenytoin",
+       "ibuprofen",
+       "lornoxicam",
+       "meloxicam",
+       "mercaptopurine",
+       "phenytoin",
+       "piroxicam",
+       "tenoxicam",
+       "thioguanine"
+      ]
+     }
+    },
+    "native_absent_to_ref": {
+     "exit_code": 0,
+     "wall_seconds": 25.12,
+     "peak_rss_mb_largest_process": 759.4,
+     "stages": [
+      {
+       "stage": "1_ingestion",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 54.5
+      },
+      {
+       "stage": "1b_region_subset",
+       "status": "PASS",
+       "seconds": 0.52,
+       "max_rss_mb": 59.0
+      },
+      {
+       "stage": "2_normalization",
+       "status": "WARN",
+       "seconds": 15.86,
+       "max_rss_mb": 83.4
+      },
+      {
+       "stage": "3_quality_control",
+       "status": "WARN",
+       "seconds": 0.65,
+       "max_rss_mb": 83.4
+      },
+      {
+       "stage": "4_pgx_targets",
+       "status": "PASS",
+       "seconds": 0.13,
+       "max_rss_mb": 83.4
+      },
+      {
+       "stage": "5_annotation",
+       "status": "PASS",
+       "seconds": 0.21,
+       "max_rss_mb": 85.6
+      },
+      {
+       "stage": "6_interpretation",
+       "status": "PASS",
+       "seconds": 2.94,
+       "max_rss_mb": 89.4
+      },
+      {
+       "stage": "7_evidence_integration",
+       "status": "WARN",
+       "seconds": 0.0,
+       "max_rss_mb": 89.4
+      },
+      {
+       "stage": "7b_pharmcat_native",
+       "status": "PASS",
+       "seconds": 4.18,
+       "max_rss_mb": 116.5
+      },
+      {
+       "stage": "8_explanations",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 116.5
+      },
+      {
+       "stage": "9_report",
+       "status": "PASS",
+       "seconds": 0.06,
+       "max_rss_mb": 116.6
+      }
+     ],
+     "genes": [
+      {
+       "gene": "CYP2C19",
+       "diplotypes": [
+        "*1/*2"
+       ],
+       "phenotype": "Intermediate Metabolizer",
+       "activity_score": null,
+       "status": "CALLED_WITH_MISSING",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "PARTIAL",
+       "competing_outcomes": [
+        "*2/*5 -> Poor Metabolizer",
+        "*2/*12 -> Indeterminate",
+        "*2/*19 -> Likely Poor Metabolizer",
+        "*2/*41 -> no CPIC phenotype"
+       ],
+       "position_sources": {
+        "OBSERVED": 3,
+        "REF_CALL": 16,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 16
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "CYP2C9",
+       "diplotypes": [],
+       "phenotype": null,
+       "activity_score": null,
+       "status": "NO_CALL",
+       "diplotype_resolution": "NONE",
+       "phenotype_resolution": "NONE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 27,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 60
+       },
+       "concordant_with_pharmcat": false,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "VKORC1",
+       "diplotypes": [
+        "rs9923231 reference (C)/rs9923231 variant (T)"
+       ],
+       "phenotype": "rs9923231 C/T",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "SLCO1B1",
+       "diplotypes": [
+        "*1/*15"
+       ],
+       "phenotype": "Decreased Function",
+       "activity_score": null,
+       "status": "CALLED_WITH_MISSING",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "PARTIAL",
+       "competing_outcomes": [
+        "*2/*15 -> Possible Decreased Function",
+        "*15/*23 -> Poor Function",
+        "*5/*52 -> no CPIC phenotype"
+       ],
+       "position_sources": {
+        "OBSERVED": 2,
+        "REF_CALL": 21,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 12
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "TPMT",
+       "diplotypes": [],
+       "phenotype": null,
+       "activity_score": null,
+       "status": "NO_CALL",
+       "diplotype_resolution": "NONE",
+       "phenotype_resolution": "NONE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 12,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 33
+       },
+       "concordant_with_pharmcat": false,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "NUDT15",
+       "diplotypes": [],
+       "phenotype": null,
+       "activity_score": null,
+       "status": "NO_CALL",
+       "diplotype_resolution": "NONE",
+       "phenotype_resolution": "NONE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 6,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 2,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 12
+       },
+       "concordant_with_pharmcat": false,
+       "phenotype_concordant_with_pharmcat": null
+      }
+     ],
+     "stage6_guidance_comparison": {
+      "pipeline_only": [],
+      "pharmcat_only": [
+       "azathioprine",
+       "celecoxib",
+       "flurbiprofen",
+       "fosphenytoin",
+       "ibuprofen",
+       "lornoxicam",
+       "meloxicam",
+       "mercaptopurine",
+       "phenytoin",
+       "piroxicam",
+       "tenoxicam",
+       "thioguanine"
+      ],
+      "both": 22,
+      "concordant": false,
+      "genes_not_resolved_by_pipeline": [
+       "CYP2C9",
+       "TPMT",
+       "NUDT15"
+      ],
+      "note": "a difference may be explained by unresolved genes; causality is not established"
+     },
+     "cpic_drugs_matched": [
+      "amitriptyline",
+      "atorvastatin",
+      "citalopram",
+      "clomipramine",
+      "clopidogrel",
+      "dexlansoprazole",
+      "doxepin",
+      "escitalopram",
+      "fluvastatin",
+      "imipramine",
+      "lansoprazole",
+      "lovastatin",
+      "omeprazole",
+      "pantoprazole",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "sertraline",
+      "simvastatin",
+      "trimipramine",
+      "voriconazole",
+      "warfarin"
+     ],
+     "provisional_drugs": [
+      "amitriptyline",
+      "atorvastatin",
+      "citalopram",
+      "clomipramine",
+      "clopidogrel",
+      "dexlansoprazole",
+      "doxepin",
+      "escitalopram",
+      "fluvastatin",
+      "imipramine",
+      "lansoprazole",
+      "lovastatin",
+      "omeprazole",
+      "pantoprazole",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "sertraline",
+      "simvastatin",
+      "trimipramine",
+      "voriconazole"
+     ],
+     "native_crosscheck": {
+      "status": "OK",
+      "error_kind": null,
+      "error": null,
+      "pharmcat_version": "3.4.0",
+      "tool_versions": {
+       "preprocessor": "3.4.0",
+       "bcftools": "1.19",
+       "bgzip": "1.19"
+      },
+      "reference_fasta": "grch38_pgx_masked.fa.bgz",
+      "absent_to_ref": true,
+      "seconds": 4.2,
+      "peak_child_rss_mb": 759.4,
+      "genes": [
+       {
+        "gene": "CYP2C19",
+        "ours": [
+         "*1/*2"
+        ],
+        "native": [
+         "*1/*2"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Intermediate Metabolizer",
+        "ours_phenotype_resolution": "PARTIAL",
+        "native_phenotypes": [
+         "Intermediate Metabolizer"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 16,
+        "possible_factors": []
+       },
+       {
+        "gene": "CYP2C9",
+        "ours": [],
+        "native": [
+         "*1/*2"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "OURS_NO_CALL",
+        "ours_phenotype": null,
+        "ours_phenotype_resolution": "NONE",
+        "native_phenotypes": [
+         "Intermediate Metabolizer"
+        ],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 65,
+        "possible_factors": [
+         "65 defining position(s) absent from the input VCF; PharmCAT assumed reference there (--absent-to-ref)",
+         "60 position(s) absent from the VCF (no callable BED given) stayed uncalled in our pipeline while PharmCAT assumed reference",
+         "our pipeline no-calls a gene above max_missing_fraction instead of assuming reference"
+        ]
+       },
+       {
+        "gene": "VKORC1",
+        "ours": [
+         "rs9923231 reference (C)/rs9923231 variant (T)"
+        ],
+        "native": [
+         "rs9923231 reference (C)/rs9923231 variant (T)"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "rs9923231 C/T",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 0,
+        "possible_factors": []
+       },
+       {
+        "gene": "SLCO1B1",
+        "ours": [
+         "*1/*15"
+        ],
+        "native": [
+         "*1/*15"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Decreased Function",
+        "ours_phenotype_resolution": "PARTIAL",
+        "native_phenotypes": [
+         "Decreased Function"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 12,
+        "possible_factors": []
+       },
+       {
+        "gene": "TPMT",
+        "ours": [],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "OURS_NO_CALL",
+        "ours_phenotype": null,
+        "ours_phenotype_resolution": "NONE",
+        "native_phenotypes": [
+         "Normal Metabolizer"
+        ],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 35,
+        "possible_factors": [
+         "35 defining position(s) absent from the input VCF; PharmCAT assumed reference there (--absent-to-ref)",
+         "33 position(s) absent from the VCF (no callable BED given) stayed uncalled in our pipeline while PharmCAT assumed reference",
+         "our pipeline no-calls a gene above max_missing_fraction instead of assuming reference"
+        ]
+       },
+       {
+        "gene": "NUDT15",
+        "ours": [],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "OURS_NO_CALL",
+        "ours_phenotype": null,
+        "ours_phenotype_resolution": "NONE",
+        "native_phenotypes": [
+         "Normal Metabolizer"
+        ],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 13,
+        "possible_factors": [
+         "13 defining position(s) absent from the input VCF; PharmCAT assumed reference there (--absent-to-ref)",
+         "our QC rejected 2 call(s); PharmCAT applies no equivalent filter",
+         "12 position(s) absent from the VCF (no callable BED given) stayed uncalled in our pipeline while PharmCAT assumed reference",
+         "our pipeline no-calls a gene above max_missing_fraction instead of assuming reference"
+        ]
+       }
+      ],
+      "drug_lists_identical": false,
+      "drugs_ours_only": [],
+      "drugs_native_only": [
+       "azathioprine",
+       "celecoxib",
+       "flurbiprofen",
+       "fosphenytoin",
+       "ibuprofen",
+       "lornoxicam",
+       "meloxicam",
+       "mercaptopurine",
+       "phenytoin",
+       "piroxicam",
+       "tenoxicam",
+       "thioguanine"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "NA19240",
+   "source": "1000 Genomes 30x high-coverage raw GATK joint calls, no callable BED",
+   "url": null,
+   "input": {
+    "file": "data/samples/NA19240_1kgp_raw_pgx.vcf.gz",
+    "sha256": "59b7ceaaea86b23810174f554632d2e453bce88648ba930e8844673fd9fc1a9c",
+    "bytes": 3069663
+   },
+   "bed": null,
+   "qc_profile": "default",
+   "modes": {
+    "pipeline": {
+     "exit_code": 0,
+     "wall_seconds": 18.06,
+     "peak_rss_mb_largest_process": 744.8,
+     "stages": [
+      {
+       "stage": "1_ingestion",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 54.5
+      },
+      {
+       "stage": "1b_region_subset",
+       "status": "PASS",
+       "seconds": 0.49,
+       "max_rss_mb": 59.0
+      },
+      {
+       "stage": "2_normalization",
+       "status": "WARN",
+       "seconds": 12.99,
+       "max_rss_mb": 83.3
+      },
+      {
+       "stage": "3_quality_control",
+       "status": "WARN",
+       "seconds": 0.7,
+       "max_rss_mb": 83.3
+      },
+      {
+       "stage": "4_pgx_targets",
+       "status": "PASS",
+       "seconds": 0.13,
+       "max_rss_mb": 83.3
+      },
+      {
+       "stage": "5_annotation",
+       "status": "PASS",
+       "seconds": 0.22,
+       "max_rss_mb": 85.0
+      },
+      {
+       "stage": "6_interpretation",
+       "status": "PASS",
+       "seconds": 3.01,
+       "max_rss_mb": 88.8
+      },
+      {
+       "stage": "7_evidence_integration",
+       "status": "WARN",
+       "seconds": 0.0,
+       "max_rss_mb": 88.8
+      },
+      {
+       "stage": "8_explanations",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 88.8
+      },
+      {
+       "stage": "9_report",
+       "status": "PASS",
+       "seconds": 0.02,
+       "max_rss_mb": 88.8
+      }
+     ],
+     "genes": [
+      {
+       "gene": "CYP2C19",
+       "diplotypes": [
+        "*1/*17"
+       ],
+       "phenotype": "Rapid Metabolizer",
+       "activity_score": null,
+       "status": "CALLED_WITH_MISSING",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "PARTIAL",
+       "competing_outcomes": [
+        "*5/*17 -> Intermediate Metabolizer",
+        "*12/*17 -> Indeterminate",
+        "*17/*19 -> Likely Intermediate Metabolizer",
+        "*17/*41 -> no CPIC phenotype"
+       ],
+       "position_sources": {
+        "OBSERVED": 2,
+        "REF_CALL": 17,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 16
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "CYP2C9",
+       "diplotypes": [],
+       "phenotype": null,
+       "activity_score": null,
+       "status": "NO_CALL",
+       "diplotype_resolution": "NONE",
+       "phenotype_resolution": "NONE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 28,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 60
+       },
+       "concordant_with_pharmcat": false,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "VKORC1",
+       "diplotypes": [
+        "rs9923231 reference (C)/rs9923231 reference (C)"
+       ],
+       "phenotype": "rs9923231 C/C",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 1,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "SLCO1B1",
+       "diplotypes": [
+        "*37/*37",
+        "*37/*42",
+        "*37/*52",
+        "*42/*42",
+        "*42/*52",
+        "*52/*52"
+       ],
+       "phenotype": "Indeterminate | Normal Function",
+       "activity_score": null,
+       "status": "AMBIGUOUS",
+       "diplotype_resolution": "MULTIPLE",
+       "phenotype_resolution": "MULTIPLE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 21,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 1,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 12
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "TPMT",
+       "diplotypes": [],
+       "phenotype": null,
+       "activity_score": null,
+       "status": "NO_CALL",
+       "diplotype_resolution": "NONE",
+       "phenotype_resolution": "NONE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 12,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 33
+       },
+       "concordant_with_pharmcat": false,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "NUDT15",
+       "diplotypes": [],
+       "phenotype": null,
+       "activity_score": null,
+       "status": "NO_CALL",
+       "diplotype_resolution": "NONE",
+       "phenotype_resolution": "NONE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 6,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 2,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 12
+       },
+       "concordant_with_pharmcat": false,
+       "phenotype_concordant_with_pharmcat": null
+      }
+     ],
+     "stage6_guidance_comparison": {
+      "pipeline_only": [],
+      "pharmcat_only": [
+       "atorvastatin",
+       "azathioprine",
+       "celecoxib",
+       "flurbiprofen",
+       "fluvastatin",
+       "fosphenytoin",
+       "ibuprofen",
+       "lornoxicam",
+       "lovastatin",
+       "meloxicam",
+       "mercaptopurine",
+       "phenytoin",
+       "piroxicam",
+       "pitavastatin",
+       "pravastatin",
+       "rosuvastatin",
+       "simvastatin",
+       "tenoxicam",
+       "thioguanine"
+      ],
+      "both": 15,
+      "concordant": false,
+      "genes_not_resolved_by_pipeline": [
+       "CYP2C9",
+       "SLCO1B1",
+       "TPMT",
+       "NUDT15"
+      ],
+      "note": "a difference may be explained by unresolved genes; causality is not established"
+     },
+     "cpic_drugs_matched": [
+      "amitriptyline",
+      "citalopram",
+      "clomipramine",
+      "clopidogrel",
+      "dexlansoprazole",
+      "doxepin",
+      "escitalopram",
+      "imipramine",
+      "lansoprazole",
+      "omeprazole",
+      "pantoprazole",
+      "sertraline",
+      "trimipramine",
+      "voriconazole",
+      "warfarin"
+     ],
+     "provisional_drugs": [
+      "amitriptyline",
+      "citalopram",
+      "clomipramine",
+      "clopidogrel",
+      "dexlansoprazole",
+      "doxepin",
+      "escitalopram",
+      "imipramine",
+      "lansoprazole",
+      "omeprazole",
+      "pantoprazole",
+      "sertraline",
+      "trimipramine",
+      "voriconazole"
+     ]
+    },
+    "native_default": {
+     "exit_code": 0,
+     "wall_seconds": 21.73,
+     "peak_rss_mb_largest_process": 742.3,
+     "stages": [
+      {
+       "stage": "1_ingestion",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 54.5
+      },
+      {
+       "stage": "1b_region_subset",
+       "status": "PASS",
+       "seconds": 0.5,
+       "max_rss_mb": 59.0
+      },
+      {
+       "stage": "2_normalization",
+       "status": "WARN",
+       "seconds": 12.68,
+       "max_rss_mb": 83.5
+      },
+      {
+       "stage": "3_quality_control",
+       "status": "WARN",
+       "seconds": 0.63,
+       "max_rss_mb": 83.5
+      },
+      {
+       "stage": "4_pgx_targets",
+       "status": "PASS",
+       "seconds": 0.12,
+       "max_rss_mb": 83.6
+      },
+      {
+       "stage": "5_annotation",
+       "status": "PASS",
+       "seconds": 0.2,
+       "max_rss_mb": 85.2
+      },
+      {
+       "stage": "6_interpretation",
+       "status": "PASS",
+       "seconds": 3.03,
+       "max_rss_mb": 89.0
+      },
+      {
+       "stage": "7_evidence_integration",
+       "status": "WARN",
+       "seconds": 0.0,
+       "max_rss_mb": 89.0
+      },
+      {
+       "stage": "7b_pharmcat_native",
+       "status": "PASS",
+       "seconds": 3.99,
+       "max_rss_mb": 116.0
+      },
+      {
+       "stage": "8_explanations",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 116.0
+      },
+      {
+       "stage": "9_report",
+       "status": "PASS",
+       "seconds": 0.03,
+       "max_rss_mb": 116.1
+      }
+     ],
+     "genes": [
+      {
+       "gene": "CYP2C19",
+       "diplotypes": [
+        "*1/*17"
+       ],
+       "phenotype": "Rapid Metabolizer",
+       "activity_score": null,
+       "status": "CALLED_WITH_MISSING",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "PARTIAL",
+       "competing_outcomes": [
+        "*5/*17 -> Intermediate Metabolizer",
+        "*12/*17 -> Indeterminate",
+        "*17/*19 -> Likely Intermediate Metabolizer",
+        "*17/*41 -> no CPIC phenotype"
+       ],
+       "position_sources": {
+        "OBSERVED": 2,
+        "REF_CALL": 17,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 16
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "CYP2C9",
+       "diplotypes": [],
+       "phenotype": null,
+       "activity_score": null,
+       "status": "NO_CALL",
+       "diplotype_resolution": "NONE",
+       "phenotype_resolution": "NONE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 28,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 60
+       },
+       "concordant_with_pharmcat": false,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "VKORC1",
+       "diplotypes": [
+        "rs9923231 reference (C)/rs9923231 reference (C)"
+       ],
+       "phenotype": "rs9923231 C/C",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 1,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "SLCO1B1",
+       "diplotypes": [
+        "*37/*37",
+        "*37/*42",
+        "*37/*52",
+        "*42/*42",
+        "*42/*52",
+        "*52/*52"
+       ],
+       "phenotype": "Indeterminate | Normal Function",
+       "activity_score": null,
+       "status": "AMBIGUOUS",
+       "diplotype_resolution": "MULTIPLE",
+       "phenotype_resolution": "MULTIPLE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 21,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 1,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 12
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "TPMT",
+       "diplotypes": [],
+       "phenotype": null,
+       "activity_score": null,
+       "status": "NO_CALL",
+       "diplotype_resolution": "NONE",
+       "phenotype_resolution": "NONE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 12,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 33
+       },
+       "concordant_with_pharmcat": false,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "NUDT15",
+       "diplotypes": [],
+       "phenotype": null,
+       "activity_score": null,
+       "status": "NO_CALL",
+       "diplotype_resolution": "NONE",
+       "phenotype_resolution": "NONE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 6,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 2,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 12
+       },
+       "concordant_with_pharmcat": false,
+       "phenotype_concordant_with_pharmcat": null
+      }
+     ],
+     "stage6_guidance_comparison": {
+      "pipeline_only": [],
+      "pharmcat_only": [
+       "atorvastatin",
+       "azathioprine",
+       "celecoxib",
+       "flurbiprofen",
+       "fluvastatin",
+       "fosphenytoin",
+       "ibuprofen",
+       "lornoxicam",
+       "lovastatin",
+       "meloxicam",
+       "mercaptopurine",
+       "phenytoin",
+       "piroxicam",
+       "pitavastatin",
+       "pravastatin",
+       "rosuvastatin",
+       "simvastatin",
+       "tenoxicam",
+       "thioguanine"
+      ],
+      "both": 15,
+      "concordant": false,
+      "genes_not_resolved_by_pipeline": [
+       "CYP2C9",
+       "SLCO1B1",
+       "TPMT",
+       "NUDT15"
+      ],
+      "note": "a difference may be explained by unresolved genes; causality is not established"
+     },
+     "cpic_drugs_matched": [
+      "amitriptyline",
+      "citalopram",
+      "clomipramine",
+      "clopidogrel",
+      "dexlansoprazole",
+      "doxepin",
+      "escitalopram",
+      "imipramine",
+      "lansoprazole",
+      "omeprazole",
+      "pantoprazole",
+      "sertraline",
+      "trimipramine",
+      "voriconazole",
+      "warfarin"
+     ],
+     "provisional_drugs": [
+      "amitriptyline",
+      "citalopram",
+      "clomipramine",
+      "clopidogrel",
+      "dexlansoprazole",
+      "doxepin",
+      "escitalopram",
+      "imipramine",
+      "lansoprazole",
+      "omeprazole",
+      "pantoprazole",
+      "sertraline",
+      "trimipramine",
+      "voriconazole"
+     ],
+     "native_crosscheck": {
+      "status": "OK",
+      "error_kind": null,
+      "error": null,
+      "pharmcat_version": "3.4.0",
+      "tool_versions": {
+       "preprocessor": "3.4.0",
+       "bcftools": "1.19",
+       "bgzip": "1.19"
+      },
+      "reference_fasta": "grch38_pgx_masked.fa.bgz",
+      "absent_to_ref": false,
+      "seconds": 4.0,
+      "peak_child_rss_mb": 742.3,
+      "genes": [
+       {
+        "gene": "CYP2C19",
+        "ours": [
+         "*1/*17"
+        ],
+        "native": [
+         "*1/*17"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Rapid Metabolizer",
+        "ours_phenotype_resolution": "PARTIAL",
+        "native_phenotypes": [
+         "Rapid Metabolizer"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 16,
+        "possible_factors": []
+       },
+       {
+        "gene": "CYP2C9",
+        "ours": [],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "OURS_NO_CALL",
+        "ours_phenotype": null,
+        "ours_phenotype_resolution": "NONE",
+        "native_phenotypes": [
+         "Normal Metabolizer"
+        ],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 65,
+        "possible_factors": [
+         "65 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our pipeline no-calls a gene above max_missing_fraction instead of assuming reference"
+        ]
+       },
+       {
+        "gene": "VKORC1",
+        "ours": [
+         "rs9923231 reference (C)/rs9923231 reference (C)"
+        ],
+        "native": [
+         "rs9923231 reference (C)/rs9923231 reference (C)"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "rs9923231 C/C",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 0,
+        "possible_factors": []
+       },
+       {
+        "gene": "SLCO1B1",
+        "ours": [
+         "*37/*37",
+         "*37/*42",
+         "*37/*52",
+         "*42/*42",
+         "*42/*52",
+         "*52/*52"
+        ],
+        "native": [
+         "*37/*37",
+         "*37/*42",
+         "*37/*52",
+         "*42/*42",
+         "*42/*52",
+         "*52/*52"
+        ],
+        "native_count": 6,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Indeterminate | Normal Function",
+        "ours_phenotype_resolution": "MULTIPLE",
+        "native_phenotypes": [
+         "Indeterminate",
+         "Normal Function"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 12,
+        "possible_factors": []
+       },
+       {
+        "gene": "TPMT",
+        "ours": [],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "OURS_NO_CALL",
+        "ours_phenotype": null,
+        "ours_phenotype_resolution": "NONE",
+        "native_phenotypes": [
+         "Normal Metabolizer"
+        ],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 35,
+        "possible_factors": [
+         "35 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our pipeline no-calls a gene above max_missing_fraction instead of assuming reference"
+        ]
+       },
+       {
+        "gene": "NUDT15",
+        "ours": [],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "OURS_NO_CALL",
+        "ours_phenotype": null,
+        "ours_phenotype_resolution": "NONE",
+        "native_phenotypes": [
+         "Normal Metabolizer"
+        ],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 13,
+        "possible_factors": [
+         "13 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our QC rejected 2 call(s); PharmCAT applies no equivalent filter",
+         "our pipeline no-calls a gene above max_missing_fraction instead of assuming reference"
+        ]
+       }
+      ],
+      "drug_lists_identical": false,
+      "drugs_ours_only": [],
+      "drugs_native_only": [
+       "atorvastatin",
+       "azathioprine",
+       "celecoxib",
+       "flurbiprofen",
+       "fluvastatin",
+       "fosphenytoin",
+       "ibuprofen",
+       "lornoxicam",
+       "lovastatin",
+       "meloxicam",
+       "mercaptopurine",
+       "phenytoin",
+       "piroxicam",
+       "pitavastatin",
+       "pravastatin",
+       "rosuvastatin",
+       "simvastatin",
+       "tenoxicam",
+       "thioguanine"
+      ]
+     }
+    },
+    "native_absent_to_ref": {
+     "exit_code": 0,
+     "wall_seconds": 22.7,
+     "peak_rss_mb_largest_process": 678.9,
+     "stages": [
+      {
+       "stage": "1_ingestion",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 54.4
+      },
+      {
+       "stage": "1b_region_subset",
+       "status": "PASS",
+       "seconds": 0.51,
+       "max_rss_mb": 59.0
+      },
+      {
+       "stage": "2_normalization",
+       "status": "WARN",
+       "seconds": 14.06,
+       "max_rss_mb": 83.4
+      },
+      {
+       "stage": "3_quality_control",
+       "status": "WARN",
+       "seconds": 0.62,
+       "max_rss_mb": 83.4
+      },
+      {
+       "stage": "4_pgx_targets",
+       "status": "PASS",
+       "seconds": 0.12,
+       "max_rss_mb": 83.4
+      },
+      {
+       "stage": "5_annotation",
+       "status": "PASS",
+       "seconds": 0.21,
+       "max_rss_mb": 85.1
+      },
+      {
+       "stage": "6_interpretation",
+       "status": "PASS",
+       "seconds": 2.73,
+       "max_rss_mb": 88.7
+      },
+      {
+       "stage": "7_evidence_integration",
+       "status": "WARN",
+       "seconds": 0.0,
+       "max_rss_mb": 88.7
+      },
+      {
+       "stage": "7b_pharmcat_native",
+       "status": "PASS",
+       "seconds": 3.84,
+       "max_rss_mb": 115.8
+      },
+      {
+       "stage": "8_explanations",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 115.8
+      },
+      {
+       "stage": "9_report",
+       "status": "PASS",
+       "seconds": 0.04,
+       "max_rss_mb": 115.8
+      }
+     ],
+     "genes": [
+      {
+       "gene": "CYP2C19",
+       "diplotypes": [
+        "*1/*17"
+       ],
+       "phenotype": "Rapid Metabolizer",
+       "activity_score": null,
+       "status": "CALLED_WITH_MISSING",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "PARTIAL",
+       "competing_outcomes": [
+        "*5/*17 -> Intermediate Metabolizer",
+        "*12/*17 -> Indeterminate",
+        "*17/*19 -> Likely Intermediate Metabolizer",
+        "*17/*41 -> no CPIC phenotype"
+       ],
+       "position_sources": {
+        "OBSERVED": 2,
+        "REF_CALL": 17,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 16
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "CYP2C9",
+       "diplotypes": [],
+       "phenotype": null,
+       "activity_score": null,
+       "status": "NO_CALL",
+       "diplotype_resolution": "NONE",
+       "phenotype_resolution": "NONE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 28,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 60
+       },
+       "concordant_with_pharmcat": false,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "VKORC1",
+       "diplotypes": [
+        "rs9923231 reference (C)/rs9923231 reference (C)"
+       ],
+       "phenotype": "rs9923231 C/C",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 1,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "SLCO1B1",
+       "diplotypes": [
+        "*37/*37",
+        "*37/*42",
+        "*37/*52",
+        "*42/*42",
+        "*42/*52",
+        "*52/*52"
+       ],
+       "phenotype": "Indeterminate | Normal Function",
+       "activity_score": null,
+       "status": "AMBIGUOUS",
+       "diplotype_resolution": "MULTIPLE",
+       "phenotype_resolution": "MULTIPLE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 21,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 1,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 12
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "TPMT",
+       "diplotypes": [],
+       "phenotype": null,
+       "activity_score": null,
+       "status": "NO_CALL",
+       "diplotype_resolution": "NONE",
+       "phenotype_resolution": "NONE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 12,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 33
+       },
+       "concordant_with_pharmcat": false,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "NUDT15",
+       "diplotypes": [],
+       "phenotype": null,
+       "activity_score": null,
+       "status": "NO_CALL",
+       "diplotype_resolution": "NONE",
+       "phenotype_resolution": "NONE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 6,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 2,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 12
+       },
+       "concordant_with_pharmcat": false,
+       "phenotype_concordant_with_pharmcat": null
+      }
+     ],
+     "stage6_guidance_comparison": {
+      "pipeline_only": [],
+      "pharmcat_only": [
+       "atorvastatin",
+       "azathioprine",
+       "celecoxib",
+       "flurbiprofen",
+       "fluvastatin",
+       "fosphenytoin",
+       "ibuprofen",
+       "lornoxicam",
+       "lovastatin",
+       "meloxicam",
+       "mercaptopurine",
+       "phenytoin",
+       "piroxicam",
+       "pitavastatin",
+       "pravastatin",
+       "rosuvastatin",
+       "simvastatin",
+       "tenoxicam",
+       "thioguanine"
+      ],
+      "both": 15,
+      "concordant": false,
+      "genes_not_resolved_by_pipeline": [
+       "CYP2C9",
+       "SLCO1B1",
+       "TPMT",
+       "NUDT15"
+      ],
+      "note": "a difference may be explained by unresolved genes; causality is not established"
+     },
+     "cpic_drugs_matched": [
+      "amitriptyline",
+      "citalopram",
+      "clomipramine",
+      "clopidogrel",
+      "dexlansoprazole",
+      "doxepin",
+      "escitalopram",
+      "imipramine",
+      "lansoprazole",
+      "omeprazole",
+      "pantoprazole",
+      "sertraline",
+      "trimipramine",
+      "voriconazole",
+      "warfarin"
+     ],
+     "provisional_drugs": [
+      "amitriptyline",
+      "citalopram",
+      "clomipramine",
+      "clopidogrel",
+      "dexlansoprazole",
+      "doxepin",
+      "escitalopram",
+      "imipramine",
+      "lansoprazole",
+      "omeprazole",
+      "pantoprazole",
+      "sertraline",
+      "trimipramine",
+      "voriconazole"
+     ],
+     "native_crosscheck": {
+      "status": "OK",
+      "error_kind": null,
+      "error": null,
+      "pharmcat_version": "3.4.0",
+      "tool_versions": {
+       "preprocessor": "3.4.0",
+       "bcftools": "1.19",
+       "bgzip": "1.19"
+      },
+      "reference_fasta": "grch38_pgx_masked.fa.bgz",
+      "absent_to_ref": true,
+      "seconds": 3.8,
+      "peak_child_rss_mb": 678.9,
+      "genes": [
+       {
+        "gene": "CYP2C19",
+        "ours": [
+         "*1/*17"
+        ],
+        "native": [
+         "*1/*17"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Rapid Metabolizer",
+        "ours_phenotype_resolution": "PARTIAL",
+        "native_phenotypes": [
+         "Rapid Metabolizer"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 16,
+        "possible_factors": []
+       },
+       {
+        "gene": "CYP2C9",
+        "ours": [],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "OURS_NO_CALL",
+        "ours_phenotype": null,
+        "ours_phenotype_resolution": "NONE",
+        "native_phenotypes": [
+         "Normal Metabolizer"
+        ],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 65,
+        "possible_factors": [
+         "65 defining position(s) absent from the input VCF; PharmCAT assumed reference there (--absent-to-ref)",
+         "60 position(s) absent from the VCF (no callable BED given) stayed uncalled in our pipeline while PharmCAT assumed reference",
+         "our pipeline no-calls a gene above max_missing_fraction instead of assuming reference"
+        ]
+       },
+       {
+        "gene": "VKORC1",
+        "ours": [
+         "rs9923231 reference (C)/rs9923231 reference (C)"
+        ],
+        "native": [
+         "rs9923231 reference (C)/rs9923231 reference (C)"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "rs9923231 C/C",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 0,
+        "possible_factors": []
+       },
+       {
+        "gene": "SLCO1B1",
+        "ours": [
+         "*37/*37",
+         "*37/*42",
+         "*37/*52",
+         "*42/*42",
+         "*42/*52",
+         "*52/*52"
+        ],
+        "native": [
+         "*37/*37"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "NATIVE_MORE_SPECIFIC",
+        "ours_phenotype": "Indeterminate | Normal Function",
+        "ours_phenotype_resolution": "MULTIPLE",
+        "native_phenotypes": [
+         "Normal Function"
+        ],
+        "phenotype_agreement": "OVERLAP",
+        "native_missing_positions": 12,
+        "possible_factors": [
+         "12 defining position(s) absent from the input VCF; PharmCAT assumed reference there (--absent-to-ref)",
+         "our QC rejected 1 call(s); PharmCAT applies no equivalent filter",
+         "12 position(s) absent from the VCF (no callable BED given) stayed uncalled in our pipeline while PharmCAT assumed reference"
+        ]
+       },
+       {
+        "gene": "TPMT",
+        "ours": [],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "OURS_NO_CALL",
+        "ours_phenotype": null,
+        "ours_phenotype_resolution": "NONE",
+        "native_phenotypes": [
+         "Normal Metabolizer"
+        ],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 35,
+        "possible_factors": [
+         "35 defining position(s) absent from the input VCF; PharmCAT assumed reference there (--absent-to-ref)",
+         "33 position(s) absent from the VCF (no callable BED given) stayed uncalled in our pipeline while PharmCAT assumed reference",
+         "our pipeline no-calls a gene above max_missing_fraction instead of assuming reference"
+        ]
+       },
+       {
+        "gene": "NUDT15",
+        "ours": [],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "OURS_NO_CALL",
+        "ours_phenotype": null,
+        "ours_phenotype_resolution": "NONE",
+        "native_phenotypes": [
+         "Normal Metabolizer"
+        ],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 13,
+        "possible_factors": [
+         "13 defining position(s) absent from the input VCF; PharmCAT assumed reference there (--absent-to-ref)",
+         "our QC rejected 2 call(s); PharmCAT applies no equivalent filter",
+         "12 position(s) absent from the VCF (no callable BED given) stayed uncalled in our pipeline while PharmCAT assumed reference",
+         "our pipeline no-calls a gene above max_missing_fraction instead of assuming reference"
+        ]
+       }
+      ],
+      "drug_lists_identical": false,
+      "drugs_ours_only": [],
+      "drugs_native_only": [
+       "atorvastatin",
+       "azathioprine",
+       "celecoxib",
+       "flurbiprofen",
+       "fluvastatin",
+       "fosphenytoin",
+       "ibuprofen",
+       "lornoxicam",
+       "lovastatin",
+       "meloxicam",
+       "mercaptopurine",
+       "phenytoin",
+       "piroxicam",
+       "pitavastatin",
+       "pravastatin",
+       "rosuvastatin",
+       "simvastatin",
+       "tenoxicam",
+       "thioguanine"
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "wgs": [
+  {
+   "id": "HG002_WGS",
+   "source": "GIAB NISTv4.2.1 HG002 whole-genome benchmark VCF (156 MB)",
+   "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz",
+   "input": {
+    "file": "HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz",
+    "sha256": "adb4d4a50048aa13353a06b84fcfcbca09a5d17525efaa4cea44f8822e81175c",
+    "bytes": 156252944
+   },
+   "bed": {
+    "file": "data/references/HG002_GRCh38_v4.2.1_benchmark.bed",
+    "sha256": "fba9a57c36ec88e5d14ea3e259c8866c7935f4998d3ec0fa2d6c3962da5b5575"
+   },
+   "qc_profile": "truth_set",
+   "modes": {
+    "pipeline": {
+     "exit_code": 0,
+     "wall_seconds": 14.56,
+     "peak_rss_mb_largest_process": 777.0,
+     "stages": [
+      {
+       "stage": "1_ingestion",
+       "status": "WARN",
+       "seconds": 0.0,
+       "max_rss_mb": 66.8
+      },
+      {
+       "stage": "1b_region_subset",
+       "status": "PASS",
+       "seconds": 0.05,
+       "max_rss_mb": 69.1
+      },
+      {
+       "stage": "2_normalization",
+       "status": "PASS",
+       "seconds": 10.04,
+       "max_rss_mb": 79.4
+      },
+      {
+       "stage": "3_quality_control",
+       "status": "PASS",
+       "seconds": 0.01,
+       "max_rss_mb": 79.7
+      },
+      {
+       "stage": "4_pgx_targets",
+       "status": "PASS",
+       "seconds": 0.17,
+       "max_rss_mb": 95.2
+      },
+      {
+       "stage": "5_annotation",
+       "status": "PASS",
+       "seconds": 0.01,
+       "max_rss_mb": 95.2
+      },
+      {
+       "stage": "6_interpretation",
+       "status": "PASS",
+       "seconds": 3.04,
+       "max_rss_mb": 95.2
+      },
+      {
+       "stage": "7_evidence_integration",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 95.2
+      },
+      {
+       "stage": "8_explanations",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 95.2
+      },
+      {
+       "stage": "9_report",
+       "status": "PASS",
+       "seconds": 0.03,
+       "max_rss_mb": 95.2
+      }
+     ],
+     "genes": [
+      {
+       "gene": "CYP2C19",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 34,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "CYP2C9",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": "2.0",
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 88,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "VKORC1",
+       "diplotypes": [
+        "rs9923231 variant (T)/rs9923231 variant (T)"
+       ],
+       "phenotype": "rs9923231 T/T",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "SLCO1B1",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Function",
+       "activity_score": null,
+       "status": "CALLED_WITH_MISSING",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "PARTIAL",
+       "competing_outcomes": [
+        "*1/*45 -> Decreased Function",
+        "*45/*45 -> Poor Function"
+       ],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 34,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 1
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "TPMT",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 45,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "NUDT15",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 20,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      }
+     ],
+     "stage6_guidance_comparison": {
+      "pipeline_only": [],
+      "pharmcat_only": [],
+      "both": 34,
+      "concordant": true,
+      "genes_not_resolved_by_pipeline": [],
+      "note": "a difference may be explained by unresolved genes; causality is not established"
+     },
+     "cpic_drugs_matched": [
+      "amitriptyline",
+      "atorvastatin",
+      "azathioprine",
+      "celecoxib",
+      "citalopram",
+      "clomipramine",
+      "clopidogrel",
+      "dexlansoprazole",
+      "doxepin",
+      "escitalopram",
+      "flurbiprofen",
+      "fluvastatin",
+      "fosphenytoin",
+      "ibuprofen",
+      "imipramine",
+      "lansoprazole",
+      "lornoxicam",
+      "lovastatin",
+      "meloxicam",
+      "mercaptopurine",
+      "omeprazole",
+      "pantoprazole",
+      "phenytoin",
+      "piroxicam",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "sertraline",
+      "simvastatin",
+      "tenoxicam",
+      "thioguanine",
+      "trimipramine",
+      "voriconazole",
+      "warfarin"
+     ],
+     "provisional_drugs": [
+      "atorvastatin",
+      "fluvastatin",
+      "lovastatin",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "simvastatin"
+     ]
+    },
+    "native_default": {
+     "exit_code": 0,
+     "wall_seconds": 33.0,
+     "peak_rss_mb_largest_process": 837.1,
+     "stages": [
+      {
+       "stage": "1_ingestion",
+       "status": "WARN",
+       "seconds": 0.0,
+       "max_rss_mb": 66.9
+      },
+      {
+       "stage": "1b_region_subset",
+       "status": "PASS",
+       "seconds": 0.05,
+       "max_rss_mb": 69.3
+      },
+      {
+       "stage": "2_normalization",
+       "status": "PASS",
+       "seconds": 10.26,
+       "max_rss_mb": 79.4
+      },
+      {
+       "stage": "3_quality_control",
+       "status": "PASS",
+       "seconds": 0.01,
+       "max_rss_mb": 79.4
+      },
+      {
+       "stage": "4_pgx_targets",
+       "status": "PASS",
+       "seconds": 0.18,
+       "max_rss_mb": 95.0
+      },
+      {
+       "stage": "5_annotation",
+       "status": "PASS",
+       "seconds": 0.01,
+       "max_rss_mb": 95.0
+      },
+      {
+       "stage": "6_interpretation",
+       "status": "PASS",
+       "seconds": 2.92,
+       "max_rss_mb": 95.0
+      },
+      {
+       "stage": "7_evidence_integration",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 95.0
+      },
+      {
+       "stage": "7b_pharmcat_native",
+       "status": "PASS",
+       "seconds": 18.35,
+       "max_rss_mb": 276.1
+      },
+      {
+       "stage": "8_explanations",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 276.1
+      },
+      {
+       "stage": "9_report",
+       "status": "PASS",
+       "seconds": 0.03,
+       "max_rss_mb": 276.1
+      }
+     ],
+     "genes": [
+      {
+       "gene": "CYP2C19",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 34,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "CYP2C9",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": "2.0",
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 88,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "VKORC1",
+       "diplotypes": [
+        "rs9923231 variant (T)/rs9923231 variant (T)"
+       ],
+       "phenotype": "rs9923231 T/T",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "SLCO1B1",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Function",
+       "activity_score": null,
+       "status": "CALLED_WITH_MISSING",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "PARTIAL",
+       "competing_outcomes": [
+        "*1/*45 -> Decreased Function",
+        "*45/*45 -> Poor Function"
+       ],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 34,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 1
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "TPMT",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 45,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "NUDT15",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 20,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      }
+     ],
+     "stage6_guidance_comparison": {
+      "pipeline_only": [],
+      "pharmcat_only": [],
+      "both": 34,
+      "concordant": true,
+      "genes_not_resolved_by_pipeline": [],
+      "note": "a difference may be explained by unresolved genes; causality is not established"
+     },
+     "cpic_drugs_matched": [
+      "amitriptyline",
+      "atorvastatin",
+      "azathioprine",
+      "celecoxib",
+      "citalopram",
+      "clomipramine",
+      "clopidogrel",
+      "dexlansoprazole",
+      "doxepin",
+      "escitalopram",
+      "flurbiprofen",
+      "fluvastatin",
+      "fosphenytoin",
+      "ibuprofen",
+      "imipramine",
+      "lansoprazole",
+      "lornoxicam",
+      "lovastatin",
+      "meloxicam",
+      "mercaptopurine",
+      "omeprazole",
+      "pantoprazole",
+      "phenytoin",
+      "piroxicam",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "sertraline",
+      "simvastatin",
+      "tenoxicam",
+      "thioguanine",
+      "trimipramine",
+      "voriconazole",
+      "warfarin"
+     ],
+     "provisional_drugs": [
+      "atorvastatin",
+      "fluvastatin",
+      "lovastatin",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "simvastatin"
+     ],
+     "native_crosscheck": {
+      "status": "OK",
+      "error_kind": null,
+      "error": null,
+      "pharmcat_version": "3.4.0",
+      "tool_versions": {
+       "preprocessor": "3.4.0",
+       "bcftools": "1.19",
+       "bgzip": "1.19"
+      },
+      "reference_fasta": "grch38_pgx_masked.fa.bgz",
+      "absent_to_ref": false,
+      "seconds": 18.3,
+      "peak_child_rss_mb": 837.1,
+      "genes": [
+       {
+        "gene": "CYP2C19",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [
+         "*1/*1",
+         "*1/*2",
+         "*1/*3",
+         "*1/*4",
+         "*1/*5",
+         "*1/*6",
+         "*1/*7",
+         "*1/*8",
+         "*1/*9",
+         "*1/*10",
+         "*1/*11",
+         "*1/*12",
+         "*1/*13",
+         "*1/*14",
+         "*1/*15",
+         "*1/*17",
+         "*1/*18",
+         "*1/*19",
+         "*1/*22",
+         "*1/*23"
+        ],
+        "native_count": 528,
+        "diplotype_verdict": "OURS_MORE_SPECIFIC",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [
+         "Indeterminate",
+         "Intermediate Metabolizer",
+         "Likely Intermediate Metabolizer",
+         "Likely Poor Metabolizer",
+         "Normal Metabolizer",
+         "Poor Metabolizer",
+         "Rapid Metabolizer",
+         "Ultrarapid Metabolizer"
+        ],
+        "phenotype_agreement": "OVERLAP",
+        "native_missing_positions": 34,
+        "possible_factors": [
+         "34 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our pipeline inferred reference at 34 position(s) inside the callable BED"
+        ]
+       },
+       {
+        "gene": "CYP2C9",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [],
+        "native_count": 0,
+        "diplotype_verdict": "NATIVE_NO_CALL",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 92,
+        "possible_factors": [
+         "92 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our pipeline inferred reference at 88 position(s) inside the callable BED"
+        ]
+       },
+       {
+        "gene": "VKORC1",
+        "ours": [
+         "rs9923231 variant (T)/rs9923231 variant (T)"
+        ],
+        "native": [
+         "rs9923231 variant (T)/rs9923231 variant (T)"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "rs9923231 T/T",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 0,
+        "possible_factors": []
+       },
+       {
+        "gene": "SLCO1B1",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [],
+        "native_count": 0,
+        "diplotype_verdict": "NATIVE_NO_CALL",
+        "ours_phenotype": "Normal Function",
+        "ours_phenotype_resolution": "PARTIAL",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 35,
+        "possible_factors": [
+         "35 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our pipeline inferred reference at 34 position(s) inside the callable BED"
+        ]
+       },
+       {
+        "gene": "TPMT",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [],
+        "native_count": 0,
+        "diplotype_verdict": "NATIVE_NO_CALL",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 47,
+        "possible_factors": [
+         "47 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our pipeline inferred reference at 45 position(s) inside the callable BED"
+        ]
+       },
+       {
+        "gene": "NUDT15",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [],
+        "native_count": 0,
+        "diplotype_verdict": "NATIVE_NO_CALL",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 21,
+        "possible_factors": [
+         "21 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+         "our pipeline inferred reference at 20 position(s) inside the callable BED"
+        ]
+       }
+      ],
+      "drug_lists_identical": false,
+      "drugs_ours_only": [
+       "atorvastatin",
+       "azathioprine",
+       "celecoxib",
+       "flurbiprofen",
+       "fluvastatin",
+       "fosphenytoin",
+       "ibuprofen",
+       "lornoxicam",
+       "lovastatin",
+       "meloxicam",
+       "mercaptopurine",
+       "phenytoin",
+       "piroxicam",
+       "pitavastatin",
+       "pravastatin",
+       "rosuvastatin",
+       "simvastatin",
+       "tenoxicam",
+       "thioguanine"
+      ],
+      "drugs_native_only": []
+     }
+    },
+    "native_absent_to_ref": {
+     "exit_code": 0,
+     "wall_seconds": 25.89,
+     "peak_rss_mb_largest_process": 722.2,
+     "stages": [
+      {
+       "stage": "1_ingestion",
+       "status": "WARN",
+       "seconds": 0.0,
+       "max_rss_mb": 66.7
+      },
+      {
+       "stage": "1b_region_subset",
+       "status": "PASS",
+       "seconds": 0.05,
+       "max_rss_mb": 68.7
+      },
+      {
+       "stage": "2_normalization",
+       "status": "PASS",
+       "seconds": 10.35,
+       "max_rss_mb": 79.1
+      },
+      {
+       "stage": "3_quality_control",
+       "status": "PASS",
+       "seconds": 0.01,
+       "max_rss_mb": 79.1
+      },
+      {
+       "stage": "4_pgx_targets",
+       "status": "PASS",
+       "seconds": 0.23,
+       "max_rss_mb": 94.7
+      },
+      {
+       "stage": "5_annotation",
+       "status": "PASS",
+       "seconds": 0.01,
+       "max_rss_mb": 94.7
+      },
+      {
+       "stage": "6_interpretation",
+       "status": "PASS",
+       "seconds": 2.95,
+       "max_rss_mb": 94.7
+      },
+      {
+       "stage": "7_evidence_integration",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 94.7
+      },
+      {
+       "stage": "7b_pharmcat_native",
+       "status": "PASS",
+       "seconds": 10.97,
+       "max_rss_mb": 113.9
+      },
+      {
+       "stage": "8_explanations",
+       "status": "PASS",
+       "seconds": 0.0,
+       "max_rss_mb": 113.9
+      },
+      {
+       "stage": "9_report",
+       "status": "PASS",
+       "seconds": 0.03,
+       "max_rss_mb": 113.9
+      }
+     ],
+     "genes": [
+      {
+       "gene": "CYP2C19",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 34,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "CYP2C9",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": "2.0",
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 88,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "VKORC1",
+       "diplotypes": [
+        "rs9923231 variant (T)/rs9923231 variant (T)"
+       ],
+       "phenotype": "rs9923231 T/T",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 0,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": null
+      },
+      {
+       "gene": "SLCO1B1",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Function",
+       "activity_score": null,
+       "status": "CALLED_WITH_MISSING",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "PARTIAL",
+       "competing_outcomes": [
+        "*1/*45 -> Decreased Function",
+        "*45/*45 -> Poor Function"
+       ],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 34,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 1
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "TPMT",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 45,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      },
+      {
+       "gene": "NUDT15",
+       "diplotypes": [
+        "*1/*1"
+       ],
+       "phenotype": "Normal Metabolizer",
+       "activity_score": null,
+       "status": "CALLED",
+       "diplotype_resolution": "UNIQUE",
+       "phenotype_resolution": "UNIQUE",
+       "competing_outcomes": [],
+       "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 20,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+       },
+       "concordant_with_pharmcat": true,
+       "phenotype_concordant_with_pharmcat": true
+      }
+     ],
+     "stage6_guidance_comparison": {
+      "pipeline_only": [],
+      "pharmcat_only": [],
+      "both": 34,
+      "concordant": true,
+      "genes_not_resolved_by_pipeline": [],
+      "note": "a difference may be explained by unresolved genes; causality is not established"
+     },
+     "cpic_drugs_matched": [
+      "amitriptyline",
+      "atorvastatin",
+      "azathioprine",
+      "celecoxib",
+      "citalopram",
+      "clomipramine",
+      "clopidogrel",
+      "dexlansoprazole",
+      "doxepin",
+      "escitalopram",
+      "flurbiprofen",
+      "fluvastatin",
+      "fosphenytoin",
+      "ibuprofen",
+      "imipramine",
+      "lansoprazole",
+      "lornoxicam",
+      "lovastatin",
+      "meloxicam",
+      "mercaptopurine",
+      "omeprazole",
+      "pantoprazole",
+      "phenytoin",
+      "piroxicam",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "sertraline",
+      "simvastatin",
+      "tenoxicam",
+      "thioguanine",
+      "trimipramine",
+      "voriconazole",
+      "warfarin"
+     ],
+     "provisional_drugs": [
+      "atorvastatin",
+      "fluvastatin",
+      "lovastatin",
+      "pitavastatin",
+      "pravastatin",
+      "rosuvastatin",
+      "simvastatin"
+     ],
+     "native_crosscheck": {
+      "status": "OK",
+      "error_kind": null,
+      "error": null,
+      "pharmcat_version": "3.4.0",
+      "tool_versions": {
+       "preprocessor": "3.4.0",
+       "bcftools": "1.19",
+       "bgzip": "1.19"
+      },
+      "reference_fasta": "grch38_pgx_masked.fa.bgz",
+      "absent_to_ref": true,
+      "seconds": 11.0,
+      "peak_child_rss_mb": 722.2,
+      "genes": [
+       {
+        "gene": "CYP2C19",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [
+         "Normal Metabolizer"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 34,
+        "possible_factors": []
+       },
+       {
+        "gene": "CYP2C9",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [
+         "Normal Metabolizer"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 92,
+        "possible_factors": []
+       },
+       {
+        "gene": "VKORC1",
+        "ours": [
+         "rs9923231 variant (T)/rs9923231 variant (T)"
+        ],
+        "native": [
+         "rs9923231 variant (T)/rs9923231 variant (T)"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "rs9923231 T/T",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 0,
+        "possible_factors": []
+       },
+       {
+        "gene": "SLCO1B1",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Normal Function",
+        "ours_phenotype_resolution": "PARTIAL",
+        "native_phenotypes": [
+         "Normal Function"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 35,
+        "possible_factors": []
+       },
+       {
+        "gene": "TPMT",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [
+         "Normal Metabolizer"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 47,
+        "possible_factors": []
+       },
+       {
+        "gene": "NUDT15",
+        "ours": [
+         "*1/*1"
+        ],
+        "native": [
+         "*1/*1"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [
+         "Normal Metabolizer"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 21,
+        "possible_factors": []
+       }
+      ],
+      "drug_lists_identical": true,
+      "drugs_ours_only": [],
+      "drugs_native_only": []
+     }
+    }
+   }
+  }
+ ]
+}

@@ -44,9 +44,10 @@ The panel covers CYP2C19, CYP2C9, VKORC1, SLCO1B1, TPMT and NUDT15. **CYP2D6 is 
 - **Honest uncertainty:** where missing data leaves an allele with a different function unexcluded, the phenotype is reported as *partially resolved* and the dependent CPIC recommendations as *provisional* (e.g. statins for HG002/HG003, whose SLCO1B1 has one defining position outside the confident regions).
 
 - **Diplotype concordance with PharmCAT** compares two *algorithms* on the *same* preprocessed input (stage 4 output) and the same knowledge snapshot. It is not independent validation: an error in preprocessing would affect both tools equally.
+- **Optional cross-check with PharmCAT's own pipeline (stage 7b):** PharmCAT's preprocessor and matcher run on the *original* VCF, without our normalisation, QC or BED logic. Diplotype agreement, preferred-phenotype agreement, our own uncertainty and drug-list agreement are reported separately. Under a sensitivity configuration in which PharmCAT assumes reference at every absent position, 17 of 18 GIAB gene calls have identical diplotypes. That configuration is **not** equivalent to our BED-aware inference, and the result is a consistency figure, not an accuracy estimate. Details, possible contributing factors for each difference, and runtime and memory figures (measured on one 2-vCPU VM) are in **[docs/VALIDATION.md](docs/VALIDATION.md)**.
 - **Independent genomes:** HG001 and NA12878 are the **same person**; the table contains four distinct individuals (HG001/NA12878, HG002, HG003, NA19240).
 - **Call-set benchmark** (`pgx benchmark`) measures the quality of the *input variant calls*, not of the star-allele matcher: raw 1000G NA12878 PASS calls against the GIAB HG001 truth set, inside confident regions of the six genes, give precision 0.9986, recall 0.9693 and genotype concordance 1.000 (allele-level matching; hap.py/vcfeval is the standard for full benchmarking).
-- **Not yet done:** validation against independently characterised PGx genotypes (CDC GeT-RM). This is planned for the next release.
+- **Not yet done:** validation against independently characterised PGx genotypes (CDC GeT-RM). This is planned for **v0.2.0**.
 
 ## Quick start
 
@@ -55,7 +56,7 @@ The panel covers CYP2C19, CYP2C9, VKORC1, SLCO1B1, TPMT and NUDT15. **CYP2D6 is 
 # Windows: use WSL2. Full setup, including uv for Python 3.12: docs/TUTORIAL.md section 0
 pip install -c requirements.lock -e ".[dev,api]"
 ./scripts/install_pharmcat.sh          # optional but recommended
-pytest -q                              # 113 tests, offline (incl. PharmCAT concordance)
+pytest -q                              # offline; 8 native end-to-end tests skip unless the optional toolchain is installed
 
 pgx setup                              # gene coordinates from Ensembl
 pgx fetch giab HG002                   # PGx regions + confident BED of a GIAB genome
@@ -66,6 +67,8 @@ open "$(pgx latest HG002)/report.html"     # newest successful run
 
 pgx serve                              # UI + API on http://127.0.0.1:8000
 ```
+
+Optional cross-check with PharmCAT's own pipeline (needs bcftools >= 1.18 and a local GRCh38 FASTA): [tutorial section 9](docs/TUTORIAL.md#9-optional-cross-check-with-pharmcats-own-pipeline). Reproducing the validation set: `python3 scripts/run_validation.py --reference <GRCh38.fa>`.
 
 Docker (non-root, pinned dependencies, checksum-verified PharmCAT): `docker build -t pgx-intelligence . && docker run -p 127.0.0.1:8000:8000 pgx-intelligence`
 
@@ -83,17 +86,21 @@ src/pgx/
   ingestion.py        stage 1        normalization.py   stage 2
   quality.py          stage 3        targets.py         stage 4
   annotation.py       stage 5        interpretation/    stage 6 (matcher, pharmcat, recommendations)
-  evidence.py         stage 7        ai_explainer.py    stage 8
+  evidence.py         stage 7        interpretation/pharmcat_native.py  stage 7b (optional)
+  ai_explainer.py     stage 8
   reporting/          stage 9        api/               stage 10 (FastAPI)
   references.py, sources.py, benchmark.py
 config/               genes.yaml, quality.yaml, pipeline.yaml
 data/references/      pinned PharmCAT knowledge snapshot, gene regions
 data/samples/         HG001 PGx subset (28 KB) for demos
 frontend/             TypeScript UI (src/ -> dist/)
+scripts/              PharmCAT jar + preprocessor installers (SHA-256 pinned), validation runner,
+                      experimental masked-reference builder
+docs/                 TUTORIAL, USE_CASES, ARCHITECTURE, VALIDATION, validation/ (results), examples/
 tests/                unit + offline integration (incl. PharmCAT concordance)
 ```
 
-Each run writes every intermediate file to its own directory, `outputs/<sample>/runs/<run_id>/`, together with a `manifest.json` (stage, status and duration) and a `pipeline.log`, so any stage can be inspected. A small pointer file, `outputs/<sample>/LATEST`, names the newest successful run. It is switched with a single atomic file replace only after a run finishes, so a failed or interrupted run never affects the previous result; `pgx latest <sample>` prints that run's directory. Sample IDs from the VCF are kept for display, while folder names are sanitised and never shared by two different IDs.
+Each run writes every intermediate file to its own directory, `outputs/<sample>/runs/<run_id>/`, together with a `manifest.json` (stage, status, duration and peak memory) and a `pipeline.log`, so any stage can be inspected. A small pointer file, `outputs/<sample>/LATEST`, names the newest successful run. It is switched with a single atomic file replace only after a run finishes, so a failed or interrupted run never affects the previous result; `pgx latest <sample>` prints that run's directory. Sample IDs from the VCF are kept for display, while folder names are sanitised and never shared by two different IDs.
 
 > **The web server is a local demo.** It has no authentication and binds to `127.0.0.1` by default. Don't expose it to a network, and don't upload genomes of real people you are not authorised to process. See [the security model](docs/ARCHITECTURE.md#security-model).
 

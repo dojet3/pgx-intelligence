@@ -1,0 +1,17 @@
+# Pinned optional dependencies for the native PharmCAT cross-check (pip extra [native], Python 3.12).
+# Install with the core lock as constraint:
+#   pip install -c requirements.lock -c requirements-native.lock -e '.[native]'
+# Regenerate with:
+#   uv pip compile pyproject.toml --extra native --python-version 3.12 -c requirements.lock -o requirements-native.lock
+colorama==0.4.6
+    # via pgx-intelligence (pyproject.toml)
+numpy==2.5.5
+    # via pandas
+packaging==26.4
+    # via pgx-intelligence (pyproject.toml)
+pandas==3.1.2
+    # via pgx-intelligence (pyproject.toml)
+python-dateutil==4.0.0
+    # via pandas
+tzdata==2026.6
+    # via python-dateutil

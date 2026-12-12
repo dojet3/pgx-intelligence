@@ -1,0 +1,47 @@
+# Release validation set for scripts/run_validation.py (v0.1.0).
+# Inputs are public reference genomes only. Missing PGx subsets are fetched with `pgx fetch`.
+# Each sample is run in three modes; results go to docs/validation/ (no genomic files).
+release: v0.1.0
+modes:
+  pipeline: []                                         # stages 1-9, PharmCAT on our stage-4 VCF
+  native_default: [--pharmcat-native]                  # + PharmCAT's own pipeline, PharmCAT defaults
+  native_absent_to_ref: [--pharmcat-native, --native-absent-to-ref]   # sensitivity configuration
+samples:
+  - id: HG001
+    vcf: data/samples/HG001_pgx.vcf.gz                 # committed (28 KB)
+    bed: data/references/HG001_GRCh38_v4.2.1_benchmark.bed
+    qc_profile: truth_set
+    fetch: [giab, HG001]
+    source: GIAB NISTv4.2.1 GRCh38 benchmark VCF + BED (NA12878)
+  - id: HG002
+    vcf: data/samples/HG002_giab_pgx.vcf.gz
+    bed: data/references/HG002_GRCh38_v4.2.1_benchmark.bed
+    qc_profile: truth_set
+    fetch: [giab, HG002]
+    source: GIAB NISTv4.2.1 GRCh38 benchmark VCF + BED (NA24385)
+  - id: HG003
+    vcf: data/samples/HG003_giab_pgx.vcf.gz
+    bed: data/references/HG003_GRCh38_v4.2.1_benchmark.bed
+    qc_profile: truth_set
+    fetch: [giab, HG003]
+    source: GIAB NISTv4.2.1 GRCh38 benchmark VCF + BED (NA24149)
+  - id: NA12878
+    vcf: data/samples/NA12878_1kgp_raw_pgx.vcf.gz
+    qc_profile: default
+    fetch: [1kgp, NA12878]
+    source: 1000 Genomes 30x high-coverage raw GATK joint calls (same person as HG001), no callable BED
+  - id: NA19240
+    vcf: data/samples/NA19240_1kgp_raw_pgx.vcf.gz
+    qc_profile: default
+    fetch: [1kgp, NA19240]
+    source: 1000 Genomes 30x high-coverage raw GATK joint calls, no callable BED
+# Performance only (--include-wgs): a whole-genome input exercises stage 1b region subsetting.
+wgs:
+  - id: HG002_WGS
+    vcf: data/samples/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz
+    bed: data/references/HG002_GRCh38_v4.2.1_benchmark.bed
+    qc_profile: truth_set
+    bed_fetch: [giab, HG002]                           # BED only; the VCF comes from url
+    url: https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz
+    sha256: adb4d4a50048aa13353a06b84fcfcbca09a5d17525efaa4cea44f8822e81175c
+    source: GIAB NISTv4.2.1 HG002 whole-genome benchmark VCF (156 MB)

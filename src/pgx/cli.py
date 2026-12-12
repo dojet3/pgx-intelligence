@@ -94,6 +94,13 @@ def analyze(
     max_missing: float = typer.Option(0.5, help="no-call a gene above this fraction of missing positions"),
     qc_profile: str | None = typer.Option(None, "--qc-profile",
                                           help="QC profile from config/quality.yaml: default | truth_set"),
+    pharmcat_native: bool = typer.Option(False, "--pharmcat-native",
+                                         help="also run PharmCAT's own preprocessor + jar on the original VCF"),
+    reference_fasta: Path | None = typer.Option(None, "--reference-fasta",
+                                                help="local GRCh38 FASTA (+ .fai), required by --pharmcat-native"),
+    native_absent_to_ref: bool = typer.Option(False, "--native-absent-to-ref",
+                                              help="sensitivity run: PharmCAT preprocessor --absent-to-ref "
+                                                   "(only for VCFs known to be reference at absent sites)"),
 ) -> None:
     """Run all stages and write report.html + findings.json."""
     from .interpretation.matcher import short_name
@@ -102,7 +109,9 @@ def analyze(
     manifest, findings = run(RunOptions(
         input_vcf=input, sample=sample, output_dir=output, callable_bed=callable_bed,
         annotate=not no_annotation, pharmcat=not no_pharmcat, explain=explain,
-        max_missing_fraction=max_missing, qc_profile=qc_profile))
+        max_missing_fraction=max_missing, qc_profile=qc_profile,
+        pharmcat_native=pharmcat_native, reference_fasta=reference_fasta,
+        native_absent_to_ref=native_absent_to_ref))
     if findings is None:
         typer.echo("Pipeline stopped - see manifest.json")
         raise typer.Exit(1)
@@ -113,6 +122,17 @@ def analyze(
             else f"  [PharmCAT: {', '.join(map(short_name, g.pharmcat_diplotypes or [])) or 'no call'}]")
         dips = " or ".join(short_name(d) for d in g.diplotypes) or "-"
         typer.echo(f"  {g.gene:8} {dips:34} {(g.phenotype or '-'):28} {g.status}{pc}")
+    cc = findings.native_crosscheck
+    if cc is not None:
+        typer.echo("\nNative PharmCAT cross-check (original VCF, PharmCAT preprocessor"
+                   + (", --absent-to-ref" if cc.absent_to_ref else "") + "):")
+        if cc.status != "OK":
+            typer.echo(f"  {cc.status} ({cc.error_kind}): {cc.error}  - the report was still produced")
+        for c in cc.genes:
+            typer.echo(f"  {c.gene:8} diplotype {c.diplotype_verdict:22} preferred phenotype {c.phenotype_agreement:15}"
+                       + (f" possible factors: {'; '.join(c.possible_factors)}" if c.possible_factors else ""))
+        if cc.status == "OK":
+            typer.echo(f"  CPIC drug lists identical: {cc.drug_lists_identical}")
     typer.echo(f"\nRun {manifest.run_id} (published as LATEST for {findings.sample})")
     typer.echo(f"Report: {Path(manifest.run_dir or '') / 'report.html'}")
 

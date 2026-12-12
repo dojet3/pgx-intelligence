@@ -21,7 +21,7 @@ flowchart TD
   KB[(Pinned knowledge<br/>PharmCAT v3.4.0 snapshot)] --> S4 & S6a & S6c
 ```
 
-Each stage is a plain function with typed (Pydantic) inputs and outputs. All stages run in one process with a synchronous orchestrator (`pipeline.py`). Every intermediate file is written to a per-run directory and listed in `manifest.json`; the `LATEST` pointer is switched atomically only after success (`runs.py`). Stage 1b (`subset.py`) cuts the input down to the PGx regions before any heavy work.
+Each stage is a plain function with typed (Pydantic) inputs and outputs. All stages run in one process with a synchronous orchestrator (`pipeline.py`). Every intermediate file is written to a per-run directory and listed in `manifest.json` together with its duration and peak memory (`seconds`, `max_rss_mb`); the `LATEST` pointer is switched atomically only after success (`runs.py`). Stage 1b (`subset.py`) cuts the input down to the PGx regions before any heavy work.
 
 - **Why not microservices or a queue?** One sample takes under a minute, and the bottleneck is remote I/O, not CPU. Distributing it would add operational cost without solving a real problem.
 - **How would it scale?** The stage boundaries are already the seams. You would shard by sample (or chromosome), move the job runner to a queue (Celery or a workflow engine such as Nextflow), replace remote FASTA reads with a local cached reference and replace VEP REST with a local VEP cache. For cohorts, per-sample `findings.json` files can be flattened into Parquet or DuckDB.
@@ -82,6 +82,24 @@ QC distinguishes three outcomes: `PASS`, a concrete failure (`LOW_GQ`, `FILTERED
 - **PharmCAT 3.4.0** runs on the *identical* PharmCAT-ready VCF produced by stage 4, including phase. Any disagreement therefore comes from the algorithms, not the input, and it is written to `findings.conflicts`. Three things are compared: diplotypes; phenotype and activity score **per diplotype** reported by both tools; and the list of CPIC drugs with a matched recommendation. A difference in drug lists is reported together with the genes the pipeline left unresolved, as a *possible* explanation; causality is not claimed.
 - **Deliberate difference:** above `--max-missing` (50%) unknown positions, our matcher returns a no-call, whereas PharmCAT reports `*1`. This is the conservative choice for research data without a callable BED.
 
+### 4b. An independent run of PharmCAT's own pipeline (optional)
+
+Agreement in stage 6 cannot catch errors in normalisation, QC or reference inference, because
+PharmCAT receives our stage-4 VCF. Stage 7b (`--pharmcat-native`) therefore runs PharmCAT's own
+preprocessor on the original input VCF and compares the result gene by gene. Diplotype agreement,
+preferred-phenotype agreement (set-based), our own uncertainty and drug-list agreement are reported separately.
+Differences come with *possible contributing factors* derived from the data (absent positions, BED
+inference, QC rejections, the missing-fraction policy). These are not demonstrated causes. The comparison is
+reported only and never changes our calls.
+
+The stage is isolated. Every problem becomes `status` SKIPPED (requirements not met) or FAILED with a
+typed `error_kind` (`reference_index`, `startup`, `timeout`, `tool_error`, `missing_output`,
+`malformed_output`, `internal`), and the run and its report continue. An execution failure carries no
+gene results, so it can never look like a biological no-call. Error text is stripped of absolute paths. The
+preprocessor and positions file are SHA-256 pinned like the jar. bcftools and bgzip >= 1.18 and a valid
+FASTA index (`.fai`, plus `.gzi` for bgzip, with all required contigs) are checked before running.
+Results: [VALIDATION.md](VALIDATION.md).
+
 ### 5. VEP consequence ≠ pharmacogenomic function
 rs4244285 (CYP2C19\*2) is a *synonymous* variant (p.Pro227=) according to VEP. It is nevertheless a no-function allele, because it creates a cryptic splice site. The report shows both views side by side, and allele function always comes from the allele definitions.
 
@@ -111,6 +129,9 @@ The web server (`pgx serve`) is a **local, single-user demo**, not a multi-user 
 - **Job lifecycle:** every API failure after a job is created, including I/O errors, cancelled requests and a worker that cannot start, marks the job `failed` and deletes its upload, so failures cannot fill the job queue.
 
 ## Known limitations
+
+- **Candidate caps.** Our matcher enumerates at most 200,000 compatible diplotype pairs per gene. Reaching the cap marks the phenotype `PARTIAL`, never resolved. The native cross-check lists at most 20 PharmCAT candidates per gene (`native_count` keeps the total).
+- **Memory figures.** `manifest.json → max_rss_mb` is the process's *cumulative* peak (`ru_maxrss`) up to the end of each stage, not a per-stage value, and it excludes child processes such as the PharmCAT JVM.
 - **No CYP2D6.** Supporting it would need copy-number and structural-variant calling from BAM/CRAM (e.g. Cyrius, StellarPGx, Aldy).
 - **Unphased input** is resolved by scoring, so phase ambiguity is reported rather than solved. Read-backed phasing (WhatsHap) or long reads would resolve it.
 - **Simple benchmarking.** `pgx benchmark` compares alleles after normalisation. Haplotype-aware tools (hap.py, vcfeval) are the standard for full benchmarking.
