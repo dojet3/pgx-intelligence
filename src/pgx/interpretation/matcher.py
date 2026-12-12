@@ -3,15 +3,20 @@ of the idea behind PharmCAT's Named Allele Matcher).
 
 Algorithm
 1. Build the sample's genotype at every definition position (stage 4 calls).
-2. Unphased VCF: enumerate every way to split the heterozygous positions into two
-   haplotypes (2^(h-1) phasings; the first het is fixed to avoid mirror duplicates).
+2. Group heterozygous positions into phase blocks: positions phased together (same
+   FORMAT/PS, or phased without PS = one chromosome-wide block) keep their known
+   relative orientation; every unphased het is its own block. Enumerate only the
+   2^(b-1) orientations of the b blocks (first block fixed to avoid mirror
+   duplicates). Fully phased input therefore yields exactly one phasing, and a
+   diplotype that contradicts the known phase is never produced.
 3. Match each haplotype against every named allele. Allele semantics follow the
    PharmVar/CPIC tables: a blank (null) cell means "reference genome base".
    Missing positions act as wildcards but are recorded.
 4. Score = number of specified, *observed* definition positions of each allele
    (missing positions are dropped from all definitions, as in PharmCAT). Highest-scoring
    diplotypes win; other valid phasings are kept as alternatives so phase uncertainty
-   is visible.
+   is visible. The score is a ranking HEURISTIC (prefer the most specific explanation),
+   not a probability: it says nothing about how likely each diplotype is.
 5. Phenotype from the CPIC diplotype table (function or activity score).
 """
 from __future__ import annotations
@@ -45,9 +50,29 @@ class Diplotype(BaseModel):
 class GeneResult(BaseModel):
     gene: str
     status: str                     # CALLED | CALLED_WITH_MISSING | AMBIGUOUS | NO_CALL
+    # Resolution is reported at two levels, because several diplotypes can share one phenotype.
+    # diplotype_resolution: UNIQUE | MULTIPLE | NONE (top-ranked candidates; ranking is heuristic,
+    #   so UNIQUE means "one best explanation", not proof of biological uniqueness)
+    # phenotype_resolution:
+    # Candidate identification is separate from ranking: every diplotype COMPATIBLE with the
+    # genotypes (any phasing, any allele consistent with missing data) is evaluated, while the
+    # heuristic ranking only chooses the preferred diplotype(s).
+    #   UNIQUE   every compatible diplotype has the same phenotype, activity score and lookup key
+    #   PARTIAL  the preferred diplotypes agree, but some compatible (lower-ranked) diplotype
+    #            implies a different outcome, or a preferred one has no CPIC phenotype
+    #   MULTIPLE the preferred (top-ranked) diplotypes themselves imply different outcomes
+    #   UNKNOWN  no candidate has a CPIC phenotype
+    #   NONE     no call
+    diplotype_resolution: str = "NONE"
+    phenotype_resolution: str = "NONE"
+    ranking: str = "highest number of observed defining positions (heuristic, not a probability)"
+    activity_scores: list[str] = Field(default_factory=list)       # every score among preferred
+    compatible_diplotypes: int = 0                                  # all, before ranking
+    competing_outcomes: list[str] = Field(default_factory=list)     # compatible, different outcome
     diplotypes: list[Diplotype] = Field(default_factory=list)
     alternatives: list[str] = Field(default_factory=list)
     heterozygous_positions: int = 0
+    phase_blocks: int = 0           # independent orientation choices that were enumerated
     missing_positions: list[int] = Field(default_factory=list)
     alleles_not_excluded: list[str] = Field(default_factory=list)
     messages: list[str] = Field(default_factory=list)
@@ -89,6 +114,15 @@ class GeneDefinition:
         self.order = {a["name"]: i for i, a in enumerate(translation["namedAlleles"])}
 
     def best_matches(self, hap: dict[int, str | None]) -> list[tuple[str, int]]:
+        """The highest-scoring compatible alleles (the heuristic RANKING)."""
+        hits = self.matches(hap)
+        if not hits:
+            return []
+        top = max(s for _, s in hits)
+        return [(n, s) for n, s in hits if s == top]
+
+    def matches(self, hap: dict[int, str | None]) -> list[tuple[str, int]]:
+        """Every allele COMPATIBLE with the haplotype, with its score (no ranking applied)."""
         hits = []
         observed = {p for p, obs in hap.items() if obs is not None}
         for name, expected, _, defining, is_ref in self.alleles:
@@ -97,10 +131,17 @@ class GeneDefinition:
                 # so they neither help nor hurt the score.
                 score = len((set(self.positions) if is_ref else defining) & observed)
                 hits.append((name, score))
-        if not hits:
-            return []
-        top = max(s for _, s in hits)
-        return [(n, s) for n, s in hits if s == top]
+        return hits
+
+    def outcome(self, a: str, b: str) -> tuple[str | None, str | None, str | None]:
+        """(phenotype, activity score, CPIC lookup key) of a diplotype."""
+        if self.phenotype is None:                   # single-SNP gene (VKORC1): genotype is the outcome
+            name = f"{a}/{b}"
+            return short_name(name), None, name
+        row = self.lookup(a, b)
+        if not row:
+            return None, None, None
+        return row.get("phenotype"), row.get("activityScore"), row.get("lookupkey")
 
     def function(self, allele: str) -> str | None:
         return (self.phenotype or {}).get("haplotypes", {}).get(allele)
@@ -124,23 +165,33 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
                max_missing_fraction: float = MAX_MISSING_FRACTION) -> GeneResult:
     res = GeneResult(gene=defn.gene, status="NO_CALL")
     genotype: dict[int, list[str] | None] = {}
+    block_of: dict[int, str] = {}
     for c in targets.calls:
         genotype[c.position] = c.alleles if c.source in CALLED and c.alleles else None
         if c.source not in CALLED:
             res.missing_positions.append(c.position)
+        elif c.alleles and c.alleles[0] != c.alleles[1]:
+            # same block = known relative orientation; unphased hets are their own block
+            block_of[c.position] = (f"ps:{c.phase_set}" if c.phased and c.phase_set is not None
+                                    else "ps:chromosome" if c.phased else f"unphased:{c.position}")
 
     hets = [p for p, g in genotype.items() if g and g[0] != g[1]]
     res.heterozygous_positions = len(hets)
+    blocks = list(dict.fromkeys(block_of[p] for p in hets))
+    res.phase_blocks = len(blocks)
     if len(res.missing_positions) > max_missing_fraction * len(defn.positions):
         res.messages.append(f"{len(res.missing_positions)}/{len(defn.positions)} positions "
                             "missing - too little data to call this gene")
         return res
-    if len(hets) > MAX_HETS:
-        res.messages.append(f"{len(hets)} heterozygous positions - phasing search too large")
+    if len(blocks) > MAX_HETS:
+        res.messages.append(f"{len(blocks)} independent phase blocks - phasing search too large")
         return res
 
-    candidates: dict[tuple[str, str], int] = {}
-    flips = [()] if not hets else [(0,) + rest for rest in itertools.product((0, 1), repeat=len(hets) - 1)]
+    candidates: dict[tuple[str, str], int] = {}          # ranked: best allele per haplotype
+    compatible: dict[tuple[str, str], int] = {}          # every allele pair consistent with the data
+    max_pairs = 200_000
+    truncated = False
+    flips = [()] if not blocks else [(0,) + rest for rest in itertools.product((0, 1), repeat=len(blocks) - 1)]
     for flip in flips:
         h1: dict[int, str | None] = {}
         h2: dict[int, str | None] = {}
@@ -148,15 +199,22 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
             if g is None:
                 h1[p] = h2[p] = None
             elif p in hets:
-                i = flip[hets.index(p)]
+                i = flip[blocks.index(block_of[p])]      # whole block flips together
                 h1[p], h2[p] = g[i], g[1 - i]
             else:
                 h1[p] = h2[p] = g[0]
-        m1, m2 = defn.best_matches(h1), defn.best_matches(h2)
-        for (a, s1), (b, s2) in itertools.product(m1, m2):
-            a, b = defn.suballeles.get(a, a), defn.suballeles.get(b, b)
-            pair = _sort_pair(defn, a, b)
-            candidates[pair] = max(candidates.get(pair, 0), s1 + s2)
+        all1, all2 = defn.matches(h1), defn.matches(h2)
+        if not all1 or not all2:
+            continue
+        top1, top2 = max(s for _, s in all1), max(s for _, s in all2)
+        if len(compatible) + len(all1) * len(all2) > max_pairs:
+            truncated = True
+        for (a, s1), (b, s2) in itertools.product(all1, all2):
+            pair = _sort_pair(defn, defn.suballeles.get(a, a), defn.suballeles.get(b, b))
+            if not truncated:
+                compatible[pair] = max(compatible.get(pair, 0), s1 + s2)
+            if s1 == top1 and s2 == top2:
+                candidates[pair] = max(candidates.get(pair, 0), s1 + s2)
 
     if not candidates:
         res.messages.append("No combination of known alleles explains the observed genotypes "
@@ -189,6 +247,42 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
                                        if not is_ref and defining & missing} - called)
 
     phenotypes = {d.phenotype for d in res.diplotypes}
+    known = {p for p in phenotypes if p}
+    res.activity_scores = sorted({d.activity_score for d in res.diplotypes if d.activity_score})
+    preferred = {(d.phenotype, d.activity_score, d.lookup_key) for d in res.diplotypes}
+
+    # diplotype-level uncertainty: outcomes of every compatible candidate, not only the preferred
+    res.compatible_diplotypes = len(compatible)
+    competing: dict[tuple, str] = {}
+    for (a, b), _score in sorted(compatible.items(), key=lambda kv: -kv[1]):
+        oc = defn.outcome(a, b)
+        if oc not in preferred and oc not in competing:
+            ph, act, _ = oc
+            competing[oc] = f"{a}/{b} -> {ph or 'no CPIC phenotype'}" + (f" (AS {act})" if act else "")
+    res.competing_outcomes = list(competing.values())
+
+    res.diplotype_resolution = "UNIQUE" if len(res.diplotypes) == 1 else "MULTIPLE"
+    if not known:
+        res.phenotype_resolution = "UNKNOWN"
+    elif len(preferred) > 1:
+        res.phenotype_resolution = "MULTIPLE"
+    elif None in phenotypes or competing or truncated:
+        res.phenotype_resolution = "PARTIAL"
+    else:
+        res.phenotype_resolution = "UNIQUE"
+    if res.phenotype_resolution == "PARTIAL":
+        if None in phenotypes:
+            why = "some preferred diplotypes have no CPIC phenotype"
+        elif truncated:
+            why = "too many compatible diplotypes to evaluate exhaustively"
+        else:
+            why = (f"{len(competing)} compatible lower-ranked diplotype(s) imply a different outcome: "
+                   + "; ".join(res.competing_outcomes[:4]))
+        res.messages.append(f"Phenotype only partially resolved: {why}")
+    elif res.phenotype_resolution == "UNKNOWN":
+        res.messages.append("No CPIC phenotype is assigned to the candidate diplotype(s)")
+    if len(res.activity_scores) > 1:
+        res.messages.append(f"Candidates differ in activity score: {', '.join(res.activity_scores)}")
     if len(phenotypes) > 1:
         res.status = "AMBIGUOUS"
         res.messages.append("Top-scoring diplotypes imply different phenotypes")
@@ -198,7 +292,9 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
                             f"{len(res.alleles_not_excluded)} alleles could not be excluded")
     else:
         res.status = "CALLED"
+    if res.diplotype_resolution == "MULTIPLE" and res.phenotype_resolution == "UNIQUE":
+        res.messages.append(f"{len(res.diplotypes)} diplotypes remain; they all imply the same phenotype")
     if res.alternatives:
-        res.messages.append("Unphased data: other phasings give lower-scoring diplotypes "
+        res.messages.append("Phase not fully known: other orientations give lower-scoring diplotypes "
                             "(listed as alternatives)")
     return res

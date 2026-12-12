@@ -8,7 +8,8 @@ All results below were produced by this repository (PharmCAT knowledge v3.4.0, E
 
 ```bash
 pgx fetch giab HG001
-pgx analyze -i data/samples/HG001_giab_pgx.vcf.gz -b data/references/HG001_GRCh38_v4.2.1_benchmark.bed
+pgx analyze -i data/samples/HG001_giab_pgx.vcf.gz -b data/references/HG001_GRCh38_v4.2.1_benchmark.bed \
+            --qc-profile truth_set
 ```
 
 | Gene | Diplotype | Phenotype | PharmCAT |
@@ -53,9 +54,10 @@ Without a BED, a variant-only VCF can't tell "reference" from "not sequenced". O
 
 ```bash
 pgx fetch giab HG002 && pgx analyze -i data/samples/HG002_giab_pgx.vcf.gz \
-  -b data/references/HG002_GRCh38_v4.2.1_benchmark.bed
+  -b data/references/HG002_GRCh38_v4.2.1_benchmark.bed --qc-profile truth_set
 ```
 The results are CYP2C19 \*1/\*1, CYP2C9 \*1/\*1, **VKORC1 T/T**, SLCO1B1 \*1/\*1, TPMT \*1/\*1 and NUDT15 \*1/\*1, with **6/6 agreeing with PharmCAT**. This run was started from the web UI ("Public genome", GIAB, HG002).
+For both HG002 and HG003, SLCO1B1 is \*1/\*1 but its phenotype is reported as **partially resolved**: one defining position lies outside the GIAB confident regions, so \*45, an allele with a different function, cannot be excluded. The statin recommendations are therefore marked *provisional* in the report, although the CPIC drug list still matches PharmCAT's.
 His father **HG003** gives CYP2C19 \*1/\*17 (**Rapid Metabolizer**), CYP2C9 \*1/\*1, VKORC1 T/T, SLCO1B1 \*1/\*1, TPMT \*1/\*1 and NUDT15 \*1/\*1, again **6/6 agreeing with PharmCAT**. The two results are consistent with Mendelian inheritance: VKORC1 T/T in both, and \*17 not passed on.
 
 ## 4. Population diversity: NA19240 (Yoruba, 1000 Genomes)
@@ -71,7 +73,7 @@ pgx fetch 1kgp NA19240 && pgx analyze -i data/samples/NA19240_1kgp_raw_pgx.vcf.g
 | SLCO1B1 | **AMBIGUOUS**: 6 diplotypes from \*37, \*42 and \*52 (Normal Function or Indeterminate) | same 6 diplotypes |
 | CYP2C9, TPMT, NUDT15 | no call (no callable BED) | \*1/\*1 |
 
-The SLCO1B1 result shows honest uncertainty. The data are unphased and several alleles share defining variants, so the pipeline reports every top-scoring diplotype and labels the gene `AMBIGUOUS`, because the candidate phenotypes differ. It does not pick one.
+The report states the two levels separately: *diplotype resolution: multiple*, *phenotype resolution: multiple*. PharmCAT returns the same six diplotypes with the same phenotypes. The SLCO1B1 result shows honest uncertainty. The data are unphased and several alleles share defining variants, so the pipeline reports every top-scoring diplotype and labels the gene `AMBIGUOUS`, because the candidate phenotypes differ. It does not pick one.
 
 ## 5. Bring your own VCF (UI or API)
 

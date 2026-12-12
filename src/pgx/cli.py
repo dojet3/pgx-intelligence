@@ -71,7 +71,7 @@ def fetch(
             r = requests.get(bed_url, timeout=300, verify=os.getenv("CURL_CA_BUNDLE", True))
             r.raise_for_status()
             bed.write_bytes(r.content)
-        typer.echo(f"VCF: {out}\nBED: {bed}\nNext: pgx analyze -i {out} -b {bed}")
+        typer.echo(f"VCF: {out}\nBED: {bed}\nNext: pgx analyze -i {out} -b {bed} --qc-profile truth_set")
     elif source == "1kgp":
         out = extract_regions(KGP_RAW, regions, out_dir / f"{sample}_1kgp_raw_pgx.vcf.gz", sample=sample)
         typer.echo(f"VCF: {out}  (joint-called, VQSR filters kept; no confident BED)\n"
@@ -92,6 +92,8 @@ def analyze(
     no_pharmcat: bool = typer.Option(False, "--no-pharmcat", help="skip PharmCAT comparison"),
     explain: str = typer.Option("template", help="template | llm | none"),
     max_missing: float = typer.Option(0.5, help="no-call a gene above this fraction of missing positions"),
+    qc_profile: str | None = typer.Option(None, "--qc-profile",
+                                          help="QC profile from config/quality.yaml: default | truth_set"),
 ) -> None:
     """Run all stages and write report.html + findings.json."""
     from .interpretation.matcher import short_name
@@ -100,7 +102,7 @@ def analyze(
     manifest, findings = run(RunOptions(
         input_vcf=input, sample=sample, output_dir=output, callable_bed=callable_bed,
         annotate=not no_annotation, pharmcat=not no_pharmcat, explain=explain,
-        max_missing_fraction=max_missing))
+        max_missing_fraction=max_missing, qc_profile=qc_profile))
     if findings is None:
         typer.echo("Pipeline stopped - see manifest.json")
         raise typer.Exit(1)

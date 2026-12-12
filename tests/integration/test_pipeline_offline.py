@@ -74,8 +74,14 @@ def test_guidance_and_report(run):
 
 @pytest.mark.skipif(find_jar() is None or shutil.which("java") is None, reason="PharmCAT not installed")
 def test_concordance_with_pharmcat(run):
-    out, _, results = run
+    out, targets, results = run
     pc = run_pharmcat(out / "pgx_targets.vcf.gz", out / "pharmcat", GENES)
     assert pc.error is None
     for g in GENES:
         assert set(pc.calls[g].diplotypes) == {d.name for d in results[g].diplotypes}, g
+    # beyond diplotypes: phenotypes, activity scores and the CPIC drug list must agree too
+    gd = lookup(KB / "cpic_guidance.json", results)
+    f = integrate("HG001", targets, results, {}, pc, gd, {}, {})
+    assert not f.conflicts
+    assert all(g.phenotype_concordant_with_pharmcat in (True, None) for g in f.genes)
+    assert f.guidance_comparison["concordant"] and f.guidance_comparison["both"] >= 30

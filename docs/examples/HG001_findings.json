@@ -1,14 +1,14 @@
 {
   "sample": "HG001",
   "storage_id": "HG001",
-  "generated_at": "2026-12-11T19:05:49+00:00",
+  "generated_at": "2026-12-12T10:16:54+00:00",
   "pipeline_version": "0.1.0",
   "research_only": true,
   "provenance": {
     "genome_build": "GRCh38",
     "reference_fasta": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa",
     "input_vcf": "HG001_pgx.vcf.gz",
-    "run_id": "20261211T190355Z-2c6430",
+    "run_id": "20261212T101618Z-0937e5",
     "callable_bed": "HG001_GRCh38_v4.2.1_benchmark.bed",
     "pharmcat_knowledge": "v3.4.0 (41f21b7188)",
     "pharmcat_data_version": "2026-07-13-11-40",
@@ -16,12 +16,16 @@
     "ensembl_release": "[116]",
     "bcftools": "1.24 (pysam)+htslib-1.24",
     "qc_config": {
+      "profile": "truth_set",
       "require_pass_filter": true,
       "min_qual": 30.0,
       "min_depth": 10,
       "min_genotype_quality": 20,
       "ab_min": 0.25,
-      "ab_max": 0.75
+      "ab_max": 0.75,
+      "required_metrics": [],
+      "require_qual": false,
+      "missing_filter_is_unknown": false
     }
   },
   "quality": {
@@ -103,6 +107,7 @@
     },
     "qc": {
       "records": 771,
+      "ref_blocks": 0,
       "status_counts": {
         "PASS": 771
       },
@@ -115,6 +120,7 @@
       "hom_alt": 171,
       "het_hom_ratio": 3.427,
       "call_rate": 1.0,
+      "qc_pass_rate": 1.0,
       "notes": [
         "Ti/Tv and het/hom are computed on a few hundred kb of targeted genes; genome-wide expectations (Ti/Tv ~2.0-2.1 for WGS) do not apply directly."
       ],
@@ -130,6 +136,9 @@
       ],
       "phenotype": "Intermediate Metabolizer",
       "activity_score": null,
+      "activity_scores": [],
+      "competing_outcomes": [],
+      "compatible_diplotypes": 1,
       "allele_functions": {
         "*1": "Normal function",
         "*2": "No function"
@@ -143,6 +152,7 @@
             "A",
             "G"
           ],
+          "alt": "G",
           "source": "OBSERVED",
           "consequence": "intron_variant",
           "hgvsp": null,
@@ -156,6 +166,7 @@
             "G",
             "A"
           ],
+          "alt": "A",
           "source": "OBSERVED",
           "consequence": "synonymous_variant",
           "hgvsp": "ENSP00000360372.3:p.Pro227=",
@@ -169,6 +180,7 @@
             "G",
             "G"
           ],
+          "alt": "G",
           "source": "OBSERVED",
           "consequence": "missense_variant",
           "hgvsp": "ENSP00000360372.3:p.Ile331Val",
@@ -182,15 +194,23 @@
         "REF_CALL": 0,
         "INFERRED_REF": 32,
         "FAILED_QC": 0,
+        "UNVERIFIED": 0,
         "AMBIGUOUS": 0,
         "MISSING": 0
       },
       "alleles_not_excluded": [],
       "messages": [],
+      "diplotype_resolution": "UNIQUE",
+      "phenotype_resolution": "UNIQUE",
       "pharmcat_diplotypes": [
         "*1/*2"
       ],
-      "concordant_with_pharmcat": true
+      "pharmcat_phenotypes": [
+        "Intermediate Metabolizer"
+      ],
+      "pharmcat_activity_scores": [],
+      "concordant_with_pharmcat": true,
+      "phenotype_concordant_with_pharmcat": true
     },
     {
       "gene": "CYP2C9",
@@ -200,6 +220,11 @@
       ],
       "phenotype": "Intermediate Metabolizer",
       "activity_score": "1.5",
+      "activity_scores": [
+        "1.5"
+      ],
+      "competing_outcomes": [],
+      "compatible_diplotypes": 1,
       "allele_functions": {
         "*1": "1.0",
         "*2": "0.5"
@@ -213,6 +238,7 @@
             "C",
             "T"
           ],
+          "alt": "T",
           "source": "OBSERVED",
           "consequence": "missense_variant",
           "hgvsp": "ENSP00000260682.6:p.Arg144Cys",
@@ -226,15 +252,25 @@
         "REF_CALL": 0,
         "INFERRED_REF": 87,
         "FAILED_QC": 0,
+        "UNVERIFIED": 0,
         "AMBIGUOUS": 0,
         "MISSING": 0
       },
       "alleles_not_excluded": [],
       "messages": [],
+      "diplotype_resolution": "UNIQUE",
+      "phenotype_resolution": "UNIQUE",
       "pharmcat_diplotypes": [
         "*1/*2"
       ],
-      "concordant_with_pharmcat": true
+      "pharmcat_phenotypes": [
+        "Intermediate Metabolizer"
+      ],
+      "pharmcat_activity_scores": [
+        "1.5"
+      ],
+      "concordant_with_pharmcat": true,
+      "phenotype_concordant_with_pharmcat": true
     },
     {
       "gene": "VKORC1",
@@ -244,6 +280,9 @@
       ],
       "phenotype": "rs9923231 C/T",
       "activity_score": null,
+      "activity_scores": [],
+      "competing_outcomes": [],
+      "compatible_diplotypes": 1,
       "allele_functions": {
         "rs9923231 reference (C)": null,
         "rs9923231 variant (T)": null
@@ -257,6 +296,7 @@
             "C",
             "T"
           ],
+          "alt": "T",
           "source": "OBSERVED",
           "consequence": "upstream_gene_variant",
           "hgvsp": null,
@@ -270,15 +310,21 @@
         "REF_CALL": 0,
         "INFERRED_REF": 0,
         "FAILED_QC": 0,
+        "UNVERIFIED": 0,
         "AMBIGUOUS": 0,
         "MISSING": 0
       },
       "alleles_not_excluded": [],
       "messages": [],
+      "diplotype_resolution": "UNIQUE",
+      "phenotype_resolution": "UNIQUE",
       "pharmcat_diplotypes": [
         "rs9923231 reference (C)/rs9923231 variant (T)"
       ],
-      "concordant_with_pharmcat": true
+      "pharmcat_phenotypes": [],
+      "pharmcat_activity_scores": [],
+      "concordant_with_pharmcat": true,
+      "phenotype_concordant_with_pharmcat": null
     },
     {
       "gene": "SLCO1B1",
@@ -289,6 +335,11 @@
       ],
       "phenotype": "Decreased Function",
       "activity_score": null,
+      "activity_scores": [],
+      "competing_outcomes": [
+        "*15/*45 -> Poor Function"
+      ],
+      "compatible_diplotypes": 5,
       "allele_functions": {
         "*1": "Normal function",
         "*15": "No function",
@@ -305,6 +356,7 @@
             "A",
             "G"
           ],
+          "alt": "G",
           "source": "OBSERVED",
           "consequence": "missense_variant",
           "hgvsp": "ENSP00000256958.2:p.Asn130Asp",
@@ -318,6 +370,7 @@
             "T",
             "C"
           ],
+          "alt": "C",
           "source": "OBSERVED",
           "consequence": "missense_variant",
           "hgvsp": "ENSP00000256958.2:p.Val174Ala",
@@ -331,19 +384,28 @@
         "REF_CALL": 0,
         "INFERRED_REF": 32,
         "FAILED_QC": 0,
+        "UNVERIFIED": 0,
         "AMBIGUOUS": 0,
         "MISSING": 1
       },
       "alleles_not_excluded": [],
       "messages": [
+        "Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -> Poor Function",
         "1 definition positions not called; 0 alleles could not be excluded",
-        "Unphased data: other phasings give lower-scoring diplotypes (listed as alternatives)"
+        "Phase not fully known: other orientations give lower-scoring diplotypes (listed as alternatives)"
       ],
+      "diplotype_resolution": "MULTIPLE",
+      "phenotype_resolution": "PARTIAL",
       "pharmcat_diplotypes": [
         "*1/*15",
         "*1/*45"
       ],
-      "concordant_with_pharmcat": true
+      "pharmcat_phenotypes": [
+        "Decreased Function"
+      ],
+      "pharmcat_activity_scores": [],
+      "concordant_with_pharmcat": true,
+      "phenotype_concordant_with_pharmcat": true
     },
     {
       "gene": "TPMT",
@@ -353,6 +415,9 @@
       ],
       "phenotype": "Normal Metabolizer",
       "activity_score": null,
+      "activity_scores": [],
+      "competing_outcomes": [],
+      "compatible_diplotypes": 1,
       "allele_functions": {
         "*1": "Normal function"
       },
@@ -364,15 +429,23 @@
         "REF_CALL": 0,
         "INFERRED_REF": 45,
         "FAILED_QC": 0,
+        "UNVERIFIED": 0,
         "AMBIGUOUS": 0,
         "MISSING": 0
       },
       "alleles_not_excluded": [],
       "messages": [],
+      "diplotype_resolution": "UNIQUE",
+      "phenotype_resolution": "UNIQUE",
       "pharmcat_diplotypes": [
         "*1/*1"
       ],
-      "concordant_with_pharmcat": true
+      "pharmcat_phenotypes": [
+        "Normal Metabolizer"
+      ],
+      "pharmcat_activity_scores": [],
+      "concordant_with_pharmcat": true,
+      "phenotype_concordant_with_pharmcat": true
     },
     {
       "gene": "NUDT15",
@@ -382,6 +455,9 @@
       ],
       "phenotype": "Normal Metabolizer",
       "activity_score": null,
+      "activity_scores": [],
+      "competing_outcomes": [],
+      "compatible_diplotypes": 1,
       "allele_functions": {
         "*1": "Normal function"
       },
@@ -393,15 +469,23 @@
         "REF_CALL": 0,
         "INFERRED_REF": 20,
         "FAILED_QC": 0,
+        "UNVERIFIED": 0,
         "AMBIGUOUS": 0,
         "MISSING": 0
       },
       "alleles_not_excluded": [],
       "messages": [],
+      "diplotype_resolution": "UNIQUE",
+      "phenotype_resolution": "UNIQUE",
       "pharmcat_diplotypes": [
         "*1/*1"
       ],
-      "concordant_with_pharmcat": true
+      "pharmcat_phenotypes": [
+        "Normal Metabolizer"
+      ],
+      "pharmcat_activity_scores": [],
+      "concordant_with_pharmcat": true,
+      "phenotype_concordant_with_pharmcat": true
     }
   ],
   "drug_guidance": {
@@ -432,7 +516,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium guideline for CYP2D6 and CYP2C19 genotypes and dosing of tricyclic antidepressants.",
             "year": 2013
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "atorvastatin",
@@ -453,7 +539,9 @@
             "title": "The Clinical Pharmacogenetics Implementation Consortium Guideline for SLCO1B1, ABCG2, and CYP2C9 genotypes and Statin-Associated Musculoskeletal Symptoms.",
             "year": 2022
           }
-        ]
+        ],
+        "provisional": true,
+        "provisional_reason": "SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -> Poor Function"
       },
       {
         "drug": "azathioprine",
@@ -486,7 +574,9 @@
             "title": "Clinical pharmacogenetics implementation consortium guidelines for thiopurine methyltransferase genotype and thiopurine dosing: 2013 update.",
             "year": 2013
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "flurbiprofen",
@@ -507,7 +597,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium Guideline (CPIC) for CYP2C9 and Nonsteroidal Anti-Inflammatory Drugs.",
             "year": 2020
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "ibuprofen",
@@ -528,7 +620,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium Guideline (CPIC) for CYP2C9 and Nonsteroidal Anti-Inflammatory Drugs.",
             "year": 2020
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "lornoxicam",
@@ -549,7 +643,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium Guideline (CPIC) for CYP2C9 and Nonsteroidal Anti-Inflammatory Drugs.",
             "year": 2020
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "celecoxib",
@@ -570,7 +666,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium Guideline (CPIC) for CYP2C9 and Nonsteroidal Anti-Inflammatory Drugs.",
             "year": 2020
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "citalopram",
@@ -596,7 +694,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2D6 and CYP2C19 Genotypes and Dosing of Selective Serotonin Reuptake Inhibitors.",
             "year": 2015
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "escitalopram",
@@ -622,7 +722,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2D6 and CYP2C19 Genotypes and Dosing of Selective Serotonin Reuptake Inhibitors.",
             "year": 2015
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "clomipramine",
@@ -650,7 +752,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium guideline for CYP2D6 and CYP2C19 genotypes and dosing of tricyclic antidepressants.",
             "year": 2013
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "clopidogrel",
@@ -681,7 +785,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium guidelines for cytochrome P450-2C19 (CYP2C19) genotype and clopidogrel therapy.",
             "year": 2011
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "clopidogrel",
@@ -712,7 +818,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium guidelines for cytochrome P450-2C19 (CYP2C19) genotype and clopidogrel therapy.",
             "year": 2011
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "clopidogrel",
@@ -743,7 +851,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium guidelines for cytochrome P450-2C19 (CYP2C19) genotype and clopidogrel therapy.",
             "year": 2011
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "dexlansoprazole",
@@ -764,7 +874,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2C19 and Proton Pump Inhibitor Dosing.",
             "year": 2021
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "doxepin",
@@ -792,7 +904,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium guideline for CYP2D6 and CYP2C19 genotypes and dosing of tricyclic antidepressants.",
             "year": 2013
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "fluvastatin",
@@ -815,7 +929,9 @@
             "title": "The Clinical Pharmacogenetics Implementation Consortium Guideline for SLCO1B1, ABCG2, and CYP2C9 genotypes and Statin-Associated Musculoskeletal Symptoms.",
             "year": 2022
           }
-        ]
+        ],
+        "provisional": true,
+        "provisional_reason": "SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -> Poor Function"
       },
       {
         "drug": "fosphenytoin",
@@ -843,7 +959,9 @@
             "title": "Clinical pharmacogenetics implementation consortium guidelines for CYP2C9 and HLA-B genotypes and phenytoin dosing.",
             "year": 2014
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "fosphenytoin",
@@ -871,7 +989,9 @@
             "title": "Clinical pharmacogenetics implementation consortium guidelines for CYP2C9 and HLA-B genotypes and phenytoin dosing.",
             "year": 2014
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "phenytoin",
@@ -899,7 +1019,9 @@
             "title": "Clinical pharmacogenetics implementation consortium guidelines for CYP2C9 and HLA-B genotypes and phenytoin dosing.",
             "year": 2014
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "phenytoin",
@@ -927,7 +1049,9 @@
             "title": "Clinical pharmacogenetics implementation consortium guidelines for CYP2C9 and HLA-B genotypes and phenytoin dosing.",
             "year": 2014
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "imipramine",
@@ -955,7 +1079,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium guideline for CYP2D6 and CYP2C19 genotypes and dosing of tricyclic antidepressants.",
             "year": 2013
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "lansoprazole",
@@ -976,7 +1102,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2C19 and Proton Pump Inhibitor Dosing.",
             "year": 2021
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "omeprazole",
@@ -997,7 +1125,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2C19 and Proton Pump Inhibitor Dosing.",
             "year": 2021
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "pantoprazole",
@@ -1018,7 +1148,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2C19 and Proton Pump Inhibitor Dosing.",
             "year": 2021
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "lovastatin",
@@ -1039,7 +1171,9 @@
             "title": "The Clinical Pharmacogenetics Implementation Consortium Guideline for SLCO1B1, ABCG2, and CYP2C9 genotypes and Statin-Associated Musculoskeletal Symptoms.",
             "year": 2022
           }
-        ]
+        ],
+        "provisional": true,
+        "provisional_reason": "SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -> Poor Function"
       },
       {
         "drug": "meloxicam",
@@ -1060,7 +1194,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium Guideline (CPIC) for CYP2C9 and Nonsteroidal Anti-Inflammatory Drugs.",
             "year": 2020
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "mercaptopurine",
@@ -1093,7 +1229,9 @@
             "title": "Clinical pharmacogenetics implementation consortium guidelines for thiopurine methyltransferase genotype and thiopurine dosing: 2013 update.",
             "year": 2013
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "piroxicam",
@@ -1114,7 +1252,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium Guideline (CPIC) for CYP2C9 and Nonsteroidal Anti-Inflammatory Drugs.",
             "year": 2020
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "pitavastatin",
@@ -1135,7 +1275,9 @@
             "title": "The Clinical Pharmacogenetics Implementation Consortium Guideline for SLCO1B1, ABCG2, and CYP2C9 genotypes and Statin-Associated Musculoskeletal Symptoms.",
             "year": 2022
           }
-        ]
+        ],
+        "provisional": true,
+        "provisional_reason": "SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -> Poor Function"
       },
       {
         "drug": "pravastatin",
@@ -1156,7 +1298,9 @@
             "title": "The Clinical Pharmacogenetics Implementation Consortium Guideline for SLCO1B1, ABCG2, and CYP2C9 genotypes and Statin-Associated Musculoskeletal Symptoms.",
             "year": 2022
           }
-        ]
+        ],
+        "provisional": true,
+        "provisional_reason": "SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -> Poor Function"
       },
       {
         "drug": "rosuvastatin",
@@ -1179,7 +1323,9 @@
             "title": "The Clinical Pharmacogenetics Implementation Consortium Guideline for SLCO1B1, ABCG2, and CYP2C9 genotypes and Statin-Associated Musculoskeletal Symptoms.",
             "year": 2022
           }
-        ]
+        ],
+        "provisional": true,
+        "provisional_reason": "SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -> Poor Function"
       },
       {
         "drug": "sertraline",
@@ -1207,7 +1353,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2D6 and CYP2C19 Genotypes and Dosing of Selective Serotonin Reuptake Inhibitors.",
             "year": 2015
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "simvastatin",
@@ -1238,7 +1386,9 @@
             "title": "The clinical pharmacogenomics implementation consortium: CPIC guideline for SLCO1B1 and simvastatin-induced myopathy.",
             "year": 2012
           }
-        ]
+        ],
+        "provisional": true,
+        "provisional_reason": "SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -> Poor Function"
       },
       {
         "drug": "tenoxicam",
@@ -1259,7 +1409,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium Guideline (CPIC) for CYP2C9 and Nonsteroidal Anti-Inflammatory Drugs.",
             "year": 2020
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "thioguanine",
@@ -1292,7 +1444,9 @@
             "title": "Clinical pharmacogenetics implementation consortium guidelines for thiopurine methyltransferase genotype and thiopurine dosing: 2013 update.",
             "year": 2013
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "trimipramine",
@@ -1320,7 +1474,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium guideline for CYP2D6 and CYP2C19 genotypes and dosing of tricyclic antidepressants.",
             "year": 2013
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "voriconazole",
@@ -1341,7 +1497,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guidelines for CYP2C19 and Voriconazole Therapy.",
             "year": 2017
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "voriconazole",
@@ -1362,7 +1520,9 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guidelines for CYP2C19 and Voriconazole Therapy.",
             "year": 2017
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       },
       {
         "drug": "warfarin",
@@ -1389,12 +1549,22 @@
             "title": "Clinical Pharmacogenetics Implementation Consortium Guidelines for CYP2C9 and VKORC1 genotypes and warfarin dosing.",
             "year": 2011
           }
-        ]
+        ],
+        "provisional": false,
+        "provisional_reason": null
       }
     ],
     "not_evaluable": []
   },
   "conflicts": [],
+  "guidance_comparison": {
+    "pipeline_only": [],
+    "pharmcat_only": [],
+    "both": 34,
+    "concordant": true,
+    "genes_not_resolved_by_pipeline": [],
+    "note": "a difference may be explained by unresolved genes; causality is not established"
+  },
   "limitations": [
     "Research use only. Not clinically validated; must not be used for treatment decisions.",
     "CYP2D6 is not analysed: its structural variants, copy-number changes and CYP2D7 hybrids cannot be called from a SNV/indel VCF.",

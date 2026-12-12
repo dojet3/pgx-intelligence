@@ -7,6 +7,8 @@ TOY gene definition (ref genome = *1):
     *3     T    T    .
     *4     .    .    S      (IUPAC S = C or G -> matches G and C)
 """
+import json
+
 from pgx.interpretation.matcher import GeneDefinition, match_gene, short_name
 from pgx.targets import GeneTargets, PositionCall
 
@@ -86,3 +88,62 @@ def test_novel_allele_is_no_call():
 def test_short_name():
     assert short_name("rs9923231 reference (C)/rs9923231 variant (T)") == "rs9923231 C/T"
     assert short_name("*1/*2") == "*1/*2"
+
+
+# ---- uncertainty semantics (PR #3 follow-up) -------------------------------------
+from pgx.evidence import integrate  # noqa: E402
+from pgx.interpretation.recommendations import DrugGuidance, gene_keys  # noqa: E402
+
+
+def _defn(pheno):
+    return GeneDefinition(TRANSLATION, pheno)
+
+
+def test_missing_phenotype_is_unknown_not_unique():
+    pheno = {"haplotypes": PHENO["haplotypes"], "diplotypes": []}          # nothing assigned
+    r = match_gene(_defn(pheno), _targets("AT", "CC", "GG"))
+    assert [d.name for d in r.diplotypes] == ["*1/*2"]
+    assert r.phenotype_resolution == "UNKNOWN"
+    assert gene_keys({"TOY": r})["TOY"] is None                           # no guidance
+
+
+def test_compatible_candidate_with_other_outcome_makes_phenotype_partial():
+    # position 300 missing: *4 cannot be excluded on the *1 haplotype; *2/*4 has a different outcome
+    r = match_gene(DEFN, _targets("AT", "CC", None), max_missing_fraction=0.5)
+    assert [d.name for d in r.diplotypes] == ["*1/*2"]                  # preferred diplotype kept
+    assert r.phenotype_resolution == "PARTIAL"
+    assert any(c.startswith("*2/*4") for c in r.competing_outcomes)
+    assert gene_keys({"TOY": r})["TOY"] == "IM"                           # usable, but provisional
+
+
+def test_activity_scores_are_preserved_not_picked():
+    pheno = {"haplotypes": PHENO["haplotypes"], "diplotypes": [
+        {"diplotypekey": {"*1": 1, "*3": 1}, "phenotype": "Intermediate Metabolizer", "lookupkey": "1.0",
+         "activityScore": "1.0"},
+        {"diplotypekey": {"*1": 1, "*2": 1}, "phenotype": "Intermediate Metabolizer", "lookupkey": "1.5",
+         "activityScore": "1.5"}]}
+    defn = _defn(pheno)
+    r = match_gene(defn, _targets("AT", "CC", "GG"))
+    r.diplotypes = r.diplotypes + match_gene(defn, _targets("AT", "CT", "GG")).diplotypes   # two candidates
+    r.activity_scores = sorted({d.activity_score for d in r.diplotypes})
+    assert r.activity_scores == ["1.0", "1.5"]
+    assert gene_keys({"TOY": r})["TOY"] is None                           # ambiguous lookup key
+    t = _targets("AT", "CC", "GG")
+    f = integrate("S", type("T", (), {"genes": {"TOY": t}})(), {"TOY": r}, {}, None, DrugGuidance(), {}, {})
+    assert f.genes[0].activity_score is None and f.genes[0].activity_scores == ["1.0", "1.5"]
+
+
+def test_partial_phenotype_gives_provisional_guidance(tmp_path):
+    from pgx.interpretation.recommendations import lookup
+    g = {"guidelines": [{"guideline": {"name": "Toy guideline", "source": "CPIC",
+                                       "relatedGenes": [{"symbol": "TOY"}],
+                                       "relatedChemicals": [{"name": "toyamide"}]},
+                         "url": None, "citations": [],
+                         "recommendations": [{"lookupKey": [{"TOY": "IM"}], "text": {"html": "Use less."},
+                                              "population": "general", "classification": {"term": "Strong"}}]}]}
+    p = tmp_path / "g.json"
+    p.write_text(json.dumps(g))
+    partial = match_gene(DEFN, _targets("AT", "CC", None), max_missing_fraction=0.5)
+    full = match_gene(DEFN, _targets("AT", "CC", "GG"))
+    assert lookup(p, {"TOY": partial}).matched[0].provisional is True
+    assert lookup(p, {"TOY": full}).matched[0].provisional is False

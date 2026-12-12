@@ -10,8 +10,9 @@ interface GeneFinding {
   allele_functions: Record<string, string | null>; alternatives: string[]; evidence_variants: EvidenceVariant[];
   positions_total: number; position_sources: Record<string, number>; alleles_not_excluded: string[];
   messages: string[]; pharmcat_diplotypes: string[] | null; concordant_with_pharmcat: boolean | null;
+  phenotype_concordant_with_pharmcat: boolean | null; diplotype_resolution: string; phenotype_resolution: string;
 }
-interface Recommendation { drug: string; guideline: string; guideline_url: string | null; genes: Record<string, string>; population: string | null; strength: string | null; text: string; }
+interface Recommendation { provisional?: boolean; provisional_reason?: string | null; drug: string; guideline: string; guideline_url: string | null; genes: Record<string, string>; population: string | null; strength: string | null; text: string; }
 interface Findings {
   sample: string; generated_at: string; pipeline_version: string; provenance: Record<string, unknown>;
   quality: { ingestion?: Record<string, any>; normalization?: Record<string, any>; qc?: Record<string, any> };
@@ -125,7 +126,8 @@ function setupForms() {
 function geneRow(g: GeneFinding, f: Findings): string {
   const pc = g.concordant_with_pharmcat === null ? `<span class="muted">not run</span>`
     : `<span class="pill ${g.concordant_with_pharmcat ? "yes" : "no"}">${g.concordant_with_pharmcat ? "agrees" : "differs"}</span>
-       <span class="muted">${esc((g.pharmcat_diplotypes ?? []).map(short).join(", ") || "no call")}</span>`;
+       <span class="muted">${esc((g.pharmcat_diplotypes ?? []).map(short).join(", ") || "no call")}</span>
+       ${g.phenotype_concordant_with_pharmcat === null ? "" : `<br><span class="muted">phenotype ${g.phenotype_concordant_with_pharmcat ? "agrees" : "differs"}</span>`}`;
   const s = g.position_sources;
   const called = (s.OBSERVED ?? 0) + (s.REF_CALL ?? 0) + (s.INFERRED_REF ?? 0);
   const ex = f.explanations[g.gene];
@@ -135,7 +137,7 @@ function geneRow(g: GeneFinding, f: Findings): string {
   return `<tr class="clickable" data-gene="${g.gene}">
       <td><b>${g.gene}</b></td><td>${esc(g.diplotypes.map(short).join(" or ") || "-")}</td>
       <td>${esc(g.phenotype ?? "-")}${g.activity_score ? ` <span class="muted">(AS ${g.activity_score})</span>` : ""}</td>
-      <td><span class="pill ${g.status}">${g.status}</span></td><td>${pc}</td><td>${called}/${g.positions_total}</td></tr>
+      <td><span class="pill ${g.status}">${g.status}</span><br><span class="muted">diplotype ${esc(g.diplotype_resolution.toLowerCase())} · phenotype ${esc(g.phenotype_resolution.toLowerCase())}</span></td><td>${pc}</td><td>${called}/${g.positions_total}</td></tr>
     <tr class="detail hidden" id="detail-${g.gene}"><td colspan="6">
       ${ex ? `<div class="explain">${esc(ex.summary)}<br><span class="muted">${esc(ex.uncertainty)} · source: ${esc(ex.source)}</span></div>` : ""}
       ${g.messages.map(m => `<div class="muted">• ${esc(m)}</div>`).join("")}
@@ -152,7 +154,7 @@ function renderGuidance(f: Findings) {
     .sort((a, b) => a.drug.localeCompare(b.drug))
     .map(r => `<tr><td><b>${esc(r.drug)}</b>${r.guideline_url ? `<br><a href="${esc(r.guideline_url)}" target="_blank">guideline</a>` : ""}</td>
       <td>${Object.entries(r.genes).map(([k, v]) => `${esc(k)}: ${esc(v)}`).join("<br>")}</td>
-      <td>${esc(r.population ?? "-")}</td><td>${esc(r.strength ?? "-")}</td><td>${esc(r.text)}</td></tr>`).join("");
+      <td>${esc(r.population ?? "-")}</td><td>${esc(r.strength ?? "-")}${r.provisional ? `<br><span class="pill AMBIGUOUS" title="${esc(r.provisional_reason)}">provisional</span>` : ""}</td><td>${esc(r.text)}</td></tr>`).join("");
   $("#guidance").innerHTML = `<tr><th>Drug</th><th>Genes (lookup)</th><th>Population</th><th>Strength</th><th>CPIC recommendation</th></tr>${rows || `<tr><td colspan="5" class="muted">No matching recommendations.</td></tr>`}`;
 }
 

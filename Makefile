@@ -1,9 +1,9 @@
 .PHONY: install pharmcat frontend test demo serve docker
 
 install:            ## Python package + dev tools
-	pip install -r requirements.lock && pip install -e ".[dev,api]"
+	pip install -c requirements.lock -e ".[dev,api]"
 
-pharmcat:           ## PharmCAT jar (needs Java 17+)
+pharmcat:           ## PharmCAT jar (needs Java 21; 17+ works)
 	./scripts/install_pharmcat.sh
 
 frontend:           ## compile the TypeScript UI into frontend/dist

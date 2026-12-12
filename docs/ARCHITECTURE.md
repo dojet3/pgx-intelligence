@@ -47,12 +47,39 @@ A variant-only VCF lists only differences from the reference. An absent position
 | `AMBIGUOUS` | undefined allele, or overlapped by an upstream deletion (`*`) | no |
 | `MISSING` | absent and no evidence | no |
 
+### 2b. Any unreliable overlapping evidence blocks a reference call
+A definition position is checked against **every record that overlaps its REF span**, wherever it starts and whatever its QC status. A record counts only if it actually changes bases in that span: the anchor base of an indel is unchanged, and an insertion counts only inside the span or at the same insertion point as a defined insertion. Evidence is then classified in this order:
+
+| Evidence | Examples | Result |
+|---|---|---|
+| **Unreliable** | defined allele or overlapping record that failed QC; missing metrics; partial genotype (`./1`); non-diploid genotype; a QC-failed `0/0` (non-carriage not confirmed); a failing gVCF block | `FAILED_QC` / `UNVERIFIED` - never reference |
+| **Conflicting** | two records put different alleles on the same haplotype; more than two allele copies | `AMBIGUOUS` |
+| **Blocking** | the sample carries an unknown allele, a deletion that starts upstream, a `*` or symbolic allele, or an allele of *another* definition position that alters these bases | `AMBIGUOUS` |
+| **Observed** | a defined allele is carried | `OBSERVED` (phase kept; records that disagree on phase are treated as unphased) |
+| **Confirmed reference** | a passing `0/0` for this site; passing gVCF blocks that **together cover the whole REF span** | `REF_CALL` |
+| **Inferred reference** | no record at all, and the **whole REF span** lies inside one merged callable-BED interval | `INFERRED_REF` |
+| otherwise | e.g. blocks covering only part of the span, an indel crossing a BED boundary | `MISSING` |
+
+gVCF reference blocks have their own QC rules (`quality.evaluate_ref_block`): `FILTER '.'` is normal for blocks and accepted (a named filter fails), `QUAL` is ignored, `GQ` is required, and depth uses `MIN_DP` in preference to `DP`.
+
+### 2c. Missing quality metrics are not a pass
+QC distinguishes three outcomes: `PASS`, a concrete failure (`LOW_GQ`, `FILTERED`, ...), and `QUALITY_UNKNOWN`, used when a metric the active profile requires is absent (`DP`, `GQ`, `QUAL '.'`, `FILTER '.'`). Unknown is never treated as pass. The `truth_set` profile relaxes these requirements for curated benchmark calls (GIAB), where per-call metrics may be absent by design.
+
 ### 3. After a multiallelic split, `0` means "not this ALT"
 `bcftools norm -m -any` turns a `1/2` genotype into `1/0` and `0/1`. Sibling ALTs at the same site become `0/0`, even though the person carries no reference copy. Stage 2 stores `INFO/ORIG_GT` and `INFO/HET_ALT` so later stages never read that `0` as REF. QC also skips the allele-balance check for these records.
 
 ### 4. Our own matcher *and* PharmCAT
-- **The matcher** (`interpretation/matcher.py`) is a transparent re-implementation of the core idea. It enumerates the 2^(h−1) phasings of the heterozygous positions and matches each haplotype against every named allele, where a null cell means the reference base. Each candidate is scored by the number of *observed* defining positions, and the top-scoring diplotypes are kept. Other phasings are listed as alternatives.
-- **PharmCAT 3.4.0** runs on the *identical* PharmCAT-ready VCF produced by stage 4. Any disagreement therefore comes from the algorithms, not the input, and it is written to `findings.conflicts`.
+- **The matcher** (`interpretation/matcher.py`) is a transparent re-implementation of the core idea. Heterozygous positions are grouped into **phase blocks**: positions phased together (same `PS`, or phased without `PS`) keep their known orientation, and each unphased het is its own block. It enumerates the 2^(b−1) orientations of the b blocks and matches each haplotype against every named allele, where a null cell means the reference base. Fully phased input therefore gives exactly one phasing, and a diplotype that contradicts known phase is never produced.
+- **Ranking, not probability:** candidates are ranked by the number of *observed* defining positions (the most specific explanation wins). This is a heuristic; it says nothing about how likely each diplotype is. Other orientations are listed as alternatives.
+- **Two resolution levels:** `diplotype_resolution` (`UNIQUE` / `MULTIPLE` / `NONE`) and `phenotype_resolution` are reported separately, because several diplotypes can imply the same phenotype (e.g. HG001 SLCO1B1 \*1/\*15 or \*1/\*45, both Decreased Function). `UNIQUE` means one best-ranked explanation, not proof of biological uniqueness. Phenotype resolution is:
+  - `UNIQUE`: every candidate maps to one phenotype, and no allele left unexcluded by missing data has a different function;
+  - `PARTIAL`: one preferred outcome, but either some preferred candidate has no CPIC phenotype, or a *compatible* lower-ranked diplotype implies a different (phenotype, activity score, CPIC lookup key). Ranking (score = number of observed defining positions) only chooses which diplotype is *reported*; uncertainty is assessed over **all** compatible diplotypes (`compatible_diplotypes`, capped at 200,000 pairs — truncation also yields `PARTIAL`), and the competing ones are listed in `competing_outcomes`. Drug guidance for a `PARTIAL` gene is always marked provisional.
+  - `MULTIPLE`: candidates imply different phenotypes;
+  - `UNKNOWN`: no candidate has a CPIC phenotype;
+  - `NONE`: no call.
+- **Activity scores are never picked:** all scores among the candidates are kept (`activity_scores`); a single `activity_score` is reported only when every candidate agrees.
+- **Guidance follows the resolution:** a CPIC lookup key is used only for `UNIQUE` or `PARTIAL` phenotypes with one lookup key and at most one activity score. Recommendations that depend on a `PARTIAL` phenotype are marked **provisional**, with the reason.
+- **PharmCAT 3.4.0** runs on the *identical* PharmCAT-ready VCF produced by stage 4, including phase. Any disagreement therefore comes from the algorithms, not the input, and it is written to `findings.conflicts`. Three things are compared: diplotypes; phenotype and activity score **per diplotype** reported by both tools; and the list of CPIC drugs with a matched recommendation. A difference in drug lists is reported together with the genes the pipeline left unresolved, as a *possible* explanation; causality is not claimed.
 - **Deliberate difference:** above `--max-missing` (50%) unknown positions, our matcher returns a no-call, whereas PharmCAT reports `*1`. This is the conservative choice for research data without a callable BED.
 
 ### 5. VEP consequence ≠ pharmacogenomic function
@@ -88,3 +115,17 @@ The web server (`pgx serve`) is a **local, single-user demo**, not a multi-user 
 - **Unphased input** is resolved by scoring, so phase ambiguity is reported rather than solved. Read-backed phasing (WhatsHap) or long reads would resolve it.
 - **Simple benchmarking.** `pgx benchmark` compares alleles after normalisation. Haplotype-aware tools (hap.py, vcfeval) are the standard for full benchmarking.
 - **Untuned QC thresholds.** The thresholds are teaching defaults, not tuned per platform or caller.
+
+### Duplicate and contradictory genotype records (target extraction)
+
+Several VCF records can describe the same target position (duplicated lines, split multiallelic sites, overlapping callers). Before deciding the evidence source, `targets._reconcile` merges them:
+
+| Situation | Result |
+|---|---|
+| Equivalent records (e.g. `0/1` and `1/0`, unphased) | de-duplicated; one heterozygote |
+| Same allele, different dosage (e.g. `0/0` vs `1/1`) | `AMBIGUOUS` |
+| Unphased records | allele order is **never** used as phase |
+| Phased records with different PS or opposite orientation | `AMBIGUOUS` |
+| Two different ALTs claimed on the same haplotype | `AMBIGUOUS` |
+| Legitimate split multiallelic `1/2` (`1\|2`) | reconstructed as ALT1/ALT2 (phase kept when consistent) |
+

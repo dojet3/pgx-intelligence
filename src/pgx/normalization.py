@@ -117,7 +117,8 @@ def normalize_vcf(
                         report.realigned_records += 1
 
                     # independent REF check (bcftools only warned)
-                    expected = fasta.fetch(rec.chrom, rec.start, rec.stop).upper()
+                    # REF length, not rec.stop: gVCF blocks have END far beyond the REF base
+                    expected = fasta.fetch(rec.chrom, rec.start, rec.start + len(rec.ref or "")).upper()
                     if expected != (rec.ref or "").upper():
                         report.ref_mismatches += 1
                         if len(report.ref_mismatch_examples) < max_examples:
