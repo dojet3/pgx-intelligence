@@ -1,5 +1,6 @@
 # Release validation: the real native toolchain (PharmCAT preprocessor + jar + bcftools), which the
-# fast CI deliberately skips. Runs on demand and for release tags; optionally the full validation set.
+# fast CI deliberately skips. Runs on demand, for release tags, and on PRs that touch the native path;
+# on demand it can also run the full validation set.
 name: release-validation
 
 on:
@@ -11,6 +12,15 @@ on:
         default: false
   push:
     tags: ["v*"]
+  pull_request:
+    paths:
+      - "src/pgx/interpretation/pharmcat*.py"
+      - "src/pgx/pipeline.py"
+      - "scripts/*pharmcat*"
+      - "scripts/build_masked_reference.py"
+      - "tests/integration/test_native_e2e.py"
+      - "requirements*.lock"
+      - ".github/workflows/release-validation.yml"
 
 permissions:
   contents: read
