@@ -21,7 +21,7 @@ flowchart TD
   KB[(Pinned knowledge<br/>PharmCAT v3.4.0 snapshot)] --> S4 & S6a & S6c
 ```
 
-Each stage is a plain function with typed (Pydantic) inputs and outputs. All stages run in one process with a synchronous orchestrator (`pipeline.py`). Every intermediate file is written to a per-run directory and listed in `manifest.json`; the `LATEST` pointer is switched atomically only after success (`runs.py`). Stage 1b (`subset.py`) cuts the input down to the PGx regions before any heavy work.
+Each stage is a plain function with typed (Pydantic) inputs and outputs. All stages run in one process with a synchronous orchestrator (`pipeline.py`). Every intermediate file is written to a per-run directory and listed in `manifest.json` together with its duration and peak memory (`seconds`, `max_rss_mb`); the `LATEST` pointer is switched atomically only after success (`runs.py`). Stage 1b (`subset.py`) cuts the input down to the PGx regions before any heavy work.
 
 - **Why not microservices or a queue?** One sample takes under a minute, and the bottleneck is remote I/O, not CPU. Distributing it would add operational cost without solving a real problem.
 - **How would it scale?** The stage boundaries are already the seams. You would shard by sample (or chromosome), move the job runner to a queue (Celery or a workflow engine such as Nextflow), replace remote FASTA reads with a local cached reference and replace VEP REST with a local VEP cache. For cohorts, per-sample `findings.json` files can be flattened into Parquet or DuckDB.
@@ -81,6 +81,15 @@ QC distinguishes three outcomes: `PASS`, a concrete failure (`LOW_GQ`, `FILTERED
 - **Guidance follows the resolution:** a CPIC lookup key is used only for `UNIQUE` or `PARTIAL` phenotypes with one lookup key and at most one activity score. Recommendations that depend on a `PARTIAL` phenotype are marked **provisional**, with the reason.
 - **PharmCAT 3.4.0** runs on the *identical* PharmCAT-ready VCF produced by stage 4, including phase. Any disagreement therefore comes from the algorithms, not the input, and it is written to `findings.conflicts`. Three things are compared: diplotypes; phenotype and activity score **per diplotype** reported by both tools; and the list of CPIC drugs with a matched recommendation. A difference in drug lists is reported together with the genes the pipeline left unresolved, as a *possible* explanation; causality is not claimed.
 - **Deliberate difference:** above `--max-missing` (50%) unknown positions, our matcher returns a no-call, whereas PharmCAT reports `*1`. This is the conservative choice for research data without a callable BED.
+
+### 4b. An independent run of PharmCAT's own pipeline (optional)
+
+Agreement in stage 6 cannot catch errors in normalisation, QC or reference inference, because
+PharmCAT receives our stage-4 VCF. Stage 7b (`--pharmcat-native`) therefore runs PharmCAT's own
+preprocessor on the original input VCF and compares the result gene by gene. Each
+difference gets a data-driven explanation, such as absent positions, BED inference, QC rejections or the
+missing-fraction policy. The comparison is reported only and never changes our calls. The preprocessor and the
+positions file are SHA-256 pinned, like the jar. Results: [VALIDATION.md](VALIDATION.md).
 
 ### 5. VEP consequence ≠ pharmacogenomic function
 rs4244285 (CYP2C19\*2) is a *synonymous* variant (p.Pro227=) according to VEP. It is nevertheless a no-function allele, because it creates a cryptic splice site. The report shows both views side by side, and allele function always comes from the allele definitions.

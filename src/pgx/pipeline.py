@@ -15,6 +15,7 @@ outputs/<storage_id>/runs/<run_id>/
   05_annotations.json      stage 5
   06_diplotypes.json       stage 6  (+ pharmcat/ reference run)
   findings.json            stage 7  (single source of truth)
+  native/                  stage 7b (optional): PharmCAT's own preprocessor + jar on the original VCF
   report.html              stage 9
   pipeline.log
 """
@@ -22,6 +23,8 @@ from __future__ import annotations
 
 import json
 import logging
+import resource
+import sys
 import time
 from pathlib import Path
 
@@ -35,6 +38,7 @@ from .evidence import Findings, integrate
 from .ingestion import validate_vcf
 from .interpretation.matcher import GeneDefinition, match_gene
 from .interpretation.pharmcat import run_pharmcat
+from .interpretation.pharmcat_native import crosscheck
 from .interpretation.recommendations import lookup
 from .models import Status
 from .normalization import normalize_vcf
@@ -62,12 +66,16 @@ class RunOptions(BaseModel):
     explain: str = "template"            # template | llm | none
     max_missing_fraction: float = 0.5
     qc_profile: str | None = None        # None = default_profile from quality.yaml; "truth_set" for GIAB
+    pharmcat_native: bool = False        # stage 7b: independent PharmCAT preprocessor + jar run
+    reference_fasta: Path | None = None  # local GRCh38 FASTA for stage 7b (the remote one is not enough)
+    native_absent_to_ref: bool = False   # stage 7b sensitivity run: PharmCAT assumes 0/0 at absent sites
 
 
 class StageRecord(BaseModel):
     stage: str
     status: str
     seconds: float
+    max_rss_mb: float | None = None      # peak RSS of this Python process up to the end of the stage
     outputs: list[str] = Field(default_factory=list)
     detail: str | None = None
 
@@ -81,6 +89,11 @@ class Manifest(BaseModel):
     options: dict
     stages: list[StageRecord] = Field(default_factory=list)
     finished: bool = False
+
+
+def _max_rss_mb() -> float:
+    kb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss          # KiB on Linux, bytes on macOS
+    return round(kb / (1024 * 1024 if sys.platform == "darwin" else 1024), 1)
 
 
 def _logger(path: Path) -> logging.Logger:
@@ -108,6 +121,7 @@ def run(opts: RunOptions, progress=None) -> tuple[Manifest, Findings | None]:
 
     def stage(name, status, t0, outputs=(), detail=None):
         manifest.stages.append(StageRecord(stage=name, status=status, seconds=round(time.time() - t0, 2),
+                                           max_rss_mb=_max_rss_mb(),
                                            outputs=[str(o) for o in outputs], detail=detail))
         (out / "manifest.json").write_text(manifest.model_dump_json(indent=2))
         log.info("%-28s %-5s %.1fs %s", name, status, time.time() - t0, detail or "")
@@ -220,6 +234,16 @@ def run(opts: RunOptions, progress=None) -> tuple[Manifest, Findings | None]:
     findings.storage_id = layout.sample
     stage("7_evidence_integration", "WARN" if findings.conflicts else "PASS", t0,
           [out / "findings.json"], f"{len(findings.conflicts)} conflicts with PharmCAT")
+
+    # 7b (optional) ------------------------------------------------------------
+    if opts.pharmcat_native:
+        t0 = time.time()
+        cc = crosscheck(opts.input_vcf, out / "native", opts.reference_fasta, genes, sample, findings,
+                        absent_to_ref=opts.native_absent_to_ref)
+        findings.native_crosscheck = cc
+        verdicts = " ".join(f"{c.gene}={c.verdict}" for c in cc.genes)
+        stage("7b_pharmcat_native", "WARN" if cc.error else "PASS", t0, [out / "native"],
+              cc.error or f"{verdicts} | peak child RSS {cc.peak_child_rss_mb} MB")
 
     # 8 ---------------------------------------------------------------------
     t0 = time.time()

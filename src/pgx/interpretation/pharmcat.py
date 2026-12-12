@@ -72,7 +72,8 @@ def find_jar(explicit: str | Path | None = None) -> Path | None:
 
 
 def run_pharmcat(targets_vcf: Path, out_dir: Path, genes: list[str],
-                 jar: str | Path | None = None, timeout: int = 600) -> PharmcatResult:
+                 jar: str | Path | None = None, timeout: int = 600,
+                 basename: str = "pharmcat") -> PharmcatResult:
     jar = find_jar(jar)
     if jar is None or shutil.which("java") is None:
         return PharmcatResult(available=False,
@@ -81,13 +82,16 @@ def run_pharmcat(targets_vcf: Path, out_dir: Path, genes: list[str],
     out_dir.mkdir(parents=True, exist_ok=True)
     cmd = ["java", "-jar", str(Path(jar).resolve()), "-vcf", str(Path(targets_vcf).resolve()),
            "-o", str(out_dir.resolve()),
-           "-bf", "pharmcat", "-reporterJson", "-reporterHtml", "-matcher", "-phenotyper",
+           "-bf", basename, "-reporterJson", "-reporterHtml", "-matcher", "-phenotyper",
            "-reporter", "-g", ",".join(genes)]
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout,
-                          cwd=out_dir)            # PharmCAT writes pharmcat.log into cwd
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout,
+                              cwd=out_dir)        # PharmCAT writes pharmcat.log into cwd
+    except subprocess.TimeoutExpired:
+        return PharmcatResult(available=True, error=f"PharmCAT timed out after {timeout} s")
     if proc.returncode != 0:
         return PharmcatResult(available=True, error=(proc.stderr or proc.stdout)[-2000:])
-    return parse_report(out_dir / "pharmcat.report.json", genes, out_dir / "pharmcat.report.html")
+    return parse_report(out_dir / f"{basename}.report.json", genes, out_dir / f"{basename}.report.html")
 
 
 def parse_report(report_json: Path, genes: list[str], html: Path | None = None) -> PharmcatResult:

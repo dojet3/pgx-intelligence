@@ -15,6 +15,7 @@ from . import __version__
 from .annotation import Annotation
 from .interpretation.matcher import GeneResult, short_name
 from .interpretation.pharmcat import PharmcatResult
+from .interpretation.pharmcat_native import NativeCrossCheck
 from .interpretation.recommendations import DrugGuidance
 from .targets import TargetsReport, trim
 
@@ -77,6 +78,7 @@ class Findings(BaseModel):
     genes: list[GeneFinding] = Field(default_factory=list)
     drug_guidance: DrugGuidance = Field(default_factory=DrugGuidance)
     conflicts: list[str] = Field(default_factory=list)
+    native_crosscheck: NativeCrossCheck | None = None    # optional stage 7b (PharmCAT's own pipeline)
     guidance_comparison: dict = Field(default_factory=dict)  # CPIC drugs: pipeline vs PharmCAT
     limitations: list[str] = Field(default_factory=list)
     explanations: dict[str, dict] = Field(default_factory=dict)

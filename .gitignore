@@ -9,7 +9,10 @@ data/samples/*
 !data/samples/HG001_pgx.vcf.gz
 !data/samples/HG001_pgx.vcf.gz.tbi
 data/references/*_benchmark.bed
+data/references/grch38_pgx_masked.fa.bgz*
 tools/*.jar
+tools/preprocessor/
+tools/*.tar.gz
 frontend/node_modules/
 *.tbi
 !data/samples/*.tbi
