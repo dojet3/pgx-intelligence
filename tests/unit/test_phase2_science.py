@@ -256,12 +256,114 @@ def test_allele_of_another_definition_position_that_changes_bases_is_not_skipped
     assert src(t, 152).source == "AMBIGUOUS" and "another definition position" in src(t, 152).note
 
 
-def test_conflicting_records_are_detected(toy):
+def _two_alt_translation():
     tr = json.loads(json.dumps(TRANSLATION))
     tr["variants"][0]["alts"] = ["T", other(R100)]
-    rows = [snv(100, R100, gt="1/0"), snv(100, R100, gt="1/0", alt=other(R100))]   # both on haplotype 1
-    t, _ = run_chain(toy, rows, translation=tr)
-    assert src(t, 100).source == "AMBIGUOUS" and "conflicting" in src(t, 100).note
+    tr["namedAlleles"].append({"name": "*4", "alleles": [other(R100), None], "reference": False, "score": 1})
+    return tr
+
+
+def test_equivalent_duplicate_records_stay_heterozygous(toy):
+    # the same het written twice, once as 0/1 and once as 1/0 (unphased): still ONE copy
+    t, res = run_chain(toy, [snv(100, R100, gt="0/1"), snv(100, R100, gt="1/0")])
+    c = src(t, 100)
+    assert c.source == "OBSERVED" and sorted(c.alleles) == sorted([R100, "T"]) and not c.phased
+    assert [d.name for d in res.diplotypes] == ["*1/*2"]
+
+
+def test_contradictory_dosage_is_ambiguous(toy):
+    t, _ = run_chain(toy, [snv(100, R100, gt="0/0"), snv(100, R100, gt="1/1")])
+    assert src(t, 100).source == "AMBIGUOUS" and "dosage" in src(t, 100).note
+
+
+def test_unphased_order_is_not_phase(toy):
+    # two different ALTs, each 1/0 unphased: a T/X heterozygote, not a conflict
+    rows = [snv(100, R100, gt="1/0"), snv(100, R100, gt="1/0", alt=other(R100))]
+    t, _ = run_chain(toy, rows, translation=_two_alt_translation())
+    c = src(t, 100)
+    assert c.source == "OBSERVED" and sorted(c.alleles) == sorted(["T", other(R100)]) and not c.phased
+
+
+def test_phased_records_on_the_same_haplotype_conflict(toy):
+    rows = [phased(100, R100, "1|0"), f"chr1\t100\t.\t{R100}\t{other(R100)}\t50\tPASS\t.\tGT:GQ:DP:PS\t1|0:99:30:1000"]
+    t, _ = run_chain(toy, rows, translation=_two_alt_translation())
+    assert src(t, 100).source == "AMBIGUOUS" and "haplotype" in src(t, 100).note
+
+
+def test_phased_records_disagreeing_on_orientation_conflict(toy):
+    t, _ = run_chain(toy, [phased(100, R100, "1|0"), phased(100, R100, "0|1")])
+    assert src(t, 100).source == "AMBIGUOUS"
+
+
+def test_split_multiallelic_het_alt_reconstructs_both_alts(toy):
+    rows = [f"chr1\t100\t.\t{R100}\tT,{other(R100)}\t50\tPASS\t.\tGT:GQ:DP\t1/2:99:30"]
+    t, res = run_chain(toy, rows, translation=_two_alt_translation())
+    assert src(t, 100).source == "OBSERVED" and sorted(src(t, 100).alleles) == sorted(["T", other(R100)])
+    rows = [f"chr1\t100\t.\t{R100}\tT,{other(R100)}\t50\tPASS\t.\tGT:GQ:DP:PS\t1|2:99:30:7"]
+    t, _ = run_chain(toy, rows, translation=_two_alt_translation())
+    assert src(t, 100).alleles == ["T", other(R100)] and src(t, 100).phased     # phase kept
+
+
+def test_homozygous_alt_from_split_record(toy):
+    t, res = run_chain(toy, [snv(100, R100, gt="1/1")])
+    assert src(t, 100).alleles == ["T", "T"] and [d.name for d in res.diplotypes] == ["*2/*2"]
+
+
+# ---- candidate-level functional uncertainty (final follow-up, P1.1) ------------------
+PHENO_PM = {"haplotypes": {"*1": "Normal function", "*2": "No function", "*3": "No function",
+                           "*5": "No function"},
+            "diplotypes": [
+                {"diplotypekey": {"*1": 2}, "phenotype": "Normal Metabolizer", "lookupkey": "NM"},
+                {"diplotypekey": {"*1": 1, "*2": 1}, "phenotype": "Intermediate Metabolizer", "lookupkey": "IM"},
+                {"diplotypekey": {"*1": 1, "*5": 1}, "phenotype": "Intermediate Metabolizer", "lookupkey": "IM"},
+                {"diplotypekey": {"*2": 1, "*5": 1}, "phenotype": "Poor Metabolizer", "lookupkey": "PM"},
+                {"diplotypekey": {"*2": 2}, "phenotype": "Poor Metabolizer", "lookupkey": "PM"},
+                {"diplotypekey": {"*5": 2}, "phenotype": "Poor Metabolizer", "lookupkey": "PM"}]}
+
+
+def test_missing_data_hiding_a_poor_metabolizer_is_not_unique(toy, tmp_path):
+    """*1/*2 (IM) is preferred, but position 300 (defines no-function *5) is uncalled, so *5/*2 (PM)
+    is equally compatible. 'No function' is already in the called diplotype, so an allele-level
+    check would miss it; the diplotype-level check must not."""
+    tr = json.loads(json.dumps(TRANSLATION))
+    tr["variants"].append({"chromosome": "chr1", "position": 300, "rsid": "rs300", "ref": SEQ[299], "alts": ["T"]})
+    for a in tr["namedAlleles"]:
+        a["alleles"].append(SEQ[299] if a["name"] == "*1" else None)
+    tr["namedAlleles"].append({"name": "*5", "alleles": [None, None, "T"], "reference": False, "score": 1})
+    t, _ = run_chain(toy, [snv(100, R100)], translation=tr, bed_lines=[(0, 250)])    # 300 outside BED
+    assert src(t, 300).source == "MISSING"
+    res = match_gene(GeneDefinition(tr, PHENO_PM), t, max_missing_fraction=0.5)
+    assert [d.name for d in res.diplotypes] == ["*1/*2"]                 # preferred is kept
+    assert res.diplotypes[0].phenotype == "Intermediate Metabolizer"
+    assert res.phenotype_resolution == "PARTIAL"                        # not biological certainty
+    assert any("*2/*5" in c and "Poor Metabolizer" in c for c in res.competing_outcomes)
+    # guidance: provisional, never definitive
+    from pgx.interpretation.recommendations import lookup
+    g = {"guidelines": [{"guideline": {"name": "Toy", "source": "CPIC", "relatedGenes": [{"symbol": "TOY"}],
+                                       "relatedChemicals": [{"name": "toyamide"}]}, "url": None, "citations": [],
+                         "recommendations": [{"lookupKey": [{"TOY": "IM"}], "text": {"html": "x"}}]}]}
+    p = tmp_path / "g.json"
+    p.write_text(json.dumps(g))
+    assert lookup(p, {"TOY": res}).matched[0].provisional
+
+
+def test_lower_ranked_phasing_with_other_outcome_is_surfaced(toy):
+    """Unphased double het: cis = *1/*3 (preferred), trans = *2/*4 with a different phenotype."""
+    tr = json.loads(json.dumps(TRANSLATION))
+    tr["namedAlleles"].append({"name": "*4", "alleles": [None, "T"], "reference": False, "score": 1})
+    pheno = {"haplotypes": {"*1": "Normal function", "*2": "No function", "*3": "No function",
+                            "*4": "Decreased function"},
+             "diplotypes": PHENO["diplotypes"] + [
+                 {"diplotypekey": {"*2": 1, "*4": 1}, "phenotype": "Poor Metabolizer", "lookupkey": "PM"}]}
+    t, _ = run_chain(toy, [snv(100, R100), snv(200, R200)], translation=tr)
+    res = match_gene(GeneDefinition(tr, pheno), t)
+    assert [d.name for d in res.diplotypes] == ["*1/*3"]
+    assert res.phenotype_resolution == "PARTIAL"
+    assert any(c.startswith("*2/*4") for c in res.competing_outcomes)
+    # with known phase (cis), the trans candidate is impossible -> fully resolved
+    t2, _ = run_chain(toy, [phased(100, R100, "1|0"), phased(200, R200, "1|0")], translation=tr)
+    res2 = match_gene(GeneDefinition(tr, pheno), t2)
+    assert res2.phenotype_resolution == "UNIQUE" and not res2.competing_outcomes
 
 
 def test_non_diploid_genotype_is_rejected(toy):

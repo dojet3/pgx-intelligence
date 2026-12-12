@@ -73,7 +73,7 @@ QC distinguishes three outcomes: `PASS`, a concrete failure (`LOW_GQ`, `FILTERED
 - **Ranking, not probability:** candidates are ranked by the number of *observed* defining positions (the most specific explanation wins). This is a heuristic; it says nothing about how likely each diplotype is. Other orientations are listed as alternatives.
 - **Two resolution levels:** `diplotype_resolution` (`UNIQUE` / `MULTIPLE` / `NONE`) and `phenotype_resolution` are reported separately, because several diplotypes can imply the same phenotype (e.g. HG001 SLCO1B1 \*1/\*15 or \*1/\*45, both Decreased Function). `UNIQUE` means one best-ranked explanation, not proof of biological uniqueness. Phenotype resolution is:
   - `UNIQUE`: every candidate maps to one phenotype, and no allele left unexcluded by missing data has a different function;
-  - `PARTIAL`: one known phenotype, but some candidates have no CPIC phenotype, or an unexcluded allele with a different function could change it (listed in `function_changing_alleles`);
+  - `PARTIAL`: one preferred outcome, but either some preferred candidate has no CPIC phenotype, or a *compatible* lower-ranked diplotype implies a different (phenotype, activity score, CPIC lookup key). Ranking (score = number of observed defining positions) only chooses which diplotype is *reported*; uncertainty is assessed over **all** compatible diplotypes (`compatible_diplotypes`, capped at 200,000 pairs — truncation also yields `PARTIAL`), and the competing ones are listed in `competing_outcomes`. Drug guidance for a `PARTIAL` gene is always marked provisional.
   - `MULTIPLE`: candidates imply different phenotypes;
   - `UNKNOWN`: no candidate has a CPIC phenotype;
   - `NONE`: no call.
@@ -115,3 +115,17 @@ The web server (`pgx serve`) is a **local, single-user demo**, not a multi-user 
 - **Unphased input** is resolved by scoring, so phase ambiguity is reported rather than solved. Read-backed phasing (WhatsHap) or long reads would resolve it.
 - **Simple benchmarking.** `pgx benchmark` compares alleles after normalisation. Haplotype-aware tools (hap.py, vcfeval) are the standard for full benchmarking.
 - **Untuned QC thresholds.** The thresholds are teaching defaults, not tuned per platform or caller.
+
+### Duplicate and contradictory genotype records (target extraction)
+
+Several VCF records can describe the same target position (duplicated lines, split multiallelic sites, overlapping callers). Before deciding the evidence source, `targets._reconcile` merges them:
+
+| Situation | Result |
+|---|---|
+| Equivalent records (e.g. `0/1` and `1/0`, unphased) | de-duplicated; one heterozygote |
+| Same allele, different dosage (e.g. `0/0` vs `1/1`) | `AMBIGUOUS` |
+| Unphased records | allele order is **never** used as phase |
+| Phased records with different PS or opposite orientation | `AMBIGUOUS` |
+| Two different ALTs claimed on the same haplotype | `AMBIGUOUS` |
+| Legitimate split multiallelic `1/2` (`1\|2`) | reconstructed as ALT1/ALT2 (phase kept when consistent) |
+

@@ -55,7 +55,7 @@ The panel covers CYP2C19, CYP2C9, VKORC1, SLCO1B1, TPMT and NUDT15. **CYP2D6 is 
 # Windows: use WSL2. Full setup, including uv for Python 3.12: docs/TUTORIAL.md section 0
 pip install -c requirements.lock -e ".[dev,api]"
 ./scripts/install_pharmcat.sh          # optional but recommended
-pytest -q                              # 105 tests, offline (incl. PharmCAT concordance)
+pytest -q                              # 113 tests, offline (incl. PharmCAT concordance)
 
 pgx setup                              # gene coordinates from Ensembl
 pgx fetch giab HG002                   # PGx regions + confident BED of a GIAB genome

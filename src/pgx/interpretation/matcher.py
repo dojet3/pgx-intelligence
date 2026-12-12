@@ -54,18 +54,21 @@ class GeneResult(BaseModel):
     # diplotype_resolution: UNIQUE | MULTIPLE | NONE (top-ranked candidates; ranking is heuristic,
     #   so UNIQUE means "one best explanation", not proof of biological uniqueness)
     # phenotype_resolution:
-    #   UNIQUE   all candidates map to one phenotype, and no allele left unexcluded by missing
-    #            data has a different function
-    #   PARTIAL  one known phenotype, but some candidates have no phenotype assigned, or an
-    #            unexcluded allele with a different function could change it
-    #   MULTIPLE candidates imply different phenotypes
+    # Candidate identification is separate from ranking: every diplotype COMPATIBLE with the
+    # genotypes (any phasing, any allele consistent with missing data) is evaluated, while the
+    # heuristic ranking only chooses the preferred diplotype(s).
+    #   UNIQUE   every compatible diplotype has the same phenotype, activity score and lookup key
+    #   PARTIAL  the preferred diplotypes agree, but some compatible (lower-ranked) diplotype
+    #            implies a different outcome, or a preferred one has no CPIC phenotype
+    #   MULTIPLE the preferred (top-ranked) diplotypes themselves imply different outcomes
     #   UNKNOWN  no candidate has a CPIC phenotype
     #   NONE     no call
     diplotype_resolution: str = "NONE"
     phenotype_resolution: str = "NONE"
     ranking: str = "highest number of observed defining positions (heuristic, not a probability)"
-    activity_scores: list[str] = Field(default_factory=list)       # every score among candidates
-    function_changing_alleles: list[str] = Field(default_factory=list)
+    activity_scores: list[str] = Field(default_factory=list)       # every score among preferred
+    compatible_diplotypes: int = 0                                  # all, before ranking
+    competing_outcomes: list[str] = Field(default_factory=list)     # compatible, different outcome
     diplotypes: list[Diplotype] = Field(default_factory=list)
     alternatives: list[str] = Field(default_factory=list)
     heterozygous_positions: int = 0
@@ -111,6 +114,15 @@ class GeneDefinition:
         self.order = {a["name"]: i for i, a in enumerate(translation["namedAlleles"])}
 
     def best_matches(self, hap: dict[int, str | None]) -> list[tuple[str, int]]:
+        """The highest-scoring compatible alleles (the heuristic RANKING)."""
+        hits = self.matches(hap)
+        if not hits:
+            return []
+        top = max(s for _, s in hits)
+        return [(n, s) for n, s in hits if s == top]
+
+    def matches(self, hap: dict[int, str | None]) -> list[tuple[str, int]]:
+        """Every allele COMPATIBLE with the haplotype, with its score (no ranking applied)."""
         hits = []
         observed = {p for p, obs in hap.items() if obs is not None}
         for name, expected, _, defining, is_ref in self.alleles:
@@ -119,10 +131,17 @@ class GeneDefinition:
                 # so they neither help nor hurt the score.
                 score = len((set(self.positions) if is_ref else defining) & observed)
                 hits.append((name, score))
-        if not hits:
-            return []
-        top = max(s for _, s in hits)
-        return [(n, s) for n, s in hits if s == top]
+        return hits
+
+    def outcome(self, a: str, b: str) -> tuple[str | None, str | None, str | None]:
+        """(phenotype, activity score, CPIC lookup key) of a diplotype."""
+        if self.phenotype is None:                   # single-SNP gene (VKORC1): genotype is the outcome
+            name = f"{a}/{b}"
+            return short_name(name), None, name
+        row = self.lookup(a, b)
+        if not row:
+            return None, None, None
+        return row.get("phenotype"), row.get("activityScore"), row.get("lookupkey")
 
     def function(self, allele: str) -> str | None:
         return (self.phenotype or {}).get("haplotypes", {}).get(allele)
@@ -168,7 +187,10 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
         res.messages.append(f"{len(blocks)} independent phase blocks - phasing search too large")
         return res
 
-    candidates: dict[tuple[str, str], int] = {}
+    candidates: dict[tuple[str, str], int] = {}          # ranked: best allele per haplotype
+    compatible: dict[tuple[str, str], int] = {}          # every allele pair consistent with the data
+    max_pairs = 200_000
+    truncated = False
     flips = [()] if not blocks else [(0,) + rest for rest in itertools.product((0, 1), repeat=len(blocks) - 1)]
     for flip in flips:
         h1: dict[int, str | None] = {}
@@ -181,11 +203,18 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
                 h1[p], h2[p] = g[i], g[1 - i]
             else:
                 h1[p] = h2[p] = g[0]
-        m1, m2 = defn.best_matches(h1), defn.best_matches(h2)
-        for (a, s1), (b, s2) in itertools.product(m1, m2):
-            a, b = defn.suballeles.get(a, a), defn.suballeles.get(b, b)
-            pair = _sort_pair(defn, a, b)
-            candidates[pair] = max(candidates.get(pair, 0), s1 + s2)
+        all1, all2 = defn.matches(h1), defn.matches(h2)
+        if not all1 or not all2:
+            continue
+        top1, top2 = max(s for _, s in all1), max(s for _, s in all2)
+        if len(compatible) + len(all1) * len(all2) > max_pairs:
+            truncated = True
+        for (a, s1), (b, s2) in itertools.product(all1, all2):
+            pair = _sort_pair(defn, defn.suballeles.get(a, a), defn.suballeles.get(b, b))
+            if not truncated:
+                compatible[pair] = max(compatible.get(pair, 0), s1 + s2)
+            if s1 == top1 and s2 == top2:
+                candidates[pair] = max(candidates.get(pair, 0), s1 + s2)
 
     if not candidates:
         res.messages.append("No combination of known alleles explains the observed genotypes "
@@ -220,23 +249,35 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
     phenotypes = {d.phenotype for d in res.diplotypes}
     known = {p for p in phenotypes if p}
     res.activity_scores = sorted({d.activity_score for d in res.diplotypes if d.activity_score})
-    called_functions = {fn for d in res.diplotypes for fn in (d.function1, d.function2)}
-    if defn.phenotype:
-        res.function_changing_alleles = [a for a in res.alleles_not_excluded
-                                         if defn.function(a) not in called_functions]
+    preferred = {(d.phenotype, d.activity_score, d.lookup_key) for d in res.diplotypes}
+
+    # diplotype-level uncertainty: outcomes of every compatible candidate, not only the preferred
+    res.compatible_diplotypes = len(compatible)
+    competing: dict[tuple, str] = {}
+    for (a, b), _score in sorted(compatible.items(), key=lambda kv: -kv[1]):
+        oc = defn.outcome(a, b)
+        if oc not in preferred and oc not in competing:
+            ph, act, _ = oc
+            competing[oc] = f"{a}/{b} -> {ph or 'no CPIC phenotype'}" + (f" (AS {act})" if act else "")
+    res.competing_outcomes = list(competing.values())
+
     res.diplotype_resolution = "UNIQUE" if len(res.diplotypes) == 1 else "MULTIPLE"
     if not known:
         res.phenotype_resolution = "UNKNOWN"
-    elif len(known) > 1:
+    elif len(preferred) > 1:
         res.phenotype_resolution = "MULTIPLE"
-    elif None in phenotypes or res.function_changing_alleles:
+    elif None in phenotypes or competing or truncated:
         res.phenotype_resolution = "PARTIAL"
     else:
         res.phenotype_resolution = "UNIQUE"
     if res.phenotype_resolution == "PARTIAL":
-        why = ("some candidate diplotypes have no CPIC phenotype" if None in phenotypes else
-               f"{len(res.function_changing_alleles)} allele(s) not excluded because of missing data "
-               f"have a different function ({', '.join(res.function_changing_alleles[:5])})")
+        if None in phenotypes:
+            why = "some preferred diplotypes have no CPIC phenotype"
+        elif truncated:
+            why = "too many compatible diplotypes to evaluate exhaustively"
+        else:
+            why = (f"{len(competing)} compatible lower-ranked diplotype(s) imply a different outcome: "
+                   + "; ".join(res.competing_outcomes[:4]))
         res.messages.append(f"Phenotype only partially resolved: {why}")
     elif res.phenotype_resolution == "UNKNOWN":
         res.messages.append("No CPIC phenotype is assigned to the candidate diplotype(s)")

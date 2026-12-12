@@ -1,14 +1,14 @@
 {
   "sample": "HG001",
   "storage_id": "HG001",
-  "generated_at": "2026-12-11T20:58:25+00:00",
+  "generated_at": "2026-12-12T10:16:54+00:00",
   "pipeline_version": "0.1.0",
   "research_only": true,
   "provenance": {
     "genome_build": "GRCh38",
     "reference_fasta": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa",
     "input_vcf": "HG001_pgx.vcf.gz",
-    "run_id": "20261211T205706Z-158796",
+    "run_id": "20261212T101618Z-0937e5",
     "callable_bed": "HG001_GRCh38_v4.2.1_benchmark.bed",
     "pharmcat_knowledge": "v3.4.0 (41f21b7188)",
     "pharmcat_data_version": "2026-07-13-11-40",
@@ -137,7 +137,8 @@
       "phenotype": "Intermediate Metabolizer",
       "activity_score": null,
       "activity_scores": [],
-      "function_changing_alleles": [],
+      "competing_outcomes": [],
+      "compatible_diplotypes": 1,
       "allele_functions": {
         "*1": "Normal function",
         "*2": "No function"
@@ -222,7 +223,8 @@
       "activity_scores": [
         "1.5"
       ],
-      "function_changing_alleles": [],
+      "competing_outcomes": [],
+      "compatible_diplotypes": 1,
       "allele_functions": {
         "*1": "1.0",
         "*2": "0.5"
@@ -279,7 +281,8 @@
       "phenotype": "rs9923231 C/T",
       "activity_score": null,
       "activity_scores": [],
-      "function_changing_alleles": [],
+      "competing_outcomes": [],
+      "compatible_diplotypes": 1,
       "allele_functions": {
         "rs9923231 reference (C)": null,
         "rs9923231 variant (T)": null
@@ -333,7 +336,10 @@
       "phenotype": "Decreased Function",
       "activity_score": null,
       "activity_scores": [],
-      "function_changing_alleles": [],
+      "competing_outcomes": [
+        "*15/*45 -> Poor Function"
+      ],
+      "compatible_diplotypes": 5,
       "allele_functions": {
         "*1": "Normal function",
         "*15": "No function",
@@ -384,12 +390,12 @@
       },
       "alleles_not_excluded": [],
       "messages": [
+        "Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -> Poor Function",
         "1 definition positions not called; 0 alleles could not be excluded",
-        "2 diplotypes remain; they all imply the same phenotype",
         "Phase not fully known: other orientations give lower-scoring diplotypes (listed as alternatives)"
       ],
       "diplotype_resolution": "MULTIPLE",
-      "phenotype_resolution": "UNIQUE",
+      "phenotype_resolution": "PARTIAL",
       "pharmcat_diplotypes": [
         "*1/*15",
         "*1/*45"
@@ -410,7 +416,8 @@
       "phenotype": "Normal Metabolizer",
       "activity_score": null,
       "activity_scores": [],
-      "function_changing_alleles": [],
+      "competing_outcomes": [],
+      "compatible_diplotypes": 1,
       "allele_functions": {
         "*1": "Normal function"
       },
@@ -449,7 +456,8 @@
       "phenotype": "Normal Metabolizer",
       "activity_score": null,
       "activity_scores": [],
-      "function_changing_alleles": [],
+      "competing_outcomes": [],
+      "compatible_diplotypes": 1,
       "allele_functions": {
         "*1": "Normal function"
       },
@@ -532,8 +540,8 @@
             "year": 2022
           }
         ],
-        "provisional": false,
-        "provisional_reason": null
+        "provisional": true,
+        "provisional_reason": "SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -> Poor Function"
       },
       {
         "drug": "azathioprine",
@@ -922,8 +930,8 @@
             "year": 2022
           }
         ],
-        "provisional": false,
-        "provisional_reason": null
+        "provisional": true,
+        "provisional_reason": "SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -> Poor Function"
       },
       {
         "drug": "fosphenytoin",
@@ -1164,8 +1172,8 @@
             "year": 2022
           }
         ],
-        "provisional": false,
-        "provisional_reason": null
+        "provisional": true,
+        "provisional_reason": "SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -> Poor Function"
       },
       {
         "drug": "meloxicam",
@@ -1268,8 +1276,8 @@
             "year": 2022
           }
         ],
-        "provisional": false,
-        "provisional_reason": null
+        "provisional": true,
+        "provisional_reason": "SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -> Poor Function"
       },
       {
         "drug": "pravastatin",
@@ -1291,8 +1299,8 @@
             "year": 2022
           }
         ],
-        "provisional": false,
-        "provisional_reason": null
+        "provisional": true,
+        "provisional_reason": "SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -> Poor Function"
       },
       {
         "drug": "rosuvastatin",
@@ -1316,8 +1324,8 @@
             "year": 2022
           }
         ],
-        "provisional": false,
-        "provisional_reason": null
+        "provisional": true,
+        "provisional_reason": "SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -> Poor Function"
       },
       {
         "drug": "sertraline",
@@ -1379,8 +1387,8 @@
             "year": 2012
           }
         ],
-        "provisional": false,
-        "provisional_reason": null
+        "provisional": true,
+        "provisional_reason": "SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -> Poor Function"
       },
       {
         "drug": "tenoxicam",

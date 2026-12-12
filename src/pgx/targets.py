@@ -174,6 +174,71 @@ def _covered(intervals: list[tuple[int, int]], start0: int, end0: int) -> bool:
     return pos >= end0
 
 
+def _reconcile(ref: str, own_ev: dict, conflicts: list[str], confirmed: list[str]):
+    """Combine all records of the defined alleles into one diploid genotype.
+
+    * Equivalent records (same allele, same dosage) are de-duplicated: 0/1 and 1/0 without
+      phase are the SAME heterozygous genotype, never a homozygote.
+    * Records that disagree on an allele's dosage (e.g. 0/0 vs 1/1) are a contradiction.
+    * Unphased ordering is never treated as phase. Phase is used only when every carried
+      allele has phased records that agree (same PS, same orientation); records that put
+      two alleles on the same haplotype, or one allele on both orientations within a
+      phase set, are a contradiction. Otherwise the genotype is reported unphased.
+    * Split multiallelic records (1/2 -> 1/0 + 0/1) reconstruct to the two ALTs.
+    Returns (haplotypes, phased, phase_set, note, observed).
+    """
+    dosage: dict[str, int] = {}
+    claims: dict[str, set[tuple[int | None, tuple]]] = {}
+    unphased_carrier: set[str] = set()
+    for allele, evs in own_ev.items():
+        doses = {e[0] for e in evs}
+        if len(doses) > 1:
+            conflicts.append(f"records disagree on the dosage of {allele} ({sorted(doses)} copies)")
+            continue
+        dosage[allele] = doses.pop()
+        if not dosage[allele]:
+            if any(not e[4] for e in evs):              # a real 0/0 (not 'not this ALT' of a split)
+                confirmed.append("explicit 0/0 for this site")
+            continue
+        for _dose, gt, is_phased, ps, _het_alt in evs:
+            if is_phased:
+                claims.setdefault(allele, set()).add((ps, tuple(gt)))
+            else:
+                unphased_carrier.add(allele)
+        for ps in {c[0] for c in claims.get(allele, set())}:
+            orients = {gt for p, gt in claims[allele] if p == ps}
+            if len(orients) > 1:
+                conflicts.append(f"phased records place {allele} on different haplotypes in phase set {ps}")
+
+    carried = {a: d for a, d in dosage.items() if d}
+    total = sum(carried.values())
+    if total > 2:
+        conflicts.append(f"{total} allele copies for a diploid genotype")
+    if conflicts or not carried:
+        return [ref, ref], False, None, None, False
+
+    phase_sets = {c[0] for a in carried for c in claims.get(a, set())}
+    fully_phased = (not unphased_carrier & set(carried) and all(a in claims for a in carried)
+                    and len(phase_sets) == 1 and all(len(claims[a]) == 1 for a in carried))
+    if fully_phased:
+        hap = [ref, ref]
+        for a in carried:
+            (_ps, gt), = claims[a]
+            for i, x in enumerate(gt):
+                if x == 1:
+                    if hap[i] != ref:
+                        conflicts.append(f"phased records put {hap[i]} and {a} on haplotype {i + 1}")
+                    hap[i] = a
+        if conflicts:
+            return [ref, ref], False, None, None, False
+        return hap, True, next(iter(phase_sets)), None, True
+
+    hap = [ref] * (2 - total) + [a for a, d in carried.items() for _ in range(d)]
+    note = ("phase information incomplete or inconsistent across records; treated as unphased"
+            if any(a in claims for a in carried) else None)
+    return hap, False, None, note, True
+
+
 def call_position(var: dict, gene: str, sample: str, records: list, gene_keys: set,
                   regions: CallableRegions | None) -> PositionCall:
     """Decide genotype + evidence for one definition position from all overlapping records.
@@ -198,10 +263,8 @@ def call_position(var: dict, gene: str, sample: str, records: list, gene_keys: s
     own_keys = {trim(pos, ref, a): a for a in alts}
     own_ins = {k[0] for k in own_keys if len(k[1]) == 1 and len(k[2]) > 1 and k[1][0] == k[2][0]}
 
-    hap = [ref, ref]
-    copies = 0
-    phase_info: set[tuple[bool, int | None]] = set()
-    observed = False
+    # per defined allele: (dosage, GT, phased, PS, from het-alt split) for every record
+    own_ev: dict[str, list[tuple[int, tuple, bool, int | None, bool]]] = {}
     unreliable: list[str] = []                                 # "<what>:<status>"
     conflicts: list[str] = []
     blocking: list[str] = []
@@ -232,19 +295,11 @@ def call_position(var: dict, gene: str, sample: str, records: list, gene_keys: s
             if gt is None:
                 unreliable.append(f"{allele}:{problem}")
                 continue
-            if "HET_ALT" not in rec.info and not any(gt):
-                confirmed.append("explicit 0/0 for this site")
-            for i, a in enumerate(gt):
-                if a == 1:
-                    if hap[i] not in (ref, allele):
-                        conflicts.append(f"haplotype {i + 1} assigned both {hap[i]} and {allele}")
-                    hap[i] = allele
-                    copies += 1
-                    observed = True
-            if any(a == 1 for a in gt):
-                call = rec.samples[sample]
-                ps = call.get("PS") if "PS" in rec.format else None
-                phase_info.add((bool(call.phased), int(ps) if ps is not None else None))
+            call = rec.samples[sample]
+            ps = call.get("PS") if "PS" in rec.format else None
+            own_ev.setdefault(allele, []).append(
+                (sum(1 for a in gt if a == 1), gt, bool(call.phased), int(ps) if ps is not None else None,
+                 "HET_ALT" in rec.info))
             continue
 
         if not _interacts(rec, start0, end0, own_ins):         # overlaps, but changes nothing here
@@ -275,8 +330,7 @@ def call_position(var: dict, gene: str, sample: str, records: list, gene_keys: s
         else:
             blocking.append("sample carries an allele not in the allele definitions")
 
-    if copies > 2:
-        conflicts.append(f"{copies} allele copies for a diploid genotype")
+    hap, phased, phase_set, phase_note, observed = _reconcile(ref, own_ev, conflicts, confirmed)
     if unreliable:
         statuses = [u.rsplit(":", 1)[1] for u in unreliable]
         return PositionCall(**base, source=_non_pass_source(statuses), note=", ".join(unreliable))
@@ -286,13 +340,8 @@ def call_position(var: dict, gene: str, sample: str, records: list, gene_keys: s
     if blocking:
         return PositionCall(**base, source="AMBIGUOUS", note="; ".join(dict.fromkeys(blocking)))
     if observed:
-        note = None
-        phased = len(phase_info) == 1 and next(iter(phase_info))[0]
-        phase_set = next(iter(phase_info))[1] if phased else None
-        if len(phase_info) > 1:
-            note = "records disagree on phase; treated as unphased"
         return PositionCall(**base, source="OBSERVED", alleles=hap, phased=phased,
-                            phase_set=phase_set, note=note)
+                            phase_set=phase_set, note=phase_note)
     if confirmed:
         return PositionCall(**base, source="REF_CALL", alleles=[ref, ref],
                             note="; ".join(dict.fromkeys(confirmed)))

@@ -48,7 +48,8 @@ class GeneFinding(BaseModel):
     phenotype: str | None
     activity_score: str | None = None            # only when every candidate agrees
     activity_scores: list[str] = Field(default_factory=list)
-    function_changing_alleles: list[str] = Field(default_factory=list)
+    competing_outcomes: list[str] = Field(default_factory=list)
+    compatible_diplotypes: int = 0
     allele_functions: dict[str, str | None] = Field(default_factory=dict)
     alternatives: list[str] = Field(default_factory=list)
     evidence_variants: list[EvidenceVariant] = Field(default_factory=list)
@@ -113,7 +114,7 @@ def integrate(sample: str, targets: TargetsReport, gene_results: dict[str, GeneR
                               for a, fn in ((d.allele1, d.function1), (d.allele2, d.function2))},
             alternatives=r.alternatives, positions_total=t.positions, position_sources=t.counts,
             alleles_not_excluded=r.alleles_not_excluded, messages=r.messages,
-            function_changing_alleles=r.function_changing_alleles,
+            competing_outcomes=r.competing_outcomes, compatible_diplotypes=r.compatible_diplotypes,
             diplotype_resolution=r.diplotype_resolution, phenotype_resolution=r.phenotype_resolution)
         for c in t.calls:
             if c.source not in ("OBSERVED", "AMBIGUOUS", "FAILED_QC", "UNVERIFIED"):

@@ -107,10 +107,12 @@ def test_missing_phenotype_is_unknown_not_unique():
     assert gene_keys({"TOY": r})["TOY"] is None                           # no guidance
 
 
-def test_function_changing_unexcluded_allele_makes_phenotype_partial():
-    # position 300 missing: *4 (decreased function) cannot be excluded on the *1 haplotype
+def test_compatible_candidate_with_other_outcome_makes_phenotype_partial():
+    # position 300 missing: *4 cannot be excluded on the *1 haplotype; *2/*4 has a different outcome
     r = match_gene(DEFN, _targets("AT", "CC", None), max_missing_fraction=0.5)
-    assert r.phenotype_resolution == "PARTIAL" and "*4" in r.function_changing_alleles
+    assert [d.name for d in r.diplotypes] == ["*1/*2"]                  # preferred diplotype kept
+    assert r.phenotype_resolution == "PARTIAL"
+    assert any(c.startswith("*2/*4") for c in r.competing_outcomes)
     assert gene_keys({"TOY": r})["TOY"] == "IM"                           # usable, but provisional
 
 
