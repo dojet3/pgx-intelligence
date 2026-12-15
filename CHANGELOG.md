@@ -47,7 +47,7 @@ A research-only pharmacogenomics pipeline for six genes on GRCh38: CYP2C19, CYP2
 - Fast CI: tests, lint and types, frontend, secrets and dependency audit, Docker smoke test.
 - `release-validation` workflow: runs the real native end-to-end test, which fails if it is skipped, and optionally the full validation set.
 
-**Planned for v0.2.0:** validation against CDC GeT-RM reference materials.
+**Planned for v0.2.0:** acting on uncertainty (impact-graded provisional guidance, "what would resolve this", separating policy no-calls from missing data) and validation against CDC GeT-RM reference materials. See [BACKLOG.md](BACKLOG.md).
 **Out of scope:** CYP2D6 (structural variants and copy number).
 
 Not for clinical decisions.
