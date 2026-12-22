@@ -15,6 +15,8 @@ on:
   pull_request:
     paths:
       - "src/pgx/interpretation/pharmcat*.py"
+      - "src/pgx/coverage.py"
+      - "tests/integration/test_callable_e2e.py"
       - "src/pgx/pipeline.py"
       - "scripts/*pharmcat*"
       - "scripts/build_masked_reference.py"
@@ -68,3 +70,44 @@ jobs:
         with:
           name: validation-results
           path: docs/validation/
+
+  callable:
+    name: callable regions from a public CRAM
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install (pinned)
+        run: pip install -c requirements.lock -e ".[dev]"
+      - name: PharmCAT jar (SHA-256 verified)
+        run: bash scripts/install_pharmcat.sh
+      - name: Cache masked reference
+        id: ref
+        uses: actions/cache@v6
+        with:
+          path: data/references/grch38_pgx_masked.fa.bgz*
+          key: masked-ref-${{ hashFiles('scripts/build_masked_reference.py', 'scripts/pharmcat_preprocessor.sha256') }}
+      - name: Build masked reference
+        if: steps.ref.outputs.cache-hit != 'true'
+        run: |
+          curl -fL --retry 3 -o /tmp/positions.vcf.bgz \
+            https://github.com/PharmGKB/PharmCAT/releases/download/v3.4.0/pharmcat_positions_3.4.0.vcf.bgz
+          python3 scripts/build_masked_reference.py /tmp/positions.vcf.bgz data/references/grch38_pgx_masked.fa.bgz
+      - name: Fetch the NA12878 PGx subset (raw 1000G calls)
+        run: pgx fetch 1kgp NA12878
+      - name: Stage 0b end-to-end tests (must run, not skip)
+        env:
+          PGX_TEST_CRAM: https://ftp.sra.ebi.ac.uk/vol1/run/ERR323/ERR3239334/NA12878.final.cram
+          PGX_TEST_REFERENCE: data/references/grch38_pgx_masked.fa.bgz
+        run: |
+          set -euo pipefail
+          pytest -q -m getrm -rs tests/integration/test_callable_e2e.py | tee callable.txt
+          if grep -qiE "skipped|no tests ran" callable.txt; then echo "stage 0b tests were skipped" >&2; exit 1; fi
