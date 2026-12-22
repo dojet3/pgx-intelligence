@@ -3,6 +3,7 @@
     pgx setup                      stage 0: resolve gene coordinates (Ensembl)
     pgx fetch giab HG002           download PGx regions of a public genome
     pgx fetch 1kgp HG00096
+    pgx callable -i <bam|cram>     stage 0b: callable regions from an alignment
     pgx analyze -i <vcf> [-b bed]  run the whole pipeline
     pgx validate / normalize       run single stages for inspection
     pgx serve                      start the web API + frontend
@@ -79,6 +80,58 @@ def fetch(
     else:
         typer.echo("source must be giab or 1kgp")
         raise typer.Exit(1)
+
+
+@app.command("callable")
+def callable_regions(
+    input: str = typer.Option(..., "--input", "-i", help="BAM or CRAM, local path or URL"),
+    output: Path = typer.Option(..., "--output", "-o", help="BED to write; the summary goes next to it as .json"),
+    regions: Path | None = typer.Option(None, help="BED of regions to assess "
+                                                   "(default: data/references/pgx_targets.bed)"),
+    reference: Path | None = typer.Option(None, help="GRCh38 FASTA, required for a remote CRAM"),
+    index: Path | None = typer.Option(None, help="alignment index, if it is not beside the file"),
+    min_depth: int = typer.Option(10, help="reads needed to call a position assessed"),
+    min_mapq: int = typer.Option(20, help="ignore reads below this mapping quality"),
+    min_baseq: int = typer.Option(20, help="ignore bases below this base quality"),
+) -> None:
+    """Stage 0b: the regions an alignment actually assessed, as a BED for `analyze -b`.
+
+    A variant-only VCF cannot distinguish "reference here" from "never looked here". This
+    answers that from the reads. The thresholds are a policy choice and are recorded in the
+    JSON summary beside the BED.
+    """
+    from .coverage import CoverageError, DepthThresholds, depth_profile, summarise, write_bed
+    _ca_bundle()
+    bed = regions or ROOT / "data/references/pgx_targets.bed"
+    if not bed.is_file():
+        typer.echo(f"No regions BED at {bed.name} - run `pgx setup` first, or pass --regions")
+        raise typer.Exit(1)
+    genes: dict[str, list[tuple[str, int, int]]] = {}
+    spans: list[tuple[str, int, int]] = []
+    for line in bed.read_text().splitlines():
+        if not line.strip() or line.startswith(("#", "track", "browser")):
+            continue
+        cols = line.split("\t")
+        span = (cols[0], int(cols[1]), int(cols[2]))
+        spans.append(span)
+        genes.setdefault(cols[3] if len(cols) > 3 else "regions", []).append(span)
+    thresholds = DepthThresholds(min_depth=min_depth, min_mapq=min_mapq, min_baseq=min_baseq)
+    try:
+        report, intervals = summarise(depth_profile(input, spans, thresholds, reference, index), thresholds,
+                                      regions_bp=sum(e - s for _, s, e in spans),
+                                      source=Path(input).name, genes=genes)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        write_bed(intervals, output)
+    except CoverageError as e:
+        typer.echo(str(e))
+        raise typer.Exit(1) from None
+    output.with_suffix(".json").write_text(report.model_dump_json(indent=2))
+    pct = 100 * report.callable_bp / report.regions_bp if report.regions_bp else 0.0
+    typer.echo(f"{report.callable_bp:,}/{report.regions_bp:,} bp callable ({pct:.1f}%) in "
+               f"{report.intervals:,} intervals, mean depth {report.mean_depth}")
+    for gene, g in report.genes.items():
+        typer.echo(f"  {gene:9} {g['callable']:>7,}/{g['positions']:<7,} {100 * g['fraction']:5.1f}%")
+    typer.echo(f"-> {output} and {output.with_suffix('.json').name}")
 
 
 @app.command()

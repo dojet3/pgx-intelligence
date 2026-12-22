@@ -22,27 +22,27 @@ def test_depth_exactly_at_the_threshold_is_callable():
 
 
 def test_zero_coverage_region_yields_no_intervals_and_no_division_by_zero():
-    r = summarise([("chr1", p, 0) for p in range(1, 101)], DepthThresholds(), regions_bp=100)
-    assert r.intervals == 0 and r.callable_bp == 0 and r.mean_depth == 0.0
+    r, intervals = summarise([("chr1", p, 0) for p in range(1, 101)], DepthThresholds(), regions_bp=100)
+    assert r.intervals == 0 and r.callable_bp == 0 and r.mean_depth == 0.0 and intervals == []
 
 
 def test_summary_counts_callable_bases_and_mean_depth():
     depths = [("chr1", p, 30) for p in range(1, 51)] + [("chr1", p, 0) for p in range(51, 101)]
-    r = summarise(depths, DepthThresholds(), regions_bp=100, source="x.bam")
+    r, intervals = summarise(depths, DepthThresholds(), regions_bp=100, source="x.bam")
     assert (r.callable_bp, r.regions_bp, r.intervals, r.mean_depth, r.source) == (50, 100, 1, 15.0, "x.bam")
-    assert r.thresholds.min_depth == 10
+    assert r.thresholds.min_depth == 10 and intervals == [("chr1", 0, 50)]
 
 
 def test_summary_breaks_coverage_down_per_gene():
     depths = [("chr1", p, 30) for p in range(1, 11)] + [("chr2", p, 1) for p in range(1, 11)]
-    r = summarise(depths, DepthThresholds(), regions_bp=20,
+    r, _ = summarise(depths, DepthThresholds(), regions_bp=20,
                   genes={"GOOD": [("chr1", 0, 10)], "BAD": [("chr2", 0, 10)]})
     assert r.genes["GOOD"] == {"positions": 10, "callable": 10, "fraction": 1.0}
     assert r.genes["BAD"] == {"positions": 10, "callable": 0, "fraction": 0.0}
 
 
 def test_positions_outside_every_gene_are_not_attributed_to_one():
-    r = summarise([("chr1", p, 30) for p in range(1, 21)], DepthThresholds(), regions_bp=20,
+    r, _ = summarise([("chr1", p, 30) for p in range(1, 21)], DepthThresholds(), regions_bp=20,
                   genes={"G": [("chr1", 0, 10)]})
     assert r.genes["G"]["positions"] == 10 and r.callable_bp == 20
 
@@ -104,3 +104,44 @@ def test_contigs_without_chr_prefix_are_rejected(tmp_path):
 def test_a_missing_alignment_file_is_a_coverage_error(tmp_path):
     with pytest.raises(CoverageError):
         list(depth_profile(tmp_path / "nope.bam", [("chr1", 0, 10)], DepthThresholds()))
+
+
+# ---- the `pgx callable` command ------------------------------------------------------
+import json  # noqa: E402
+
+from typer.testing import CliRunner  # noqa: E402
+
+from pgx.cli import app  # noqa: E402
+
+
+def _regions(tmp_path):
+    p = tmp_path / "regions.bed"
+    p.write_text("chr1\t95\t115\tTESTGENE\n")
+    return p
+
+
+def test_cli_writes_bed_and_sidecar_without_absolute_paths(tmp_path, tiny_bam):
+    out = tmp_path / "callable.bed"
+    r = CliRunner().invoke(app, ["callable", "-i", str(tiny_bam), "-o", str(out),
+                                 "--regions", str(_regions(tmp_path))])
+    assert r.exit_code == 0, r.output
+    sidecar = (tmp_path / "callable.json").read_text()
+    assert out.exists() and json.loads(sidecar)["source"] == tiny_bam.name
+    assert str(tmp_path) not in sidecar and str(tmp_path) not in out.read_text()
+
+
+def test_cli_bed_covers_the_covered_bases_only(tmp_path, tiny_bam):
+    out = tmp_path / "c.bed"
+    CliRunner().invoke(app, ["callable", "-i", str(tiny_bam), "-o", str(out),
+                             "--regions", str(_regions(tmp_path)), "--min-depth", "2"])
+    assert out.read_text() == "chr1\t100\t110\n"                 # the two MAPQ-60 reads
+    s = json.loads((tmp_path / "c.json").read_text())
+    assert s["callable_bp"] == 10 and s["regions_bp"] == 20
+    assert s["genes"]["TESTGENE"] == {"positions": 20, "callable": 10, "fraction": 0.5}
+    assert s["thresholds"]["min_depth"] == 2
+
+
+def test_cli_reports_a_bad_input_without_a_traceback(tmp_path):
+    r = CliRunner().invoke(app, ["callable", "-i", str(tmp_path / "nope.bam"), "-o", str(tmp_path / "c.bed"),
+                                 "--regions", str(_regions(tmp_path))])
+    assert r.exit_code == 1 and "nope.bam" in r.output and "Traceback" not in r.output

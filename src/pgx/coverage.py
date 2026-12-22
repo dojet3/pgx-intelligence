@@ -40,11 +40,6 @@ class DepthThresholds(BaseModel):
     min_baseq: int = 20                 # bases below this are not counted
 
 
-class GeneCoverage(NamedTuple):
-    positions: int
-    callable: int
-
-
 class CallableReport(BaseModel):
     source: str = ""                    # file name only: the sidecar is portable
     thresholds: DepthThresholds
@@ -117,8 +112,15 @@ class _GeneIndex:
         return gene if start < pos <= end else None
 
 
+class CallableSummary(NamedTuple):
+    """One pass over the depth stream yields both outputs: the alignment is read only once,
+    which matters when it is a multi-gigabyte remote CRAM."""
+    report: CallableReport
+    intervals: list[Interval]
+
+
 def summarise(depths: Iterable[Depth], thresholds: DepthThresholds, regions_bp: int,
-              source: str = "", genes: dict[str, list[Interval]] | None = None) -> CallableReport:
+              source: str = "", genes: dict[str, list[Interval]] | None = None) -> CallableSummary:
     """Consume a depth stream once and report intervals, totals and per-gene coverage."""
     builder = _Intervals()
     index = _GeneIndex(genes) if genes else None
@@ -137,14 +139,15 @@ def summarise(depths: Iterable[Depth], thresholds: DepthThresholds, regions_bp: 
                 per_gene[gene][0] += 1
                 per_gene[gene][1] += int(is_callable)
     intervals = builder.finish()
-    return CallableReport(
+    report = CallableReport(
         source=source, thresholds=thresholds, regions_bp=regions_bp, callable_bp=callable_bp,
         mean_depth=round(total_depth / seen, 2) if seen else 0.0, intervals=len(intervals),
         genes={g: {"positions": n, "callable": c, "fraction": round(c / n, 4) if n else 0.0}
                for g, (n, c) in sorted(per_gene.items())})
+    return CallableSummary(report, intervals)
 
 
-def write_bed(intervals: Iterable[Interval], path) -> int:
+def write_bed(intervals: Iterable[Interval], path: str | Path) -> int:
     """Write BED records and return how many were written."""
     n = 0
     with open(path, "w") as fh:
@@ -152,16 +155,6 @@ def write_bed(intervals: Iterable[Interval], path) -> int:
             fh.write(f"{chrom}\t{start}\t{end}\n")
             n += 1
     return n
-
-
-def read_bed(path) -> Iterator[Interval]:
-    """Read a BED file, ignoring track/comment lines."""
-    with open(path) as fh:
-        for line in fh:
-            if line.startswith(("#", "track", "browser")) or not line.strip():
-                continue
-            chrom, start, end = line.split("\t")[:3]
-            yield chrom, int(start), int(end)
 
 
 def _keep(thresholds: DepthThresholds):

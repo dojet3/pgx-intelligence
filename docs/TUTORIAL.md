@@ -124,7 +124,32 @@ pgx benchmark --truth "$(pgx latest HG001)/normalized.vcf.gz" --query "$(pgx lat
               --bed data/references/HG001_GRCh38_v4.2.1_benchmark.bed
 ```
 
-## 6. Your own genome
+## 6. Callable regions from an alignment (stage 0b)
+
+Section 5 showed the cost of a variant-only VCF: three genes no-called, because an absent
+position is not evidence of a reference genotype. If you have the BAM or CRAM the VCF was called
+from, `pgx callable` recovers that evidence. It reads per-base depth over the PGx regions only and
+writes the regions that clear a depth threshold, as a BED that `analyze -b` consumes.
+
+```bash
+pgx callable -i <sample>.cram -o callable.bed --reference <GRCh38.fa>   # local or https:// URL
+pgx analyze  -i data/samples/NA12878_1kgp_raw_pgx.vcf.gz -b callable.bed
+```
+
+A remote CRAM needs `--reference`; without it the command stops rather than trying to fetch
+reference sequence over the network. Only the PGx regions are read: for NA12878's public 30x CRAM
+that is 6.5 MB out of 15.8 GB.
+
+Beside the BED, `callable.json` records the thresholds, the source file name, the mean depth and
+the per-gene callable fraction. The thresholds are a policy choice, so they travel with the result.
+
+On NA12878 the command reports 98.7% of the regions callable at a mean depth of 31x, and the
+analysis goes from 3 of 6 genes called to 6 of 6, with no conflicts against PharmCAT. One gene
+stays partially resolved: nine CYP2C9 defining positions fall in a ~170 bp window with no reads at
+all, so the BED excludes them and the pipeline keeps saying so. That is the point — the BED
+supplies evidence where there is evidence, and withholds it where there is none.
+
+## 7. Your own genome
 
 ### Supported inputs
 
@@ -150,7 +175,7 @@ pgx analyze -i my.vcf.gz -s MY_SAMPLE [-b my_callable_regions.bed]
 - **A callable BED** from your caller or coverage analysis (e.g. `mosdepth --quantize`) turns `MISSING` positions into `INFERRED_REF`.
 - **`--max-missing 0.8`** relaxes the no-call threshold if you accept more uncertainty.
 
-## 7. Web UI and API
+## 8. Web UI and API
 
 ```bash
 pgx serve        # http://127.0.0.1:8000  ·  API docs at /docs
@@ -166,7 +191,7 @@ curl localhost:8000/api/runs/<job_id>
 curl localhost:8000/api/samples/HG003/findings | jq '.genes[] | {gene, diplotypes, phenotype}'
 ```
 
-## 8. Optional: LLM explanations
+## 9. Optional: LLM explanations
 
 ```bash
 export ANTHROPIC_API_KEY=...            # PGX_LLM_MODEL to override the model
@@ -174,7 +199,7 @@ pgx analyze -i ... --explain llm
 ```
 The model receives only the computed findings. Its JSON answer is checked before use for selected inconsistencies: it must not name unknown star alleles, phenotypes that differ from the computed ones, or doses. This is a targeted check, not a proof that every sentence is correct. A gene whose explanation fails validation gets the deterministic template, and the reason is shown in the report.
 
-## 9. Optional: cross-check with PharmCAT's own pipeline
+## 10. Optional: cross-check with PharmCAT's own pipeline
 
 Stage 6 compares the two matchers on the *same* preprocessed input. Stage 7b gives the **original** VCF to
 PharmCAT's official preprocessor and matcher, bypassing this pipeline's normalisation, QC and BED
