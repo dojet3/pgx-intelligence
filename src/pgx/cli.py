@@ -88,7 +88,7 @@ def callable_regions(
     output: Path = typer.Option(..., "--output", "-o", help="BED to write; the summary goes next to it as .json"),
     regions: Path | None = typer.Option(None, help="BED of regions to assess "
                                                    "(default: data/references/pgx_targets.bed)"),
-    reference: Path | None = typer.Option(None, help="GRCh38 FASTA, required for a remote CRAM"),
+    reference: Path | None = typer.Option(None, help="GRCh38 FASTA, required for a CRAM"),
     index: Path | None = typer.Option(None, help="alignment index, if it is not beside the file"),
     min_depth: int = typer.Option(10, help="reads needed to call a position assessed"),
     min_mapq: int = typer.Option(20, help="ignore reads below this mapping quality"),
@@ -100,21 +100,19 @@ def callable_regions(
     answers that from the reads. The thresholds are a policy choice and are recorded in the
     JSON summary beside the BED.
     """
-    from .coverage import CoverageError, DepthThresholds, depth_profile, summarise, write_bed
+    from .coverage import CoverageError, DepthThresholds, depth_profile, merge_regions, summarise, write_bed
     _ca_bundle()
     bed = regions or ROOT / "data/references/pgx_targets.bed"
-    if not bed.is_file():
-        typer.echo(f"No regions BED at {bed.name} - run `pgx setup` first, or pass --regions")
+    sidecar = output.with_suffix(".json")
+    if sidecar == output:
+        typer.echo("--output would be overwritten by its own .json summary; use a .bed name")
         raise typer.Exit(1)
-    genes: dict[str, list[tuple[str, int, int]]] = {}
-    spans: list[tuple[str, int, int]] = []
-    for line in bed.read_text().splitlines():
-        if not line.strip() or line.startswith(("#", "track", "browser")):
-            continue
-        cols = line.split("\t")
-        span = (cols[0], int(cols[1]), int(cols[2]))
-        spans.append(span)
-        genes.setdefault(cols[3] if len(cols) > 3 else "regions", []).append(span)
+    try:
+        genes = _regions_by_gene(bed)
+    except (OSError, ValueError) as e:
+        typer.echo(f"cannot read the regions BED {bed.name}: {e}")
+        raise typer.Exit(1) from None
+    spans = merge_regions(span for regions_of_gene in genes.values() for span in regions_of_gene)
     thresholds = DepthThresholds(min_depth=min_depth, min_mapq=min_mapq, min_baseq=min_baseq)
     try:
         report, intervals = summarise(depth_profile(input, spans, thresholds, reference, index), thresholds,
@@ -122,16 +120,38 @@ def callable_regions(
                                       source=Path(input).name, genes=genes)
         output.parent.mkdir(parents=True, exist_ok=True)
         write_bed(intervals, output)
+        sidecar.write_text(report.model_dump_json(indent=2))
     except CoverageError as e:
         typer.echo(str(e))
         raise typer.Exit(1) from None
-    output.with_suffix(".json").write_text(report.model_dump_json(indent=2))
+    except OSError as e:
+        typer.echo(f"cannot write the output: {e}")
+        raise typer.Exit(1) from None
     pct = 100 * report.callable_bp / report.regions_bp if report.regions_bp else 0.0
     typer.echo(f"{report.callable_bp:,}/{report.regions_bp:,} bp callable ({pct:.1f}%) in "
                f"{report.intervals:,} intervals, mean depth {report.mean_depth}")
     for gene, g in report.genes.items():
         typer.echo(f"  {gene:9} {g['callable']:>7,}/{g['positions']:<7,} {100 * g['fraction']:5.1f}%")
-    typer.echo(f"-> {output} and {output.with_suffix('.json').name}")
+    typer.echo(f"-> {output} and {sidecar.name}")
+
+
+def _regions_by_gene(bed: Path) -> dict[str, list[tuple[str, int, int]]]:
+    """Read a regions BED into gene -> spans. Column 4 names the gene; whitespace separates."""
+    genes: dict[str, list[tuple[str, int, int]]] = {}
+    for n, line in enumerate(bed.read_text().splitlines(), 1):
+        if not line.strip() or line.startswith(("#", "track", "browser")):
+            continue
+        cols = line.split()
+        if len(cols) < 3:
+            raise ValueError(f"line {n} has {len(cols)} column(s), expected at least 3")
+        try:
+            span = (cols[0], int(cols[1]), int(cols[2]))
+        except ValueError as e:
+            raise ValueError(f"line {n}: {e}") from None
+        genes.setdefault(cols[3] if len(cols) > 3 else "regions", []).append(span)
+    if not genes:
+        raise ValueError("no regions found")
+    return genes
 
 
 @app.command()

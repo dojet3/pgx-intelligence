@@ -19,11 +19,15 @@ from __future__ import annotations
 import bisect
 import os
 from collections.abc import Iterable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import NamedTuple
+from urllib.parse import urlsplit
 
 import pysam
 from pydantic import BaseModel, Field
+
+from .ingestion import CHR1_LENGTH_TO_BUILD
 
 Depth = tuple[str, int, int]            # (contig, 1-based position, depth)
 Interval = tuple[str, int, int]         # (contig, 0-based start, end) - BED half-open
@@ -90,26 +94,52 @@ def callable_intervals(depths: Iterable[Depth], min_depth: int) -> list[Interval
 
 
 class _GeneIndex:
-    """Which gene, if any, a position belongs to. Regions may not overlap within a gene."""
+    """Which gene, if any, a position belongs to.
+
+    Gene regions may overlap or nest - CYP2C19 and CYP2C9 are 12 kb apart on chr10, and a region
+    defined by its defining positions can reach into a neighbour. Overlapping spans are swept into
+    disjoint segments, so a nested span never hides the one containing it; where two genes do
+    cover a position, the first by sorted order owns it, deterministically.
+    """
 
     def __init__(self, genes: dict[str, list[Interval]]):
-        self._by_contig: dict[str, list[tuple[int, int, str]]] = {}
+        owned: dict[str, list[tuple[str, int, int]]] = {}                  # contig -> (gene, start, end)
         for gene, regions in genes.items():
             for chrom, start, end in regions:
-                self._by_contig.setdefault(chrom, []).append((start, end, gene))
-        for spans in self._by_contig.values():
-            spans.sort()
-        self._starts = {c: [s for s, _, _ in spans] for c, spans in self._by_contig.items()}
+                if end > start:
+                    owned.setdefault(chrom, []).append((gene, start, end))
+        self._segments: dict[str, list[tuple[int, int, str]]] = {}
+        for chrom, items in owned.items():
+            ordered = sorted(items, key=lambda x: (x[1], x[2], x[0]))
+            edges = sorted({e for _, start, end in ordered for e in (start, end)})
+            segments = []
+            for a, b in zip(edges, edges[1:], strict=False):
+                owner = next((g for g, start, end in ordered if start <= a and b <= end), None)
+                if owner is not None:
+                    segments.append((a, b, owner))
+            self._segments[chrom] = segments
+        self._starts = {c: [a for a, _, _ in seg] for c, seg in self._segments.items()}
 
     def of(self, chrom: str, pos: int) -> str | None:
-        spans = self._by_contig.get(chrom)
-        if not spans:
+        segments = self._segments.get(chrom)
+        if not segments:
             return None
         i = bisect.bisect_right(self._starts[chrom], pos - 1) - 1
         if i < 0:
             return None
-        start, end, gene = spans[i]
+        start, end, gene = segments[i]
         return gene if start < pos <= end else None
+
+
+def merge_regions(regions: Iterable[Interval]) -> list[Interval]:
+    """Sort and merge overlapping or touching regions, so no base is assessed twice."""
+    out: list[Interval] = []
+    for chrom, start, end in sorted(regions):
+        if out and out[-1][0] == chrom and start <= out[-1][2]:
+            out[-1] = (chrom, out[-1][1], max(out[-1][2], end))
+        else:
+            out.append((chrom, start, end))
+    return out
 
 
 class CallableSummary(NamedTuple):
@@ -165,34 +195,84 @@ def _keep(thresholds: DepthThresholds):
     return keep
 
 
+def _is_cram(source: str) -> bool:
+    """True for a CRAM, ignoring case and any URL query string."""
+    return urlsplit(source).path.lower().endswith(".cram")
+
+
+@contextmanager
+def _no_remote_reference_registry():
+    """Stop htslib resolving CRAM reference sequences through the EBI registry.
+
+    Left to itself it reaches out over the network, which hangs rather than fails where that is
+    not allowed. An explicit --reference is required for CRAM, so the registry is never wanted;
+    a value the caller had set is restored afterwards, because this is process-global state.
+    """
+    previous = os.environ.get("REF_PATH")
+    os.environ["REF_PATH"] = ""
+    try:
+        yield
+    finally:
+        if previous is None:
+            os.environ.pop("REF_PATH", None)
+        else:
+            os.environ["REF_PATH"] = previous
+
+
+def _check_build(handle, name: str) -> None:
+    """Reject an alignment that is not GRCh38, by chr1's length.
+
+    Names alone are not enough: a chr-prefixed GRCh37 alignment would pass every other check and
+    produce a BED of GRCh37 coordinates, which `analyze -b` would then read as evidence of a
+    reference genotype at the wrong positions - the exact failure this project exists to avoid.
+    """
+    lengths = dict(zip(handle.references, handle.lengths, strict=True))
+    chr1 = lengths.get("chr1") or lengths.get("1")
+    build = CHR1_LENGTH_TO_BUILD.get(chr1) if chr1 else None
+    if chr1 is None:
+        raise CoverageError(f"{name} has no chr1, so its genome build cannot be confirmed; "
+                            "a GRCh38 alignment is required")
+    if build != "GRCh38":
+        raise CoverageError(f"{name} is {build or f'an unknown build (chr1 = {chr1:,} bp)'}, "
+                            "not GRCh38; its coordinates would not match the gene regions")
+
+
 def depth_profile(alignment: str | Path, regions: Iterable[Interval], thresholds: DepthThresholds,
                   reference: Path | None = None, index: Path | None = None) -> Iterator[Depth]:
     """Per-base depth over `regions`, including positions with no reads (depth 0).
 
     `regions` are half-open and 0-based, as in BED; positions are emitted 1-based, as in VCF.
     Every problem with the inputs is raised as CoverageError rather than a pysam error.
+
+    What counts as depth, measured rather than assumed: a base is counted when its read clears
+    `min_mapq` and the base itself clears `min_baseq` (both inclusive), and the read is not
+    unmapped, secondary, duplicate or QC-fail. Supplementary alignments ARE counted, and the
+    overlap of a read pair is counted twice, so depth here is base observations rather than
+    independent fragments. Deleted and ref-skipped bases count as 0, so a homozygous deletion
+    over a defining position stays uncallable - the conservative answer.
     """
     source = str(alignment)
-    remote = "://" in source
-    if remote and source.endswith(".cram") and reference is None:
-        raise CoverageError("a remote CRAM cannot be decoded without a local reference: "
+    if _is_cram(source) and reference is None:
+        raise CoverageError("a CRAM cannot be decoded without a local reference: "
                             "pass --reference <GRCh38 FASTA>")
-    # htslib otherwise resolves missing CRAM reference sequences through the EBI registry, which
-    # hangs instead of failing when the network does not allow it.
-    os.environ.setdefault("REF_PATH", "")
-    try:
-        handle = pysam.AlignmentFile(source, reference_filename=str(reference) if reference else None,
-                                     index_filename=str(index) if index else None)
-    except (OSError, ValueError) as e:
-        raise CoverageError(f"cannot open {Path(source).name}: {e}") from e
+    with _no_remote_reference_registry():
+        try:
+            handle = pysam.AlignmentFile(source, reference_filename=str(reference) if reference else None,
+                                         index_filename=str(index) if index else None)
+        except (OSError, ValueError) as e:
+            raise CoverageError(f"cannot open {Path(source).name}: {e}") from e
+        yield from _depths(handle, list(regions), thresholds, Path(source).name)
+
+
+def _depths(handle, wanted: list[Interval], thresholds: DepthThresholds, name: str) -> Iterator[Depth]:
     with handle:
         known = set(handle.references)
-        wanted = list(regions)
         unknown = sorted({c for c, _, _ in wanted if c not in known})
         if unknown:
-            raise CoverageError(f"{Path(source).name} has no contig(s) named {', '.join(unknown)}; "
+            raise CoverageError(f"{name} has no contig(s) named {', '.join(unknown)}; "
                                 f"it uses names like {', '.join(sorted(known)[:3])}. "
                                 "A GRCh38 alignment with 'chr'-prefixed names is required.")
+        _check_build(handle, name)
         keep = _keep(thresholds)
         for chrom, start, end in wanted:
             try:

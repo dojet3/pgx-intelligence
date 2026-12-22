@@ -137,16 +137,16 @@ pgx analyze  -i data/samples/NA12878_1kgp_raw_pgx.vcf.gz -b callable.bed
 ```
 
 A remote CRAM needs `--reference`; without it the command stops rather than trying to fetch
-reference sequence over the network. Only the PGx regions are read: for NA12878's public 30x CRAM
-that is 6.5 MB out of 15.8 GB.
+reference sequence over the network. Only the PGx regions are read, a few megabytes of a 15.8 GB CRAM rather than the whole file.
 
 Beside the BED, `callable.json` records the thresholds, the source file name, the mean depth and
 the per-gene callable fraction. The thresholds are a policy choice, so they travel with the result.
 
 On NA12878 the command reports 98.7% of the regions callable at a mean depth of 31x, and the
 analysis goes from 3 of 6 genes called to 6 of 6, with no conflicts against PharmCAT. One gene
-stays partially resolved: nine CYP2C9 defining positions fall in a ~170 bp window with no reads at
-all, so the BED excludes them and the pipeline keeps saying so. That is the point — the BED
+stays partially resolved: a 5.5 kb stretch at the 3' end of CYP2C9 is almost unread in this sample
+(11 reads in chr10:94,986,662-94,992,149), and nine defining positions sit inside it, so the BED
+excludes them and the pipeline keeps saying so. That is the point — the BED
 supplies evidence where there is evidence, and withholds it where there is none.
 
 ## 7. Your own genome

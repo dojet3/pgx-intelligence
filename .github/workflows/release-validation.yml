@@ -16,6 +16,7 @@ on:
     paths:
       - "src/pgx/interpretation/pharmcat*.py"
       - "src/pgx/coverage.py"
+      - "src/pgx/cli.py"
       - "tests/integration/test_callable_e2e.py"
       - "src/pgx/pipeline.py"
       - "scripts/*pharmcat*"
@@ -85,10 +86,12 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      - name: System tools
+        run: sudo apt-get update -q && sudo apt-get install -y -q bcftools tabix
       - name: Install (pinned)
         run: pip install -c requirements.lock -e ".[dev]"
-      - name: PharmCAT jar (SHA-256 verified)
-        run: bash scripts/install_pharmcat.sh
+      - name: PharmCAT jar and preprocessor (SHA-256 verified)
+        run: bash scripts/install_pharmcat.sh && bash scripts/install_pharmcat_preprocessor.sh
       - name: Cache masked reference
         id: ref
         uses: actions/cache@v6
@@ -97,10 +100,7 @@ jobs:
           key: masked-ref-${{ hashFiles('scripts/build_masked_reference.py', 'scripts/pharmcat_preprocessor.sha256') }}
       - name: Build masked reference
         if: steps.ref.outputs.cache-hit != 'true'
-        run: |
-          curl -fL --retry 3 -o /tmp/positions.vcf.bgz \
-            https://github.com/PharmGKB/PharmCAT/releases/download/v3.4.0/pharmcat_positions_3.4.0.vcf.bgz
-          python3 scripts/build_masked_reference.py /tmp/positions.vcf.bgz data/references/grch38_pgx_masked.fa.bgz
+        run: python3 scripts/build_masked_reference.py tools/preprocessor/pharmcat_positions.vcf.bgz data/references/grch38_pgx_masked.fa.bgz
       - name: Fetch the NA12878 PGx subset (raw 1000G calls)
         run: pgx fetch 1kgp NA12878
       - name: Stage 0b end-to-end tests (must run, not skip)

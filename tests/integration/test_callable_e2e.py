@@ -58,7 +58,7 @@ def test_the_callable_bed_turns_three_no_calls_into_calls(callable_bed, tmp_path
         input_vcf=VCF, output_dir=tmp_path, callable_bed=bed, annotate=False))
     assert findings is not None
     calls = {g.gene: g.diplotypes for g in findings.genes}
-    assert all(calls[gene] == expected for gene, expected in EXPECTED.items()), calls
+    assert {g: calls.get(g) for g in EXPECTED} == EXPECTED, calls
     assert all(g.diplotypes for g in findings.genes), "every gene should be callable now"
     assert findings.conflicts == [], findings.conflicts
     assert read_pointer(tmp_path / manifest.sample) is not None
@@ -72,7 +72,7 @@ def test_without_the_bed_three_genes_are_no_called(tmp_path):
     assert uncalled == {"CYP2C9", "TPMT", "NUDT15"}
 
 
-def test_the_sidecar_is_portable(callable_bed, tmp_path):
+def test_the_sidecar_is_portable(callable_bed):
     _, report = callable_bed
     assert "/" not in report.source and "\\" not in report.source
     assert str(ROOT) not in json.dumps(report.model_dump())

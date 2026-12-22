@@ -1,5 +1,14 @@
 """Callable regions derived from read depth (stage 0b, `pgx callable`)."""
-from pgx.coverage import DepthThresholds, callable_intervals, summarise
+import json
+import os
+
+import pysam
+import pytest
+from typer.testing import CliRunner
+
+from pgx.cli import app
+from pgx.coverage import CoverageError, DepthThresholds, callable_intervals, depth_profile, summarise
+from pgx.targets import CallableRegions
 
 
 def test_runs_above_threshold_become_half_open_intervals():
@@ -48,15 +57,14 @@ def test_positions_outside_every_gene_are_not_attributed_to_one():
 
 
 # ---- reading depth from an alignment -------------------------------------------------
-import pysam  # noqa: E402
-import pytest  # noqa: E402
-
-from pgx.coverage import CoverageError, depth_profile  # noqa: E402
 
 
-def _bam(path, contig="chr1", reads=((100, 60, 30),)):
+GRCH38_CHR1 = 248_956_422          # the build check reads chr1's length, so fixtures declare the real one
+
+
+def _bam(path, contig="chr1", reads=((100, 60, 30),), length=GRCH38_CHR1):
     """reads = (start, mapq, base_quality) each 10 bases long, all matching."""
-    header = {"HD": {"VN": "1.6", "SO": "coordinate"}, "SQ": [{"SN": contig, "LN": 1000}]}
+    header = {"HD": {"VN": "1.6", "SO": "coordinate"}, "SQ": [{"SN": contig, "LN": length}]}
     with pysam.AlignmentFile(path, "wb", header=header) as out:
         for i, (start, mapq, bq) in enumerate(reads):
             a = pysam.AlignedSegment()
@@ -75,6 +83,58 @@ def _bam(path, contig="chr1", reads=((100, 60, 30),)):
 @pytest.fixture
 def tiny_bam(tmp_path):
     return _bam(tmp_path / "tiny.bam", reads=[(100, 60, 30), (100, 60, 30), (100, 5, 30), (100, 60, 2)])
+
+
+def test_quality_thresholds_are_inclusive(tmp_path):
+    at = _bam(tmp_path / "at.bam", reads=[(100, 20, 20)])
+    below = _bam(tmp_path / "below.bam", reads=[(100, 19, 20), (100, 20, 19)])
+    assert {p: n for _, p, n in depth_profile(at, [("chr1", 100, 110)], DepthThresholds())}[101] == 1
+    assert {p: n for _, p, n in depth_profile(below, [("chr1", 100, 110)], DepthThresholds())}[101] == 0
+
+
+def test_deleted_bases_count_as_zero(tmp_path):
+    path = tmp_path / "del.bam"
+    header = {"HD": {"VN": "1.6", "SO": "coordinate"}, "SQ": [{"SN": "chr1", "LN": GRCH38_CHR1}]}
+    with pysam.AlignmentFile(path, "wb", header=header) as out:
+        a = pysam.AlignedSegment()
+        a.query_name, a.query_sequence = "r", "A" * 10
+        a.query_qualities = pysam.qualitystring_to_array(chr(33 + 30) * 10)
+        a.reference_id, a.reference_start, a.cigarstring, a.mapping_quality = 0, 100, "5M5D5M", 60
+        out.write(a)
+    pysam.index(str(path))
+    d = {p: n for _, p, n in depth_profile(path, [("chr1", 100, 120)], DepthThresholds())}
+    assert d[101] == 1 and d[106] == 0 and d[111] == 1          # the deletion is not assessed
+
+
+def test_a_non_grch38_alignment_is_rejected(tmp_path):
+    h37 = _bam(tmp_path / "h37.bam", length=249_250_621)                      # chr-prefixed GRCh37
+    with pytest.raises(CoverageError, match="GRCh37"):
+        list(depth_profile(h37, [("chr1", 100, 110)], DepthThresholds()))
+
+
+def test_an_unrecognised_chr1_length_is_rejected(tmp_path):
+    odd = _bam(tmp_path / "odd.bam", length=123_456)
+    with pytest.raises(CoverageError, match="unknown build"):
+        list(depth_profile(odd, [("chr1", 100, 110)], DepthThresholds()))
+
+
+def test_a_cram_without_a_reference_fails_whether_local_or_remote(tmp_path):
+    for source in ("https://example.invalid/x.cram?X-Amz-Signature=abc", str(tmp_path / "local.CRAM")):
+        with pytest.raises(CoverageError, match="--reference"):
+            list(depth_profile(source, [("chr1", 0, 10)], DepthThresholds()))
+
+
+def test_the_reference_registry_guard_restores_the_environment(tiny_bam, monkeypatch):
+    monkeypatch.setenv("REF_PATH", "/my/cache/%s")
+    list(depth_profile(tiny_bam, [("chr1", 100, 101)], DepthThresholds()))
+    assert os.environ["REF_PATH"] == "/my/cache/%s"
+
+
+def test_overlapping_gene_regions_do_not_hide_each_other():
+    r, _ = summarise([("chr1", p, 30) for p in range(1, 1001)], DepthThresholds(), regions_bp=1000,
+                     genes={"BIG": [("chr1", 0, 1000)], "SMALL": [("chr1", 100, 110)]})
+    assert r.genes["BIG"]["positions"] == 1000 - 10 + 10        # every base is attributed to some gene
+    assert sum(g["positions"] for g in r.genes.values()) == 1000
 
 
 def test_depth_counts_only_reads_above_mapq_and_baseq(tiny_bam):
@@ -107,11 +167,6 @@ def test_a_missing_alignment_file_is_a_coverage_error(tmp_path):
 
 
 # ---- the `pgx callable` command ------------------------------------------------------
-import json  # noqa: E402
-
-from typer.testing import CliRunner  # noqa: E402
-
-from pgx.cli import app  # noqa: E402
 
 
 def _regions(tmp_path):
@@ -141,7 +196,52 @@ def test_cli_bed_covers_the_covered_bases_only(tmp_path, tiny_bam):
     assert s["thresholds"]["min_depth"] == 2
 
 
-def test_cli_reports_a_bad_input_without_a_traceback(tmp_path):
+@pytest.mark.parametrize("bad_bed", ["chr1\t100\n", "chr1\tx\ty\n", "\n"])
+def test_cli_reports_a_bad_regions_bed_as_a_message(tmp_path, tiny_bam, bad_bed):
+    (tmp_path / "bad.bed").write_text(bad_bed)
+    r = CliRunner().invoke(app, ["callable", "-i", str(tiny_bam), "-o", str(tmp_path / "c.bed"),
+                                 "--regions", str(tmp_path / "bad.bed")], catch_exceptions=False)
+    assert r.exit_code == 1 and "bad.bed" in r.output
+
+
+def test_cli_reports_a_missing_alignment_as_a_message(tmp_path):
     r = CliRunner().invoke(app, ["callable", "-i", str(tmp_path / "nope.bam"), "-o", str(tmp_path / "c.bed"),
-                                 "--regions", str(_regions(tmp_path))])
-    assert r.exit_code == 1 and "nope.bam" in r.output and "Traceback" not in r.output
+                                 "--regions", str(_regions(tmp_path))], catch_exceptions=False)
+    assert r.exit_code == 1 and "nope.bam" in r.output
+
+
+def test_cli_refuses_an_output_name_its_own_summary_would_overwrite(tmp_path, tiny_bam):
+    r = CliRunner().invoke(app, ["callable", "-i", str(tiny_bam), "-o", str(tmp_path / "c.json"),
+                                 "--regions", str(_regions(tmp_path))], catch_exceptions=False)
+    assert r.exit_code == 1 and "overwritten" in r.output
+
+
+def test_cli_accepts_a_whitespace_separated_regions_bed(tmp_path, tiny_bam):
+    (tmp_path / "sp.bed").write_text("chr1 95 115 TESTGENE\n")
+    out = tmp_path / "c.bed"
+    r = CliRunner().invoke(app, ["callable", "-i", str(tiny_bam), "-o", str(out),
+                                 "--regions", str(tmp_path / "sp.bed"), "--min-depth", "2"],
+                           catch_exceptions=False)
+    assert r.exit_code == 0 and out.read_text() == "chr1\t100\t110\n"
+
+
+def test_cli_counts_overlapping_input_regions_once(tmp_path, tiny_bam):
+    (tmp_path / "ov.bed").write_text("chr1\t95\t115\tA\nchr1\t100\t120\tB\n")
+    CliRunner().invoke(app, ["callable", "-i", str(tiny_bam), "-o", str(tmp_path / "c.bed"),
+                             "--regions", str(tmp_path / "ov.bed")], catch_exceptions=False)
+    assert json.loads((tmp_path / "c.json").read_text())["regions_bp"] == 25      # 95-120, not 20 + 20
+
+
+def test_the_bed_means_the_same_thing_to_its_consumer(tmp_path, tiny_bam):
+    """The BED is only useful if targets.CallableRegions reads back exactly the assessed bases.
+
+    Guards the 1-based/0-based contract across the module boundary: the two MAPQ-60 reads cover
+    1-based 101..110, so CallableRegions must accept those and reject 100 and 111.
+    """
+    out = tmp_path / "c.bed"
+    CliRunner().invoke(app, ["callable", "-i", str(tiny_bam), "-o", str(out),
+                             "--regions", str(_regions(tmp_path)), "--min-depth", "2"],
+                       catch_exceptions=False)
+    regions = CallableRegions(out, {"chr1"})
+    assert [regions.contains("chr1", p) for p in (100, 101, 110, 111)] == [False, True, True, False]
+    assert regions.contains_span("chr1", 100, 110) and not regions.contains_span("chr1", 100, 111)
