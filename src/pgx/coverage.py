@@ -279,6 +279,8 @@ def _depths(handle, wanted: list[Interval], thresholds: DepthThresholds, name: s
                 counts = handle.count_coverage(chrom, start, end, quality_threshold=thresholds.min_baseq,
                                                read_callback=keep)
             except (OSError, ValueError) as e:
-                raise CoverageError(f"cannot read {chrom}:{start + 1}-{end}: {e}") from e
+                hint = (" - the alignment index was not found beside it; pass --index"
+                        if "index" in str(e).lower() else "")
+                raise CoverageError(f"cannot read {chrom}:{start + 1}-{end} of {name}: {e}{hint}") from e
             for offset in range(end - start):
                 yield chrom, start + offset + 1, sum(int(base[offset]) for base in counts)

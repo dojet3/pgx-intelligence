@@ -1,7 +1,8 @@
 """Stage 0b end to end: an alignment turns three no-calls into calls.
 
-Skipped unless `PGX_TEST_CRAM` points at an alignment of NA12878 (a local BAM/CRAM or a URL);
-`PGX_TEST_REFERENCE` is required for a remote CRAM. Run by the `callable` job of
+Skipped unless `PGX_TEST_CRAM` points at an alignment of NA12878 (a local BAM/CRAM or a URL).
+`PGX_TEST_REFERENCE` is required for a CRAM, and `PGX_TEST_INDEX` for a remote one, whose index
+htslib will not fetch for itself when the server answers `.crai` with a redirect. Run by the `callable` job of
 .github/workflows/release-validation.yml against the public 1000 Genomes 30x CRAM.
 
 The expected calls are NA12878's, and they are the GIAB HG001 truth-set result for the same
@@ -20,6 +21,7 @@ from pgx.runs import read_pointer
 ROOT = Path(__file__).resolve().parents[2]
 CRAM = os.getenv("PGX_TEST_CRAM")
 REFERENCE = os.getenv("PGX_TEST_REFERENCE")
+INDEX = os.getenv("PGX_TEST_INDEX")
 VCF = ROOT / "data/samples/NA12878_1kgp_raw_pgx.vcf.gz"
 TARGETS = ROOT / "data/references/pgx_targets.bed"
 
@@ -40,7 +42,8 @@ def callable_bed(tmp_path_factory):
                (line.split("\t") for line in TARGETS.read_text().splitlines() if line.strip())]
     bed = tmp_path_factory.mktemp("callable") / "callable.bed"
     report, intervals = summarise(
-        depth_profile(CRAM, regions, DepthThresholds(), Path(REFERENCE) if REFERENCE else None),
+        depth_profile(CRAM, regions, DepthThresholds(), Path(REFERENCE) if REFERENCE else None,
+                      Path(INDEX) if INDEX else None),
         DepthThresholds(), regions_bp=sum(e - s for _, s, e in regions), source=Path(CRAM).name)
     write_bed(intervals, bed)
     return bed, report

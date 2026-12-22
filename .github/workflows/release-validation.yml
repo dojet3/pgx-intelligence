@@ -103,10 +103,15 @@ jobs:
         run: python3 scripts/build_masked_reference.py tools/preprocessor/pharmcat_positions.vcf.bgz data/references/grch38_pgx_masked.fa.bgz
       - name: Fetch the NA12878 PGx subset (raw 1000G calls)
         run: pgx fetch 1kgp NA12878
+      - name: Fetch the CRAM index
+        # the .crai is served through a redirect that htslib does not follow, so fetch it here
+        run: curl -fL --retry 3 -o /tmp/NA12878.final.cram.crai
+          https://ftp.sra.ebi.ac.uk/vol1/run/ERR323/ERR3239334/NA12878.final.cram.crai
       - name: Stage 0b end-to-end tests (must run, not skip)
         env:
           PGX_TEST_CRAM: https://ftp.sra.ebi.ac.uk/vol1/run/ERR323/ERR3239334/NA12878.final.cram
           PGX_TEST_REFERENCE: data/references/grch38_pgx_masked.fa.bgz
+          PGX_TEST_INDEX: /tmp/NA12878.final.cram.crai
         run: |
           set -euo pipefail
           pytest -q -m getrm -rs tests/integration/test_callable_e2e.py | tee callable.txt
