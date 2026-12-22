@@ -155,3 +155,4 @@ How the measurements were taken:
   - Sequence identity was spot-checked against the source FASTA, not exhaustively verified.
   - Its SHA-256 and type are recorded in the results file. Use the full GRCh38 FASTA whenever it is available.
 - **GeT-RM:** validation against GeT-RM reference materials is **planned for v0.2.0**. CYP2D6 is out of scope for v0.1.0.
+- **Acting on uncertainty:** `PARTIAL` results and provisional guidance are reported, but the report does not yet say whether a competing candidate would change the advice, or which position would resolve it. Planned for v0.2.0: [BACKLOG.md](../BACKLOG.md).

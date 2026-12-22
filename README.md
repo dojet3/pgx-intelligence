@@ -48,6 +48,7 @@ The panel covers CYP2C19, CYP2C9, VKORC1, SLCO1B1, TPMT and NUDT15. **CYP2D6 is 
 - **Independent genomes:** HG001 and NA12878 are the **same person**; the table contains four distinct individuals (HG001/NA12878, HG002, HG003, NA19240).
 - **Call-set benchmark** (`pgx benchmark`) measures the quality of the *input variant calls*, not of the star-allele matcher: raw 1000G NA12878 PASS calls against the GIAB HG001 truth set, inside confident regions of the six genes, give precision 0.9986, recall 0.9693 and genotype concordance 1.000 (allele-level matching; hap.py/vcfeval is the standard for full benchmarking).
 - **Not yet done:** validation against independently characterised PGx genotypes (CDC GeT-RM). This is planned for **v0.2.0**.
+- **Known gap:** the pipeline measures uncertainty but does not yet tell the reader how to act on it. See [BACKLOG.md](BACKLOG.md) for the planned work.
 
 ## Quick start
 
