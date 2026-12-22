@@ -1,6 +1,7 @@
 """Callable regions derived from read depth (stage 0b, `pgx callable`)."""
 import json
 import os
+from pathlib import Path
 
 import pysam
 import pytest
@@ -245,3 +246,12 @@ def test_the_bed_means_the_same_thing_to_its_consumer(tmp_path, tiny_bam):
     regions = CallableRegions(out, {"chr1"})
     assert [regions.contains("chr1", p) for p in (100, 101, 110, 111)] == [False, True, True, False]
     assert regions.contains_span("chr1", 100, 110) and not regions.contains_span("chr1", 100, 111)
+
+
+def test_a_tilde_in_a_path_is_expanded(tmp_path, tiny_bam, monkeypatch):
+    """A path from a config file or a CI env var has not been through a shell."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    (tmp_path / "idx.bai").write_bytes(Path(str(tiny_bam) + ".bai").read_bytes())
+    d = dict((p, n) for _, p, n in depth_profile(tiny_bam, [("chr1", 100, 102)], DepthThresholds(),
+                                                 index=Path("~/idx.bai")))
+    assert d[101] == 2

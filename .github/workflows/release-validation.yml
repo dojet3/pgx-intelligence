@@ -107,7 +107,7 @@ jobs:
         id: crai
         uses: actions/cache@v6
         with:
-          path: ~/na12878.final.cram.crai
+          path: ${{ runner.temp }}/na12878.final.cram.crai
           key: na12878-crai-v1
       - name: Fetch the CRAM index
         # The .crai is served through a redirect that htslib does not follow, so fetch it here.
@@ -115,13 +115,13 @@ jobs:
         if: steps.crai.outputs.cache-hit != 'true'
         run: |
           curl -fL --retry 5 --retry-all-errors --retry-delay 15 --connect-timeout 30 \
-            -o ~/na12878.final.cram.crai \
+            -o ${{ runner.temp }}/na12878.final.cram.crai \
             https://ftp.sra.ebi.ac.uk/vol1/run/ERR323/ERR3239334/NA12878.final.cram.crai
       - name: Stage 0b end-to-end tests (must run, not skip)
         env:
           PGX_TEST_CRAM: https://ftp.sra.ebi.ac.uk/vol1/run/ERR323/ERR3239334/NA12878.final.cram
           PGX_TEST_REFERENCE: data/references/grch38_pgx_masked.fa.bgz
-          PGX_TEST_INDEX: ~/na12878.final.cram.crai
+          PGX_TEST_INDEX: ${{ runner.temp }}/na12878.final.cram.crai
         run: |
           set -euo pipefail
           pytest -q -m getrm -rs tests/integration/test_callable_e2e.py | tee callable.txt

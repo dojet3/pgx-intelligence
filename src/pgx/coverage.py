@@ -252,6 +252,8 @@ def depth_profile(alignment: str | Path, regions: Iterable[Interval], thresholds
     over a defining position stays uncallable - the conservative answer.
     """
     source = str(alignment)
+    reference = Path(reference).expanduser() if reference else None      # a shell did not necessarily
+    index = Path(index).expanduser() if index else None                  # expand a leading ~ for us
     if _is_cram(source) and reference is None:
         raise CoverageError("a CRAM cannot be decoded without a local reference: "
                             "pass --reference <GRCh38 FASTA>")
