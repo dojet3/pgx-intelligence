@@ -17,13 +17,20 @@ be mis-genotyped, and this module says nothing about that.
 from __future__ import annotations
 
 import bisect
+import os
 from collections.abc import Iterable, Iterator
+from pathlib import Path
 from typing import NamedTuple
 
+import pysam
 from pydantic import BaseModel, Field
 
 Depth = tuple[str, int, int]            # (contig, 1-based position, depth)
 Interval = tuple[str, int, int]         # (contig, 0-based start, end) - BED half-open
+
+
+class CoverageError(Exception):
+    """A precondition of reading depth was not met: bad input, not a bug."""
 
 
 class DepthThresholds(BaseModel):
@@ -155,3 +162,50 @@ def read_bed(path) -> Iterator[Interval]:
                 continue
             chrom, start, end = line.split("\t")[:3]
             yield chrom, int(start), int(end)
+
+
+def _keep(thresholds: DepthThresholds):
+    """pysam read filter: the defaults of `read_callback="all"`, plus a mapping-quality floor."""
+    def keep(read) -> bool:
+        return not (read.is_unmapped or read.is_secondary or read.is_qcfail or read.is_duplicate) \
+            and read.mapping_quality >= thresholds.min_mapq
+    return keep
+
+
+def depth_profile(alignment: str | Path, regions: Iterable[Interval], thresholds: DepthThresholds,
+                  reference: Path | None = None, index: Path | None = None) -> Iterator[Depth]:
+    """Per-base depth over `regions`, including positions with no reads (depth 0).
+
+    `regions` are half-open and 0-based, as in BED; positions are emitted 1-based, as in VCF.
+    Every problem with the inputs is raised as CoverageError rather than a pysam error.
+    """
+    source = str(alignment)
+    remote = "://" in source
+    if remote and source.endswith(".cram") and reference is None:
+        raise CoverageError("a remote CRAM cannot be decoded without a local reference: "
+                            "pass --reference <GRCh38 FASTA>")
+    # htslib otherwise resolves missing CRAM reference sequences through the EBI registry, which
+    # hangs instead of failing when the network does not allow it.
+    os.environ.setdefault("REF_PATH", "")
+    try:
+        handle = pysam.AlignmentFile(source, reference_filename=str(reference) if reference else None,
+                                     index_filename=str(index) if index else None)
+    except (OSError, ValueError) as e:
+        raise CoverageError(f"cannot open {Path(source).name}: {e}") from e
+    with handle:
+        known = set(handle.references)
+        wanted = list(regions)
+        unknown = sorted({c for c, _, _ in wanted if c not in known})
+        if unknown:
+            raise CoverageError(f"{Path(source).name} has no contig(s) named {', '.join(unknown)}; "
+                                f"it uses names like {', '.join(sorted(known)[:3])}. "
+                                "A GRCh38 alignment with 'chr'-prefixed names is required.")
+        keep = _keep(thresholds)
+        for chrom, start, end in wanted:
+            try:
+                counts = handle.count_coverage(chrom, start, end, quality_threshold=thresholds.min_baseq,
+                                               read_callback=keep)
+            except (OSError, ValueError) as e:
+                raise CoverageError(f"cannot read {chrom}:{start + 1}-{end}: {e}") from e
+            for offset in range(end - start):
+                yield chrom, start + offset + 1, sum(int(base[offset]) for base in counts)
