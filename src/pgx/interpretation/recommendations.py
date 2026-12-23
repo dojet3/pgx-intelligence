@@ -15,7 +15,7 @@ import itertools
 import json
 import re
 from pathlib import Path
-from typing import Literal
+from typing import Literal, NamedTuple
 
 from pydantic import BaseModel, Field
 
@@ -43,6 +43,9 @@ class Recommendation(BaseModel):
     provisional_impact: Impact = "unknown"
     alternative_text: str | None = None      # CPIC's own wording for the first differing outcome
     alternative_outcome: str | None = None   # which competing result gives it, e.g. "SLCO1B1: Poor Function"
+    alternative_strength: str | None = None  # CPIC's classification for that alternative
+    strength_differs: bool = False           # identical text, different evidence strength
+    more_alternatives: bool = False          # the one shown is an example; others differ too
 
 
 class DrugGuidance(BaseModel):
@@ -83,46 +86,92 @@ def _value_matches(expected: str, gene: str, keys: dict[str, str | None]) -> boo
     return have is not None and expected == have
 
 
-def _texts(guideline: dict, drug: str, population: str | None, keys: dict[str, str | None]) -> list[str]:
-    """CPIC texts this guideline gives `drug` in `population` under a hypothetical set of keys."""
+def row_matches(key: dict[str, str], keys: dict[str, str | None]) -> bool:
+    """Whether one CPIC lookup row applies to a set of gene keys.
+
+    The single definition used both when matching a recommendation and when resolving an
+    alternative, so the two cannot drift apart. `No Result` rows are real CPIC fallbacks and match
+    a gene with no key; at least one of our own called genes must still drive the match, or a
+    guideline would appear to apply to a sample we know nothing about.
+    """
+    return (all(_value_matches(v, gene, keys) for gene, v in key.items())
+            and any(keys.get(gene) for gene in key))
+
+
+def _advice(guideline: dict, drug: str, population: str | None,
+            keys: dict[str, str | None]) -> list[tuple[str, str | None]]:
+    """The (text, strength) CPIC gives `drug` in `population` under a hypothetical set of keys.
+
+    Uses the same row matching as the primary lookup, so a `None` key reaches the `No Result`
+    fallback rows the vendored tables actually contain rather than being declined in advance.
+    """
     gl = guideline["guideline"]
     found = []
     for rec in guideline.get("recommendations", []):
         chems = rec.get("relatedChemicals") or gl.get("relatedChemicals", [])
         if rec.get("population") != population or drug not in {c["name"] for c in chems}:
             continue
-        if any(all(_value_matches(v, gene, keys) for gene, v in key.items()) for key in rec.get("lookupKey") or []):
-            found.append(_strip_html((rec.get("text") or {}).get("html", "")))
+        if any(row_matches(key, keys) for key in rec.get("lookupKey") or []):
+            found.append((_strip_html((rec.get("text") or {}).get("html", "")),
+                          (rec.get("classification") or {}).get("term")))
     return found
 
 
-def grade(guideline: dict, drug: str, population: str | None, text: str, key: dict[str, str],
-          keys: dict[str, str | None], results: dict[str, GeneResult],
-          partial: dict[str, str]) -> tuple[Impact, str | None, str | None]:
-    """(provisional_impact, alternative_text, alternative_outcome) for one matched recommendation.
+class Grade(NamedTuple):
+    impact: Impact
+    alternative_text: str | None = None
+    alternative_outcome: str | None = None
+    alternative_strength: str | None = None   # CPIC's classification for the alternative
+    strength_differs: bool = False            # same text, different evidence strength
+    more_alternatives: bool = False           # other competing outcomes also differ
+
+
+def grade(guideline: dict, drug: str, population: str | None, text: str, strength: str | None,
+          key: dict[str, str], keys: dict[str, str | None], results: dict[str, GeneResult],
+          partial: dict[str, str]) -> Grade:
+    """How the open question bears on one matched recommendation.
 
     Every combination of the provisional genes' competing keys is resolved against the same
-    guideline, drug and population. A combination with no CPIC key, or no matching recommendation,
-    counts as different advice: two absences are not agreement. Text is only ever CPIC's own.
+    guideline, drug and population through the same row matching as the primary lookup - including
+    combinations where a gene has no key, which reach CPIC's own `No Result` fallback rows. A
+    combination with no applicable row at all counts as different advice, because the reader would
+    otherwise be told the advice holds when CPIC says nothing about that case.
+
+    Identical text with a different evidence strength is reported as the same advice with
+    `strength_differs` set, rather than being inflated into different advice or presented as full
+    equivalence. Text is only ever CPIC's own.
     """
     open_genes = [g for g in key if g in partial]
     if not open_genes or any(results[g].candidates_truncated for g in open_genes):
-        return "unknown", None, None
+        return Grade("unknown")
     choices = [[keys[g], *results[g].competing_keys] for g in open_genes]
+    differing: list[tuple[str, str | None, str | None]] = []    # (outcome, text, strength)
+    weaker: tuple[str, str | None] | None = None                # same text, other strength
+    evaluated = 0
     for combo in itertools.product(*choices):
         changed = {g: v for g, v in zip(open_genes, combo, strict=True) if v != keys[g]}
         if not changed:
             continue
+        evaluated += 1
         outcome = ", ".join(f"{g}: {v or 'no CPIC phenotype'}" for g, v in changed.items())
-        if None in changed.values():
-            return "different_advice", None, outcome
-        texts = _texts(guideline, drug, population, {**keys, **changed})
-        if not texts:
-            return "different_advice", None, outcome
-        other = next((t for t in texts if t != text), None)
+        rows = _advice(guideline, drug, population, {**keys, **changed})
+        if not rows:
+            differing.append((outcome, None, None))
+            continue
+        other = next((r for r in rows if r[0] != text), None)
         if other is not None:
-            return "different_advice", other, outcome
-    return "same_advice", None, None
+            differing.append((outcome, other[0], other[1]))
+        elif weaker is None and any(r[1] != strength for r in rows):
+            weaker = (outcome, next(r[1] for r in rows if r[1] != strength))
+    if not evaluated:
+        return Grade("unknown")                 # a PARTIAL gene with nothing to compare against
+    if differing:
+        outcome, alt_text, alt_strength = differing[0]
+        return Grade("different_advice", alt_text, outcome, alt_strength,
+                     more_alternatives=len(differing) > 1)
+    if weaker is not None:
+        return Grade("same_advice", None, weaker[0], weaker[1], strength_differs=True)
+    return Grade("same_advice")
 
 
 def lookup(guidance_file: Path, results: dict[str, GeneResult]) -> DrugGuidance:
@@ -136,21 +185,19 @@ def lookup(guidance_file: Path, results: dict[str, GeneResult]) -> DrugGuidance:
         hits = 0
         for rec in g.get("recommendations", []):
             for key in rec.get("lookupKey") or []:
-                if all(_value_matches(v, gene, keys) for gene, v in key.items()):
-                    # require at least one of OUR called genes to drive the match
-                    if not any(keys.get(gene) for gene in key):
-                        continue
+                if row_matches(key, keys):
                     hits += 1
                     text = _strip_html((rec.get("text") or {}).get("html", ""))
+                    strength = (rec.get("classification") or {}).get("term")
                     for chem in rec.get("relatedChemicals") or gl.get("relatedChemicals", []):
-                        impact, alt_text, alt_outcome = grade(g, chem["name"], rec.get("population"), text,
-                                                              key, keys, results, partial)
+                        graded = grade(g, chem["name"], rec.get("population"), text, strength,
+                                       key, keys, results, partial)
                         out.matched.append(Recommendation(
                             drug=chem["name"], guideline=gl["name"].replace("Annotation of ", ""),
                             guideline_url=g.get("url"),
                             genes={k: v for k, v in key.items()},
                             population=rec.get("population"),
-                            strength=(rec.get("classification") or {}).get("term"),
+                            strength=strength,
                             implications=rec.get("implications") or [],
                             text=text,
                             citations=[{"pmid": c.get("pmid"), "title": c.get("title"),
@@ -158,8 +205,12 @@ def lookup(guidance_file: Path, results: dict[str, GeneResult]) -> DrugGuidance:
                             provisional=any(gn in partial for gn in key),
                             provisional_reason="; ".join(f"{gn}: {partial[gn]}" for gn in key if gn in partial)
                             or None,
-                            provisional_impact=impact, alternative_text=alt_text,
-                            alternative_outcome=alt_outcome))
+                            provisional_impact=graded.impact,
+                            alternative_text=graded.alternative_text,
+                            alternative_outcome=graded.alternative_outcome,
+                            alternative_strength=graded.alternative_strength,
+                            strength_differs=graded.strength_differs,
+                            more_alternatives=graded.more_alternatives))
         if not hits:
             missing = [x for x in genes if not keys.get(x)]
             out.not_evaluable.append({"guideline": gl["name"].replace("Annotation of ", ""),
