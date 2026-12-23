@@ -124,7 +124,59 @@ pgx benchmark --truth "$(pgx latest HG001)/normalized.vcf.gz" --query "$(pgx lat
               --bed data/references/HG001_GRCh38_v4.2.1_benchmark.bed
 ```
 
-## 6. Your own genome
+## 6. Callable regions from an alignment (stage 0b)
+
+Section 5 showed the cost of a variant-only VCF: three genes no-called, because an absent
+position is not evidence of a reference genotype. If you have the BAM or CRAM the VCF was called
+from, `pgx callable` recovers that evidence. It reads per-base depth over the PGx regions only and
+writes the regions that clear a depth threshold, as a BED that `analyze -b` consumes.
+
+```bash
+pgx callable -i <sample>.cram -o callable.bed --reference <GRCh38.fa>   # local or https:// URL
+pgx analyze  -i data/samples/NA12878_1kgp_raw_pgx.vcf.gz -b callable.bed
+```
+
+A remote CRAM needs `--reference`; without it the command stops rather than trying to fetch
+reference sequence over the network. Only the PGx regions are read, a few megabytes of a 15.8 GB CRAM rather than the whole file.
+
+Beside the BED, `callable.json` records the thresholds, the source file name, the mean depth and
+the per-gene callable fraction. The thresholds are a policy choice, so they travel with the result.
+
+If any region returns no reads at all, the command names that region, writes its summary to
+`<output>.failed.json` and exits without writing the BED: a region that was never read and a
+region with no coverage look identical to a depth measurement, and a BED quietly missing a gene
+would remove the evidence for it. Re-running usually fixes it, since the common cause is a remote
+alignment that stopped answering; `--allow-unread-regions` writes the BED anyway when the regions
+really are empty. The BED and its summary are written together or not at all, and an existing
+pair is kept unless you pass `--force`, so a failed re-run cannot leave one run's BED standing
+beside another run's summary.
+
+### What this establishes, and what it does not
+
+Read depth says a position was **assessed**. It does not say the sample matches the reference
+there, so a reference genotype inferred this way (`INFERRED_REF`) is weaker evidence than an
+explicit passing `0/0` call or a gVCF reference block, both of which carry the caller's own
+evidence for that position. Specifically:
+
+- The alignment must be the **same sample** as the VCF, from a compatible calling workflow.
+  Nothing in the pipeline can verify that; only the genome build is checked. A BED built from
+  the wrong alignment would manufacture confidence.
+- An alternate allele the caller missed, or that a filter removed before the VCF was written,
+  is invisible to a depth measurement.
+- Depth here counts base observations, not independent fragments: supplementary alignments are
+  counted, and the overlap of a read pair is counted twice.
+- The thresholds are a choice. A different `--min-depth` gives a different BED, which is why the
+  values used are written into the JSON summary.
+
+On NA12878 the command reports 98.7% of the regions callable at a mean depth of 31x, and the
+analysis goes from 3 of 6 genes called to 6 of 6, with no conflicts against PharmCAT. Note what
+that agreement is and is not: PharmCAT receives the same preprocessed input, so it checks the
+allele-matching algorithm, not the evidence behind it. And NA12878 is the same person as GIAB's
+HG001 — reproducing the HG001 calls is a check on the chain, not an independent sample. Where coverage does fall
+short, the BED simply does not cover those bases and the pipeline goes on saying so rather than
+assuming a reference genotype, which is the point of deriving the regions from the reads at all.
+
+## 7. Your own genome
 
 ### Supported inputs
 
@@ -137,7 +189,8 @@ pgx benchmark --truth "$(pgx latest HG001)/normalized.vcf.gz" --query "$(pgx lat
 | gVCF (GATK / DeepVariant style, `<NON_REF>` or `<*>`) | **Supported.** A reference block that covers a defining position and passes QC (`GQ`, `DP` or `MIN_DP`) is evidence for `0/0` (`REF_CALL`); a failing block gives `FAILED_QC`. Variant sites written as `A,<NON_REF>` are split and analysed normally. A callable BED is not needed for positions covered by blocks. |
 | Phased VCF (`0\|1`, optional `FORMAT/PS`) | **Supported.** Phased genotypes constrain the diplotype search; genotypes phased without `PS` are treated as one chromosome-wide phase block. |
 | GRCh37 / hg19, contigs without `chr` (e.g. `10`), unsorted files | **Rejected** with an explanatory error (build mismatch, rename contigs with `bcftools annotate --rename-chrs`, sort with `bcftools sort`) |
-| BAM/CRAM, structural variants, copy number (needed for CYP2D6) | Not supported |
+| BAM/CRAM as the genotype source | Not supported. The pipeline reads genotypes only from a VCF; an alignment is used solely to derive callable regions (section 6) |
+| Structural variants, copy number (needed for CYP2D6) | Not supported |
 
 Any supported VCF can be analysed like this:
 
@@ -150,7 +203,7 @@ pgx analyze -i my.vcf.gz -s MY_SAMPLE [-b my_callable_regions.bed]
 - **A callable BED** from your caller or coverage analysis (e.g. `mosdepth --quantize`) turns `MISSING` positions into `INFERRED_REF`.
 - **`--max-missing 0.8`** relaxes the no-call threshold if you accept more uncertainty.
 
-## 7. Web UI and API
+## 8. Web UI and API
 
 ```bash
 pgx serve        # http://127.0.0.1:8000  ·  API docs at /docs
@@ -166,7 +219,7 @@ curl localhost:8000/api/runs/<job_id>
 curl localhost:8000/api/samples/HG003/findings | jq '.genes[] | {gene, diplotypes, phenotype}'
 ```
 
-## 8. Optional: LLM explanations
+## 9. Optional: LLM explanations
 
 ```bash
 export ANTHROPIC_API_KEY=...            # PGX_LLM_MODEL to override the model
@@ -174,7 +227,7 @@ pgx analyze -i ... --explain llm
 ```
 The model receives only the computed findings. Its JSON answer is checked before use for selected inconsistencies: it must not name unknown star alleles, phenotypes that differ from the computed ones, or doses. This is a targeted check, not a proof that every sentence is correct. A gene whose explanation fails validation gets the deterministic template, and the reason is shown in the report.
 
-## 9. Optional: cross-check with PharmCAT's own pipeline
+## 10. Optional: cross-check with PharmCAT's own pipeline
 
 Stage 6 compares the two matchers on the *same* preprocessed input. Stage 7b gives the **original** VCF to
 PharmCAT's official preprocessor and matcher, bypassing this pipeline's normalisation, QC and BED
