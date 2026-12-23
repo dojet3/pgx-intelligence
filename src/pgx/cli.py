@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import tempfile
 from pathlib import Path
 
 import typer
@@ -180,7 +181,7 @@ def _check_outputs(output: Path, sidecar: Path, inputs: list[Path | None], force
         except OSError:
             return (str(resolved),)
     taken = {key(p): p for p in inputs if p is not None}
-    for out in (output, sidecar):
+    for out in (output, sidecar, output.with_suffix(".failed.json")):
         clash = taken.get(key(out))
         if clash is not None:
             raise ValueError(f"{out.name} would overwrite the input {clash.name}; choose another --output")
@@ -194,21 +195,51 @@ def _check_outputs(output: Path, sidecar: Path, inputs: list[Path | None], force
                              "or choose another --output")
 
 
-def _write_both(intervals, report, output: Path, sidecar: Path, write_bed) -> None:
-    """Write the BED and its summary together, each through a temporary file.
+def _staged(beside: Path, prefix: str) -> Path:
+    """A uniquely named scratch file in the output directory.
 
-    The two describe one measurement, so a reader must never find one of them left over from an
-    earlier run: both are staged first and only then put in place.
+    A name derived from the output path (`<output>.part`) is predictable, so it can land on a
+    file the caller gave as an input, and two runs sharing a directory can collide. mkstemp
+    creates the file itself and never returns a name that already exists.
     """
-    bed_part, json_part = output.with_suffix(".bed.part"), sidecar.with_suffix(".json.part")
+    fd, name = tempfile.mkstemp(dir=beside, prefix=f".{prefix}-", suffix=".part")
+    os.close(fd)
+    return Path(name)
+
+
+def _write_both(intervals, report, output: Path, sidecar: Path, write_bed) -> None:
+    """Put the BED and its summary in place together, each staged first.
+
+    The two describe one measurement, so a reader must not find one of them left over from
+    another run. This is not a transaction: the two renames cannot be made atomic as a pair, and
+    the window between them is where a failure can still be observed by a concurrent reader.
+    What is guaranteed is that a failure of the second rename is undone - whatever stood at the
+    output path before is put back, or it is removed if nothing did - so no run ends with a new
+    BED beside an older summary.
+    """
+    bed_part = _staged(output.parent, output.stem)
+    json_part = _staged(output.parent, sidecar.stem)
+    previous: Path | None = None
     try:
         write_bed(intervals, bed_part)
         json_part.write_text(report.model_dump_json(indent=2))
+        if output.exists():
+            previous = _staged(output.parent, f"{output.stem}-previous")
+            os.replace(output, previous)
         os.replace(bed_part, output)
-        os.replace(json_part, sidecar)
+        try:
+            os.replace(json_part, sidecar)
+        except OSError:
+            if previous is not None:
+                os.replace(previous, output)
+                previous = None
+            else:
+                output.unlink(missing_ok=True)
+            raise
     finally:
-        for part in (bed_part, json_part):
-            part.unlink(missing_ok=True)
+        for part in (bed_part, json_part, previous):
+            if part is not None:
+                part.unlink(missing_ok=True)
 
 
 def _check_read(report, output: Path, sidecar: Path, allowed: bool) -> None:

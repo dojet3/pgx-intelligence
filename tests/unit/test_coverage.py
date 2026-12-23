@@ -599,3 +599,57 @@ def test_a_signed_url_is_not_echoed_when_a_read_fails(tmp_path, monkeypatch):
     with pytest.raises(cov.CoverageError) as e:
         list(cov._depths(_Broken(), [("chr1", 100, 110)], DepthThresholds(), "sample.bam", url))
     assert "DEMO_ONLY" not in str(e.value) and "host.invalid" not in str(e.value)
+
+
+def test_the_failure_report_cannot_overwrite_an_input(tmp_path, two_contig_bam):
+    """`<output>.failed.json` is as predictable as the output itself, so it is checked too."""
+    out = tmp_path / "callable.bed"
+    regions = tmp_path / "callable.failed.json"
+    regions.write_text("chr1\t100\t110\tGENE\nchr6\t100\t110\tOTHER\n")
+    before = regions.read_bytes()
+    result = CliRunner().invoke(app, ["callable", "-i", str(two_contig_bam), "-o", str(out),
+                                      "--regions", str(regions)], catch_exceptions=False)
+    assert result.exit_code == 1 and "would overwrite the input" in result.output
+    assert regions.read_bytes() == before
+
+
+def test_staging_does_not_touch_a_predictably_named_input(tmp_path, tiny_bam):
+    """An input sitting where a derived `.part` name would land must come through untouched."""
+    out = tmp_path / "callable.bed"
+    regions = tmp_path / "callable.bed.part"
+    regions.write_text("chr1\t100\t110\tGENE\n")
+    before = regions.read_bytes()
+    result = CliRunner().invoke(app, ["callable", "-i", str(tiny_bam), "-o", str(out),
+                                      "--regions", str(regions)], catch_exceptions=False)
+    assert result.exit_code == 0
+    assert regions.read_bytes() == before and out.exists()
+    assert not list(tmp_path.glob("*.part.part"))                 # and nothing was left behind
+
+
+def test_a_failure_putting_the_summary_in_place_is_undone(tmp_path, tiny_bam, monkeypatch):
+    """The two renames are not atomic as a pair, so the first one is rolled back if the second
+    fails; a new BED beside an older summary would misattribute the evidence."""
+    out, sidecar = tmp_path / "callable.bed", tmp_path / "callable.json"
+    regions = tmp_path / "regions.bed"
+    regions.write_text("chr1\t100\t110\tGENE\n")
+    assert CliRunner().invoke(app, ["callable", "-i", str(tiny_bam), "-o", str(out),
+                                    "--regions", str(regions)], catch_exceptions=False).exit_code == 0
+    out.write_text("chr1\t1\t2\tFROM_THE_EARLIER_RUN\n")       # markers, so the assertion below
+    sidecar.write_text('{"from": "the earlier run"}')            # cannot pass without a rollback
+    first_bed, first_json = out.read_bytes(), sidecar.read_bytes()
+
+    import pgx.cli as cli
+    real, calls = os.replace, {"n": 0}
+
+    def flaky(src, dst, *a, **k):
+        calls["n"] += 1
+        if Path(dst) == sidecar:
+            raise OSError("no space left on device")
+        return real(src, dst, *a, **k)
+
+    monkeypatch.setattr(cli.os, "replace", flaky)
+    result = CliRunner().invoke(app, ["callable", "-i", str(tiny_bam), "-o", str(out),
+                                      "--regions", str(regions), "--force"])
+    assert result.exit_code == 1 and "cannot write the output" in result.output
+    assert out.read_bytes() == first_bed and sidecar.read_bytes() == first_json
+    assert not list(tmp_path.glob(".*.part"))                     # staging cleaned up either way
