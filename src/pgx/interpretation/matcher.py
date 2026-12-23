@@ -36,6 +36,8 @@ MAX_HETS = 14
 MAX_MISSING_FRACTION = 0.5   # stricter than PharmCAT on purpose: no call when most positions are unknown
 MAX_PAIRS = 200_000          # compatible diplotypes evaluated exhaustively before the search is truncated
 MAX_PROBES = 90              # (position, genotype) re-runs allowed when listing what would resolve a result
+NO_FIT = "no known diplotype fits"          # the probe finished and nothing known explains that genotype
+UNEVALUATED = "could not be evaluated"      # the probe hit a limit of its own, so nothing follows
 
 
 class Diplotype(BaseModel):
@@ -63,7 +65,9 @@ class ResolvingPosition(BaseModel):
     rsid: str | None
     source: str                                   # current evidence: MISSING, FAILED_QC, AMBIGUOUS...
     outcomes_by_genotype: dict[str, list[str]]
-    resolves_fully: bool = False                  # some genotype leaves exactly one outcome
+    # True when at least one genotype here would leave a single outcome - not that every genotype
+    # would, so this reads "may settle it" rather than "settles it".
+    resolves_fully: bool = False
 
 
 HypotheticalStatus = Literal["resolved", "no_match", "incomplete"]
@@ -127,6 +131,10 @@ class GeneResult(BaseModel):
     competing_keys: list[str | None] = Field(default_factory=list)  # CPIC keys of those outcomes
     compatible_outcomes: list[str] = Field(default_factory=list)    # every compatible outcome, preferred included
     candidates_truncated: bool = False                              # compatible set is incomplete
+    # False when a computational limit stopped the search (phase enumeration or candidate pairs),
+    # so an empty result says nothing about whether a diplotype exists. Checked instead of reading
+    # `messages`, which is prose for the reader rather than a status.
+    search_complete: bool = True
     resolving_positions: list[ResolvingPosition] = Field(default_factory=list)
     no_call_detail: NoCallDetail | None = None                      # set only for a policy no-call
     diplotypes: list[Diplotype] = Field(default_factory=list)
@@ -271,16 +279,27 @@ def _resolving_positions(defn: GeneDefinition, targets: GeneTargets, res: GeneRe
     sources = {c.position: (c.source, c.rsid) for c in targets.calls}
     found = []
     for position, alleles in options.items():
-        remaining = {}
+        remaining: dict[str, list[str]] = {}
+        narrowed: list[set[str]] = []          # only rows whose own search finished
         for genotype in itertools.combinations_with_replacement(alleles, 2):
             probe = match_gene(defn, _with_genotype(targets, position, genotype),
                                max_missing_fraction, _inner=True)
-            remaining["/".join(genotype)] = probe.compatible_outcomes or ["no known diplotype fits"]
-        if any(set(o) < baseline for o in remaining.values()):
+            label = "/".join(genotype)
+            if not probe.search_complete:
+                # the probe hit a limit of its own; an empty answer here means nothing either way,
+                # so it is shown as unevaluated and cannot make the position look informative
+                remaining[label] = [UNEVALUATED]
+            elif not probe.compatible_outcomes:
+                remaining[label] = [NO_FIT]    # a finished search: that genotype implies a novel allele
+                narrowed.append(set())
+            else:
+                remaining[label] = probe.compatible_outcomes
+                narrowed.append(set(probe.compatible_outcomes))
+        if any(outcomes < baseline for outcomes in narrowed):
             source, rsid = sources.get(position, ("MISSING", None))
             found.append(ResolvingPosition(
                 position=position, rsid=rsid, source=source, outcomes_by_genotype=remaining,
-                resolves_fully=any(len(o) == 1 and o != ["no known diplotype fits"]
+                resolves_fully=any(len(o) == 1 and o[0] not in (NO_FIT, UNEVALUATED)
                                    for o in remaining.values())))
     return found, []
 
@@ -301,8 +320,8 @@ def _assume_reference(defn: GeneDefinition,
                    _inner=True)
     if not r.diplotypes:
         # "no known diplotype fits" and "the search could not be finished" are different claims
-        incomplete = any("too large" in m or "could not be listed" in m for m in r.messages)
-        status: Literal["no_match", "incomplete"] = "incomplete" if incomplete else "no_match"
+        status: Literal["no_match", "incomplete"] = (
+            "no_match" if r.search_complete else "incomplete")
         return None, None, status
     phenotypes = {d.phenotype for d in r.diplotypes}
     return (" or ".join(d.name for d in r.diplotypes),
@@ -342,6 +361,7 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
         return res
     if len(blocks) > MAX_HETS:
         res.messages.append(f"{len(blocks)} independent phase blocks - phasing search too large")
+        res.search_complete = False
         return res
 
     candidates: dict[tuple[str, str], int] = {}          # ranked: best allele per haplotype
@@ -418,6 +438,7 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
     res.competing_keys = [key for _, _, key in competing]
     res.compatible_outcomes = sorted({_label(defn.outcome(a, b)) for a, b in compatible})
     res.candidates_truncated = truncated
+    res.search_complete = not truncated
     if truncated:
         res.messages.append("Positions that would resolve this could not be listed: too many compatible "
                             "diplotypes to evaluate exhaustively")

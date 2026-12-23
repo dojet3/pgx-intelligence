@@ -152,3 +152,18 @@ def test_the_report_explains_a_no_call_by_the_evidence_that_is_missing(run):
     for step in detail.next_steps:
         assert step[:40] in html
     assert "no known diplotype explains" not in html      # the search did resolve here
+
+
+def test_the_report_does_not_promise_a_call_from_relaxing_the_threshold(run):
+    """Raising --max-missing relaxes a policy; it neither guarantees a call nor reads absence as
+    reference, and the report must not conflate the two."""
+    out, targets, results = run
+    defn = GeneDefinition(json.loads((KB / "alleles" / "SLCO1B1_translation.json").read_text()),
+                          json.loads((KB / "phenotypes" / "SLCO1B1.json").read_text()))
+    forced = {**results, "SLCO1B1": match_gene(defn, targets.genes["SLCO1B1"], max_missing_fraction=0.0)}
+    f = integrate("HG001", targets, forced, {}, None, lookup(KB / "cpic_guidance.json", forced), {}, {})
+    html = render_html(f, out / "report_threshold.html").read_text()
+    assert "relaxes this threshold" in html and "may or may not identify a diplotype" in html
+    assert "an assumption the data does not support" not in html
+    assert "not a lack of sequencing" not in html
+    assert "separate question" in html                     # about whether sequencing covered them

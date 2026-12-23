@@ -133,3 +133,37 @@ def test_every_offered_genotype_is_a_pair_of_concrete_alleles(cyp2c19_open):
 def _concrete(defn, position):
     from pgx.interpretation.matcher import _concrete_alleles
     return _concrete_alleles(defn, position)
+
+
+def test_the_real_panel_never_reports_an_unevaluated_probe_as_a_no_match(cyp2c19_open):
+    """On the shipped panel every probe finishes, so no row may read "could not be evaluated"
+    and every "no known diplotype fits" row is the verdict of a search that ran to completion."""
+    from pgx.interpretation.matcher import NO_FIT, UNEVALUATED
+    defn, targets = cyp2c19_open
+    result = match_gene(defn, targets, max_missing_fraction=0.9)
+    rows = [o for p in result.resolving_positions for o in p.outcomes_by_genotype.values()]
+    assert rows and all(o != [UNEVALUATED] for o in rows)
+    for p in result.resolving_positions:
+        for genotype, listed in p.outcomes_by_genotype.items():
+            again = rerun(defn, targets, p.position, tuple(genotype.split("/")))
+            assert again.search_complete
+            assert (listed == [NO_FIT]) == (not again.compatible_outcomes), (p.position, genotype)
+
+
+def test_raising_the_threshold_does_not_promise_a_call():
+    """The report must not claim that relaxing --max-missing produces a call: with two homozygous
+    positions and the rest missing, CYP2C19 is NO_CALL at 0.5 and still NO_CALL at 1.0."""
+    defn = definition("CYP2C19")
+    calls = []
+    for position in sorted(defn.positions):
+        ref = defn.ref.get(position, "A")
+        observed = position in (94761900, 94762712)
+        calls.append(PositionCall(gene="CYP2C19", chrom="chr10", position=position, ref=ref,
+                                  alts=["T"] if observed else [],
+                                  alleles=["T", "T"] if observed else [],
+                                  source="OBSERVED" if observed else "MISSING",
+                                  rsid=None, phased=False, phase_set=None))
+    targets = GeneTargets(gene="CYP2C19", calls=calls, positions=len(calls),
+                          counts=dict(Counter(c.source for c in calls)))
+    for fraction in (0.5, 1.0):
+        assert match_gene(defn, targets, max_missing_fraction=fraction).status == "NO_CALL"

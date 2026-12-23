@@ -332,11 +332,15 @@ def analyze(
         typer.echo(f"  {g.gene:8} {dips:34} {(g.phenotype or '-'):28} {g.status}{pc}")
         for line in uncertainty_lines(g):
             typer.echo(f"  {'':8} {line}")
-    impacts = [r.provisional_impact for r in findings.drug_guidance.matched if r.provisional]
-    if impacts:
+    provisional = [r for r in findings.drug_guidance.matched if r.provisional]
+    if provisional:
+        impacts = [r.provisional_impact for r in provisional]
+        same = impacts.count("same_advice")
+        flagged = sum(1 for r in provisional if r.provisional_impact == "same_advice" and r.strength_differs)
         typer.echo(f"\nProvisional guidance: {impacts.count('different_advice')} change with the open "
-                   f"question, {impacts.count('same_advice')} do not"
-                   + (f", {impacts.count('unknown')} undetermined" if 'unknown' in impacts else "")
+                   f"question, {same} keep the same CPIC text"
+                   + (f" ({flagged} of them with a different evidence strength)" if flagged else "")
+                   + (f", {impacts.count('unknown')} undetermined" if "unknown" in impacts else "")
                    + " (see the report for the alternatives)")
     cc = findings.native_crosscheck
     if cc is not None:
@@ -358,7 +362,8 @@ def uncertainty_lines(g) -> list[str]:
     lines = []
     for p in g.resolving_positions:
         options = "; ".join(f"{gt} {' or '.join(oc)}" for gt, oc in p.outcomes_by_genotype.items())
-        lines.append(f"would resolve: {p.rsid or p.position} ({p.source}) - {options}")
+        verdict = "may settle it" if p.resolves_fully else "narrows only"
+        lines.append(f"would resolve: {p.rsid or p.position} ({p.source}, {verdict}) - {options}")
     d = g.no_call_detail
     if d is not None:
         hypo = (f"; if assumed reference: {d.hypothetical_diplotype} (hypothetical, not a result)"

@@ -143,15 +143,16 @@ function geneRow(g: GeneFinding, f: Findings): string {
   const ex = f.explanations[g.gene];
   const resolve = (g.resolving_positions ?? []).length ? `<div class="resolve">
       <b>What would resolve this:</b> ${(g.resolving_positions ?? []).map(p => `<div>${esc(p.rsid ?? String(p.position))}
-        <span class="muted">(${esc(p.source)}, ${p.resolves_fully ? "settles it" : "narrows only"})</span>: ${Object.entries(p.outcomes_by_genotype)
+        <span class="muted">(${esc(p.source)}, ${p.resolves_fully ? "may settle it" : "narrows only"})</span>: ${Object.entries(p.outcomes_by_genotype)
           .map(([gt, oc]) => `<code>${esc(gt)}</code> &rarr; ${esc(oc.join(" or "))}`).join("; ")}</div>`).join("")}
     </div>` : "";
   const d = g.no_call_detail;
   const nocall = d ? `<div class="resolve"><b>Why there is no call:</b> ${d.missing} of ${d.total} defining
       positions are uncalled (${Object.entries(d.missing_by_source).map(([k, v]) => `${esc(k)} ${v}`).join(", ")}),
-      above the ${Math.round(d.threshold * 100)}% limit.
+      above the ${Math.round(d.threshold * 100)}% limit. Whether the sequencing covered these positions is a separate question this VCF alone cannot answer.
       ${(d.next_steps ?? []).length ? `<div><b>What would resolve it</b>, by the evidence actually missing:
-        <ul>${(d.next_steps ?? []).map(step => `<li>${esc(step)}</li>`).join("")}</ul></div>` : ""}
+        <ul>${(d.next_steps ?? []).map(step => `<li>${esc(step)}</li>`).join("")}</ul>
+        Raising <code>--max-missing</code> relaxes the threshold and lets the matcher proceed on the evidence present; it may or may not identify a diplotype, and does not turn a missing genotype into a reference one.</div>` : ""}
       <div class="hypothetical"><b>Hypothetical — not a result.</b> ${
         d.hypothetical_status === "incomplete"
           ? "This could not be evaluated: assuming reference still leaves a search too large to enumerate, so nothing follows about whether a diplotype would fit."

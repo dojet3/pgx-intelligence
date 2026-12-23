@@ -100,12 +100,12 @@
     </div>
     {% if g.resolving_positions %}
     <div class="resolve small">
-      <b>What would resolve this:</b> genotyping {{ g.resolving_positions|length }} position{{ 's' if g.resolving_positions|length > 1 }} that {{ 'are' if g.resolving_positions|length > 1 else 'is' }} currently uncalled. Each row is what the matcher returns when that genotype is supplied; a row with more than one result narrows the question without settling it.
+      <b>What would resolve this:</b> genotyping {{ g.resolving_positions|length }} position{{ 's' if g.resolving_positions|length > 1 }} that {{ 'are' if g.resolving_positions|length > 1 else 'is' }} currently uncalled. Each row is what the matcher returns when that genotype is supplied: a single result settles the question, more than one narrows it, and "may settle it" means at least one genotype here would settle it &mdash; not that every genotype would.
       <table style="margin-top:6px">
         <tr><th>Position</th><th>rsID</th><th>Current evidence</th><th></th><th>If the genotype is</th><th>The result would be</th></tr>
         {% for p in g.resolving_positions %}{% for gt, outcomes in p.outcomes_by_genotype.items() %}
-        <tr>{% if loop.first %}<td rowspan="{{ p.outcomes_by_genotype|length }}">{{ p.position }}</td><td rowspan="{{ p.outcomes_by_genotype|length }}">{{ p.rsid or '-' }}</td><td rowspan="{{ p.outcomes_by_genotype|length }}">{{ p.source }}</td><td rowspan="{{ p.outcomes_by_genotype|length }}" class="muted">{{ 'settles it' if p.resolves_fully else 'narrows only' }}</td>{% endif %}
-            <td><code>{{ gt }}</code></td><td>{{ outcomes|join(' or ') }}{% if outcomes|length > 1 %} <span class="muted">(still open)</span>{% endif %}</td></tr>
+        <tr>{% if loop.first %}<td rowspan="{{ p.outcomes_by_genotype|length }}">{{ p.position }}</td><td rowspan="{{ p.outcomes_by_genotype|length }}">{{ p.rsid or '-' }}</td><td rowspan="{{ p.outcomes_by_genotype|length }}">{{ p.source }}</td><td rowspan="{{ p.outcomes_by_genotype|length }}" class="muted">{{ 'may settle it' if p.resolves_fully else 'narrows only' }}</td>{% endif %}
+            <td><code>{{ gt }}</code></td><td>{{ outcomes|join(' or ') }}{% if outcomes|length > 1 %} <span class="muted">(still open)</span>{% elif outcomes[0] not in ('no known diplotype fits', 'could not be evaluated') %} <span class="muted">(settled)</span>{% endif %}</td></tr>
         {% endfor %}{% endfor %}
       </table>
     </div>
@@ -114,10 +114,10 @@
     <div class="resolve small">
       <b>Why there is no call:</b> {{ d.missing }} of {{ d.total }} defining positions are uncalled
       ({% for k, v in d.missing_by_source.items() %}{{ k }} {{ v }}{% if not loop.last %}, {% endif %}{% endfor %}),
-      above the limit of {{ (d.threshold * 100)|round|int }}%. This is a policy, not a lack of sequencing: the pipeline does not read a position the VCF does not report as a reference genotype.
+      above the limit of {{ (d.threshold * 100)|round|int }}%. The pipeline does not read a position the VCF does not report as a reference genotype, so a gene this incompletely covered is declined rather than called on the assumption that absence means reference. Whether the sequencing itself covered these positions is a separate question, which this VCF alone cannot answer &mdash; the breakdown below says what is known about each.
       {% if d.next_steps %}<div style="margin-top:6px"><b>What would resolve it</b>, by the evidence actually missing:
         <ul style="margin:4px 0">{% for step in d.next_steps %}<li>{{ step }}</li>{% endfor %}</ul>
-        Raising <code>--max-missing</code> would also produce a call, but it would rest on an assumption the data does not support.</div>{% endif %}
+        Raising <code>--max-missing</code> relaxes this threshold: it lets the matcher proceed on the evidence that is present, which may or may not identify a diplotype, and it does <em>not</em> turn a missing genotype into a reference one. The assume-reference reading is the separate, labelled hypothetical below.</div>{% endif %}
       <div class="hypothetical"><b>Hypothetical &mdash; not a result.</b>
         {% if d.hypothetical_status == 'resolved' %}If every uncalled position were reference, the call would be <code>{{ d.hypothetical_diplotype }}</code>{% if d.hypothetical_phenotype %} ({{ d.hypothetical_phenotype }}){% endif %}. It is shown for context only and is not used for any drug guidance.
         {% elif d.hypothetical_status == 'incomplete' %}This could not be evaluated: assuming reference still leaves a search too large to enumerate, so nothing follows about whether a diplotype would fit.
