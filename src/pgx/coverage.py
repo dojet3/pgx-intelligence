@@ -65,6 +65,7 @@ class CallableReport(BaseModel):
     mean_depth: float                   # over the requested bases, 0.0 when none were seen
     intervals: int
     genes: dict[str, dict] = Field(default_factory=dict)
+    regions_without_a_single_read: list[str] = Field(default_factory=list)
 
 
 class _Intervals:
@@ -171,11 +172,16 @@ def summarise(depths: Iterable[Depth], thresholds: DepthThresholds, regions_bp: 
         raise CoverageError(f"min_depth must be at least 1, not {thresholds.min_depth}")
     builder = _Intervals()
     index = _GeneIndex(genes) if genes else None
+    seen_reads: dict[str, bool] = {}
     per_gene: dict[str, list[int]] = {g: [0, 0] for g in (genes or {})}
     total_depth = seen = callable_bp = 0
     for chrom, pos, depth in depths:
         seen += 1
         total_depth += depth
+        if depth:
+            seen_reads[chrom] = True
+        else:
+            seen_reads.setdefault(chrom, False)
         is_callable = depth >= thresholds.min_depth
         if is_callable:
             callable_bp += 1
@@ -190,6 +196,7 @@ def summarise(depths: Iterable[Depth], thresholds: DepthThresholds, regions_bp: 
         mean_depth=round(total_depth / seen, 2) if seen else 0.0, intervals=len(intervals),
         genes={g: {"positions": n, "callable": c, "fraction": round(c / n, 4) if n else 0.0}
                for g, (n, c) in sorted(per_gene.items())})
+    report.regions_without_a_single_read = sorted(c for c, any_read in seen_reads.items() if not any_read)
     return CallableSummary(report, intervals)
 
 
@@ -304,6 +311,10 @@ def depth_profile(alignment: str | Path, regions: Iterable[Interval], thresholds
     `regions` are half-open and 0-based, as in BED; positions are emitted 1-based, as in VCF.
     Every problem with the inputs is raised as CoverageError rather than a pysam error.
 
+    Each region is read through its own handle. A remote server that closes the connection after
+    a large transfer otherwise leaves the handle returning no reads at all, and every region after
+    the first then looks uncovered rather than failing - a silent wrong answer.
+
     What counts as depth, measured rather than assumed: a base is counted when its read clears
     `min_mapq` and the base itself clears `min_baseq` (both inclusive), and the read is not
     unmapped, secondary, duplicate or QC-fail. Supplementary alignments ARE counted, and the
@@ -317,42 +328,56 @@ def depth_profile(alignment: str | Path, regions: Iterable[Interval], thresholds
     if _is_cram(source) and reference is None:
         raise CoverageError("a CRAM cannot be decoded without a local reference: "
                             "pass --reference <GRCh38 FASTA>")
+    name = source_name(source)
     with _no_remote_reference_registry():
-        try:
-            handle = pysam.AlignmentFile(source, reference_filename=str(reference) if reference else None,
-                                         index_filename=str(index) if index else None)
-        except (OSError, ValueError) as e:
-            raise CoverageError(redact(f"cannot open {source_name(source)}: {e}", source)) from e
-        yield from _depths(handle, validate_regions(regions), thresholds, source_name(source))
+        wanted = validate_regions(regions)
+        with _open(source, reference, index, name) as first:
+            _check_regions(first, wanted, name)
+        for region in wanted:
+            with _open(source, reference, index, name) as handle:
+                yield from _depths(handle, [region], thresholds, name)
 
 
-def _depths(handle, wanted: list[Interval], thresholds: DepthThresholds, name: str) -> Iterator[Depth]:
+@contextmanager
+def _open(source: str, reference: Path | None, index: Path | None, name: str):
     try:
-        known = set(handle.references)
-        unknown = sorted({c for c, _, _ in wanted if c not in known})
-        if unknown:
-            raise CoverageError(f"{name} has no contig(s) named {', '.join(unknown)}; "
-                                f"it uses names like {', '.join(sorted(known)[:3])}. "
-                                "A GRCh38 alignment with 'chr'-prefixed names is required.")
-        _check_build(handle, name)
-        lengths = dict(zip(handle.references, handle.lengths, strict=True))
-        for chrom, start, end in wanted:
-            if end > lengths[chrom]:
-                raise CoverageError(f"region {chrom}:{start}-{end} runs past the end of {chrom} "
-                                    f"in {name} ({lengths[chrom]:,} bp)")
-        keep = _keep(thresholds)
-        for chrom, start, end in wanted:
-            try:
-                counts = handle.count_coverage(chrom, start, end, quality_threshold=thresholds.min_baseq,
-                                               read_callback=keep)
-            except (OSError, ValueError) as e:
-                hint = (" - the alignment index was not found beside it; pass --index"
-                        if "index" in str(e).lower() else "")
-                raise CoverageError(f"cannot read {chrom}:{start + 1}-{end} of {name}: {e}{hint}") from e
-            for offset in range(end - start):
-                yield chrom, start + offset + 1, sum(int(base[offset]) for base in counts)
+        handle = pysam.AlignmentFile(source, reference_filename=str(reference) if reference else None,
+                                     index_filename=str(index) if index else None)
+    except (OSError, ValueError) as e:
+        raise CoverageError(redact(f"cannot open {name}: {e}", source)) from e
+    try:
+        yield handle
     finally:
         # htslib raises "Illegal seek" when closing an HTTP stream. Every byte we needed has
         # already been read, so a failure to close cleanly is not a failure of the measurement.
         with suppress(OSError):
             handle.close()
+
+
+def _check_regions(handle, wanted: list[Interval], name: str) -> None:
+    known = set(handle.references)
+    unknown = sorted({c for c, _, _ in wanted if c not in known})
+    if unknown:
+        raise CoverageError(f"{name} has no contig(s) named {', '.join(unknown)}; "
+                            f"it uses names like {', '.join(sorted(known)[:3])}. "
+                            "A GRCh38 alignment with 'chr'-prefixed names is required.")
+    _check_build(handle, name)
+    lengths = dict(zip(handle.references, handle.lengths, strict=True))
+    for chrom, start, end in wanted:
+        if end > lengths[chrom]:
+            raise CoverageError(f"region {chrom}:{start}-{end} runs past the end of {chrom} "
+                                f"in {name} ({lengths[chrom]:,} bp)")
+
+
+def _depths(handle, wanted: list[Interval], thresholds: DepthThresholds, name: str) -> Iterator[Depth]:
+    keep = _keep(thresholds)
+    for chrom, start, end in wanted:
+        try:
+            counts = handle.count_coverage(chrom, start, end, quality_threshold=thresholds.min_baseq,
+                                           read_callback=keep)
+        except (OSError, ValueError) as e:
+            hint = (" - the alignment index was not found beside it; pass --index"
+                    if "index" in str(e).lower() else "")
+            raise CoverageError(f"cannot read {chrom}:{start + 1}-{end} of {name}: {e}{hint}") from e
+        for offset in range(end - start):
+            yield chrom, start + offset + 1, sum(int(base[offset]) for base in counts)

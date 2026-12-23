@@ -163,11 +163,9 @@ On NA12878 the command reports 98.7% of the regions callable at a mean depth of 
 analysis goes from 3 of 6 genes called to 6 of 6, with no conflicts against PharmCAT. Note what
 that agreement is and is not: PharmCAT receives the same preprocessed input, so it checks the
 allele-matching algorithm, not the evidence behind it. And NA12878 is the same person as GIAB's
-HG001 — reproducing the HG001 calls is a check on the chain, not an independent sample. One gene
-stays partially resolved: a 5.5 kb stretch at the 3' end of CYP2C9 is almost unread in this sample
-(11 reads in chr10:94,986,662-94,992,149), and nine defining positions sit inside it, so the BED
-excludes them and the pipeline keeps saying so. That is the point — the BED
-supplies evidence where there is evidence, and withholds it where there is none.
+HG001 — reproducing the HG001 calls is a check on the chain, not an independent sample. Where coverage does fall
+short, the BED simply does not cover those bases and the pipeline goes on saying so rather than
+assuming a reference genotype, which is the point of deriving the regions from the reads at all.
 
 ## 7. Your own genome
 

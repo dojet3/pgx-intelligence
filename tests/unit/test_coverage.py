@@ -434,3 +434,15 @@ def test_a_failure_to_close_a_remote_stream_does_not_fail_the_measurement(tiny_b
     monkeypatch.setattr(pysam, "AlignmentFile", ClosesBadly)
     out = list(depth_profile(tiny_bam, [("chr1", 100, 110)], DepthThresholds()))
     assert len(out) == 10 and out[1][2] == 2
+
+
+def test_a_contig_that_returns_no_reads_at_all_is_reported(tiny_bam, tmp_path):
+    """A remote server that stops answering leaves regions looking uncovered rather than failing,
+    so a region with not one read anywhere is recorded instead of passing unnoticed."""
+    empty = _bam(tmp_path / "two.bam", reads=[(100, 60, 30)])
+    r, _ = summarise(depth_profile(empty, [("chr1", 100, 110), ("chr1", 500, 510)],
+                                   DepthThresholds()), DepthThresholds(), regions_bp=20)
+    assert r.regions_without_a_single_read == []          # chr1 did have reads somewhere
+    r2, _ = summarise([("chr1", p, 30) for p in range(1, 11)] + [("chr6", p, 0) for p in range(1, 11)],
+                      DepthThresholds(), regions_bp=20)
+    assert r2.regions_without_a_single_read == ["chr6"]

@@ -97,14 +97,26 @@ def test_every_gene_is_callable_and_agrees_with_the_recorded_truth_run(findings,
     assert findings.conflicts == [], findings.conflicts
 
 
-def test_the_cyp2c9_coverage_gap_stays_unresolved_rather_than_becoming_reference(findings):
-    """Nine CYP2C9 defining positions sit in a stretch this sample's short reads barely cover.
-    The derived BED must leave them MISSING, not let them pass as reference."""
-    gene = next(g for g in findings.genes if g.gene == "CYP2C9")
-    assert gene.position_sources.get("MISSING", 0) > 0
-    assert gene.position_sources.get("INFERRED_REF", 0) > 0      # the BED did supply evidence elsewhere
-    assert gene.phenotype_resolution != "UNIQUE"
-    assert gene.diplotypes == ["*1/*2"]                          # still called, with the doubt recorded
+def test_every_region_was_actually_read(callable_bed):
+    """A server that stops answering mid-run leaves later regions looking uncovered. The run that
+    found this read only chr10 and reported 15x instead of 31x; nothing failed at the time."""
+    _, report = callable_bed
+    assert report["regions_without_a_single_read"] == []
+    thin = {g: v for g, v in report["genes"].items() if v["fraction"] <= 0.95}
+    assert not thin, (f"{sorted(thin)} came back thinly covered; a complete 30x alignment of the "
+                      f"PGx regions is expected here, so suspect the alignment or the transfer: {thin}")
+
+
+def test_the_evidence_behind_each_call_is_recorded(findings):
+    """Every defining position should be accounted for, and the counts should say how.
+
+    With a complete alignment nothing is MISSING; if this fails, check the coverage test above
+    first, since an incomplete transfer shows up there."""
+    for gene in findings.genes:
+        sources = gene.position_sources
+        assert sum(sources.values()) == gene.positions_total
+        assert sources.get("MISSING", 0) == 0, (gene.gene, sources)
+        assert sources.get("INFERRED_REF", 0) > 0, (gene.gene, sources)   # the BED did the work
 
 
 def test_without_the_bed_three_genes_are_no_called(tmp_path):

@@ -54,7 +54,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: data/references/grch38_pgx_masked.fa.bgz*
-          key: masked-ref-${{ hashFiles('scripts/build_masked_reference.py', 'scripts/pharmcat_preprocessor.sha256') }}
+          key: masked-ref-v2-${{ hashFiles('scripts/build_masked_reference.py', 'scripts/pharmcat_preprocessor.sha256') }}
       - name: Build masked reference (PGx regions of GRCh38, ~1 min)
         if: steps.ref.outputs.cache-hit != 'true'
         run: python3 scripts/build_masked_reference.py tools/preprocessor/pharmcat_positions.vcf.bgz data/references/grch38_pgx_masked.fa.bgz
@@ -97,7 +97,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: data/references/grch38_pgx_masked.fa.bgz*
-          key: masked-ref-${{ hashFiles('scripts/build_masked_reference.py', 'scripts/pharmcat_preprocessor.sha256') }}
+          key: masked-ref-v2-${{ hashFiles('scripts/build_masked_reference.py', 'scripts/pharmcat_preprocessor.sha256') }}
       - name: Build masked reference
         if: steps.ref.outputs.cache-hit != 'true'
         run: python3 scripts/build_masked_reference.py tools/preprocessor/pharmcat_positions.vcf.bgz data/references/grch38_pgx_masked.fa.bgz
