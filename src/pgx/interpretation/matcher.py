@@ -33,6 +33,7 @@ IUPAC = {"R": "AG", "Y": "CT", "S": "CG", "W": "AT", "K": "GT", "M": "AC",
          "B": "CGT", "D": "AGT", "H": "ACT", "V": "ACG", "N": "ACGT"}
 MAX_HETS = 14
 MAX_MISSING_FRACTION = 0.5   # stricter than PharmCAT on purpose: no call when most positions are unknown
+MAX_PAIRS = 200_000          # compatible diplotypes evaluated exhaustively before the search is truncated
 
 
 class Diplotype(BaseModel):
@@ -45,6 +46,20 @@ class Diplotype(BaseModel):
     phenotype: str | None = None
     activity_score: str | None = None
     lookup_key: str | None = None
+
+
+class ResolvingPosition(BaseModel):
+    """A defining position whose genotype would narrow an open result.
+
+    Listed only when observing it would rule out at least one outcome (phenotype, activity score,
+    CPIC key): a position that separates two diplotypes with the same phenotype resolves nothing
+    the reader acts on. `outcomes_by_genotype` maps each genotype the compatible diplotypes require
+    there to the outcomes that would remain.
+    """
+    position: int
+    rsid: str | None
+    source: str                                   # current evidence: MISSING, FAILED_QC, AMBIGUOUS...
+    outcomes_by_genotype: dict[str, list[str]]
 
 
 class GeneResult(BaseModel):
@@ -69,6 +84,8 @@ class GeneResult(BaseModel):
     activity_scores: list[str] = Field(default_factory=list)       # every score among preferred
     compatible_diplotypes: int = 0                                  # all, before ranking
     competing_outcomes: list[str] = Field(default_factory=list)     # compatible, different outcome
+    candidates_truncated: bool = False                              # compatible set is incomplete
+    resolving_positions: list[ResolvingPosition] = Field(default_factory=list)
     diplotypes: list[Diplotype] = Field(default_factory=list)
     alternatives: list[str] = Field(default_factory=list)
     heterozygous_positions: int = 0
@@ -103,12 +120,14 @@ class GeneDefinition:
         self.positions = [v["position"] for v in translation["variants"]]
         self.ref = {v["position"]: v["ref"] for v in translation["variants"]}
         self.alleles = []
+        self.expected: dict[str, dict[int, str]] = {}
         for a in translation["namedAlleles"]:
             expected = {p: (x if x is not None else self.ref[p])
                         for p, x in zip(self.positions, a["alleles"], strict=True)}
             defining = {p for p, x in zip(self.positions, a["alleles"], strict=True) if x is not None}
             self.alleles.append((a["name"], expected, a.get("score") or len(defining), defining,
                                  a.get("reference", False)))
+            self.expected[a["name"]] = expected
         self.phenotype = phenotype
         self.suballeles = translation.get("suballelesMap") or {}   # e.g. *45.002 -> *45
         self.order = {a["name"]: i for i, a in enumerate(translation["namedAlleles"])}
@@ -156,6 +175,33 @@ class GeneDefinition:
         return None
 
 
+def _label(outcome: tuple[str | None, str | None, str | None]) -> str:
+    ph, act, _ = outcome
+    return (ph or "no CPIC phenotype") + (f" (AS {act})" if act else "")
+
+
+def _resolving_positions(defn: GeneDefinition, compatible: dict[tuple[str, str], int],
+                         requires: dict[tuple[str, str], set[tuple[str, ...]]], missing: list[int],
+                         sources: dict[int, tuple[str, str | None]]) -> list[ResolvingPosition]:
+    """Missing positions whose genotype would rule out at least one compatible outcome."""
+    outcome_of = {pair: defn.outcome(*pair) for pair in compatible}
+    everything = set(outcome_of.values())
+    if len(everything) < 2:
+        return []
+    found = []
+    for i, position in enumerate(missing):
+        left: dict[str, set] = {}
+        for pair, needs in requires.items():
+            for need in needs:
+                left.setdefault(need[i], set()).add(outcome_of[pair])
+        if any(outcomes < everything for outcomes in left.values()):
+            source, rsid = sources.get(position, ("MISSING", None))
+            found.append(ResolvingPosition(
+                position=position, rsid=rsid, source=source,
+                outcomes_by_genotype={g: sorted(_label(o) for o in oc) for g, oc in sorted(left.items())}))
+    return found
+
+
 def _sort_pair(defn: GeneDefinition, a: str, b: str) -> tuple[str, str]:
     first, second = sorted((a, b), key=lambda x: (defn.order.get(x, 999), x))
     return first, second
@@ -189,7 +235,10 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
 
     candidates: dict[tuple[str, str], int] = {}          # ranked: best allele per haplotype
     compatible: dict[tuple[str, str], int] = {}          # every allele pair consistent with the data
-    max_pairs = 200_000
+    # what each compatible pair requires at the missing positions, from the ORIGINAL allele names,
+    # so that collapsing sub-alleles (*45.002 -> *45) cannot blur a requirement
+    missing_order = list(res.missing_positions)
+    requires: dict[tuple[str, str], set[tuple[str, ...]]] = {}
     truncated = False
     flips = [()] if not blocks else [(0,) + rest for rest in itertools.product((0, 1), repeat=len(blocks) - 1)]
     for flip in flips:
@@ -207,12 +256,16 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
         if not all1 or not all2:
             continue
         top1, top2 = max(s for _, s in all1), max(s for _, s in all2)
-        if len(compatible) + len(all1) * len(all2) > max_pairs:
+        if len(compatible) + len(all1) * len(all2) > MAX_PAIRS:
             truncated = True
         for (a, s1), (b, s2) in itertools.product(all1, all2):
             pair = _sort_pair(defn, defn.suballeles.get(a, a), defn.suballeles.get(b, b))
             if not truncated:
                 compatible[pair] = max(compatible.get(pair, 0), s1 + s2)
+                if missing_order:
+                    ea, eb = defn.expected.get(a, {}), defn.expected.get(b, {})
+                    requires.setdefault(pair, set()).add(tuple(
+                        "/".join(sorted((ea.get(p, "?"), eb.get(p, "?")))) for p in missing_order))
             if s1 == top1 and s2 == top2:
                 candidates[pair] = max(candidates.get(pair, 0), s1 + s2)
 
@@ -257,9 +310,15 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
     for (a, b), _score in sorted(compatible.items(), key=lambda kv: -kv[1]):
         oc = defn.outcome(a, b)
         if oc not in preferred and oc not in competing:
-            ph, act, _ = oc
-            competing[oc] = f"{a}/{b} -> {ph or 'no CPIC phenotype'}" + (f" (AS {act})" if act else "")
+            competing[oc] = f"{a}/{b} -> {_label(oc)}"
     res.competing_outcomes = list(competing.values())
+    res.candidates_truncated = truncated
+    if truncated:
+        res.messages.append("Positions that would resolve this could not be listed: too many compatible "
+                            "diplotypes to evaluate exhaustively")
+    else:
+        sources = {c.position: (c.source, c.rsid) for c in targets.calls}
+        res.resolving_positions = _resolving_positions(defn, compatible, requires, missing_order, sources)
 
     res.diplotype_resolution = "UNIQUE" if len(res.diplotypes) == 1 else "MULTIPLE"
     if not known:

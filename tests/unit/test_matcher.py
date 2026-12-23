@@ -147,3 +147,36 @@ def test_partial_phenotype_gives_provisional_guidance(tmp_path):
     full = match_gene(DEFN, _targets("AT", "CC", "GG"))
     assert lookup(p, {"TOY": partial}).matched[0].provisional is True
     assert lookup(p, {"TOY": full}).matched[0].provisional is False
+
+
+# --- v0.2.0 Task 2.1: positions that would resolve an open result ------------------------------
+
+def test_missing_position_that_separates_outcomes_is_listed():
+    """*1/*2 (IM) and *2/*4 (no CPIC phenotype) differ only at the missing position 300."""
+    r = match_gene(DEFN, _targets("AT", "CC", None), max_missing_fraction=0.5)
+    assert [p.position for p in r.resolving_positions] == [300]
+    pos = r.resolving_positions[0]
+    assert pos.source == "MISSING"
+    assert pos.outcomes_by_genotype == {"G/G": ["Intermediate Metabolizer"],
+                                        "C/G": ["no CPIC phenotype"]}
+
+
+def test_missing_position_that_separates_only_same_outcome_diplotypes_is_not_listed():
+    """*1/*2 and *1/*3 differ at 200 but are both IM, so observing 200 resolves nothing."""
+    r = match_gene(DEFN, _targets("AT", None, "GG"), max_missing_fraction=0.5)
+    assert len(r.diplotypes) + len(r.alternatives) >= 1 and r.phenotype_resolution == "UNIQUE"
+    assert r.resolving_positions == []
+
+
+def test_fully_resolved_gene_has_no_resolving_positions():
+    r = match_gene(DEFN, _targets("AT", "CC", "GG"))
+    assert r.resolving_positions == []
+
+
+def test_truncated_search_lists_no_positions_and_says_why(monkeypatch):
+    """An incomplete candidate set cannot support a claim about what would resolve it."""
+    import pgx.interpretation.matcher as m
+    monkeypatch.setattr(m, "MAX_PAIRS", 0)
+    r = match_gene(DEFN, _targets("AT", "CC", None), max_missing_fraction=0.5)
+    assert r.candidates_truncated and r.resolving_positions == []
+    assert any("could not be listed" in msg for msg in r.messages)
