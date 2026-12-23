@@ -28,7 +28,7 @@ from __future__ import annotations
 import bisect
 import os
 from collections.abc import Iterable, Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from pathlib import Path, PurePath, PurePosixPath
 from typing import NamedTuple
 from urllib.parse import urlsplit
@@ -327,7 +327,7 @@ def depth_profile(alignment: str | Path, regions: Iterable[Interval], thresholds
 
 
 def _depths(handle, wanted: list[Interval], thresholds: DepthThresholds, name: str) -> Iterator[Depth]:
-    with handle:
+    try:
         known = set(handle.references)
         unknown = sorted({c for c, _, _ in wanted if c not in known})
         if unknown:
@@ -351,3 +351,8 @@ def _depths(handle, wanted: list[Interval], thresholds: DepthThresholds, name: s
                 raise CoverageError(f"cannot read {chrom}:{start + 1}-{end} of {name}: {e}{hint}") from e
             for offset in range(end - start):
                 yield chrom, start + offset + 1, sum(int(base[offset]) for base in counts)
+    finally:
+        # htslib raises "Illegal seek" when closing an HTTP stream. Every byte we needed has
+        # already been read, so a failure to close cleanly is not a failure of the measurement.
+        with suppress(OSError):
+            handle.close()

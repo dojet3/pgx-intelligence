@@ -413,3 +413,24 @@ def test_a_tilde_in_a_path_is_expanded(tmp_path, tiny_bam, monkeypatch):
     d = dict((p, n) for _, p, n in depth_profile(tiny_bam, [("chr1", 100, 102)], DepthThresholds(),
                                                  index=Path("~/idx.bai")))
     assert d[101] == 2
+
+
+def test_a_failure_to_close_a_remote_stream_does_not_fail_the_measurement(tiny_bam, monkeypatch):
+    """htslib raises "Illegal seek" when closing an HTTP stream; the data is already read."""
+    import pysam as _pysam
+    real = _pysam.AlignmentFile
+
+    class ClosesBadly:
+        def __init__(self, *a, **k):
+            self._inner = real(*a, **k)
+
+        def __getattr__(self, name):
+            return getattr(self._inner, name)
+
+        def close(self):
+            self._inner.close()
+            raise OSError(29, "Closing failed: Illegal seek")
+
+    monkeypatch.setattr(pysam, "AlignmentFile", ClosesBadly)
+    out = list(depth_profile(tiny_bam, [("chr1", 100, 110)], DepthThresholds()))
+    assert len(out) == 10 and out[1][2] == 2
