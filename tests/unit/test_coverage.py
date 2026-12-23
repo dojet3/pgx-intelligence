@@ -1,6 +1,7 @@
 """Callable regions derived from read depth (stage 0b, `pgx callable`)."""
 import json
 import os
+from contextlib import contextmanager
 from pathlib import Path
 
 import pysam
@@ -446,3 +447,32 @@ def test_a_contig_that_returns_no_reads_at_all_is_reported(tiny_bam, tmp_path):
     r2, _ = summarise([("chr1", p, 30) for p in range(1, 11)] + [("chr6", p, 0) for p in range(1, 11)],
                       DepthThresholds(), regions_bp=20)
     assert r2.regions_without_a_single_read == ["chr6"]
+
+
+def test_a_region_that_comes_back_empty_is_retried(tiny_bam, monkeypatch):
+    """A throttled HTTP response and genuinely uncovered sequence both look like "no reads"."""
+    import pgx.coverage as cov
+    calls = {"n": 0}
+    real = cov._depths
+
+    def flaky(handle, wanted, thresholds, name):
+        calls["n"] += 1
+        values = list(real(handle, wanted, thresholds, name))
+        return iter(values if calls["n"] > 2 else [(c, p, 0) for c, p, _ in values])
+
+    monkeypatch.setattr(cov, "_depths", flaky)
+    monkeypatch.setattr(cov, "REMOTE_ATTEMPTS", 3)
+    monkeypatch.setattr(cov.time, "sleep", lambda _: None)
+    url = f"https://host.invalid/x.bam#{tiny_bam}"
+    monkeypatch.setattr(cov, "_open", lambda *a, **k: _real_open(tiny_bam))
+    out = list(cov.depth_profile(url, [("chr1", 100, 110)], DepthThresholds()))
+    assert calls["n"] == 3 and out[1][2] == 2          # two empty answers, then the real one
+
+
+@contextmanager
+def _real_open(path):
+    handle = pysam.AlignmentFile(str(path))
+    try:
+        yield handle
+    finally:
+        handle.close()

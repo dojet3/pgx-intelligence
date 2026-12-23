@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import bisect
 import os
+import time
 from collections.abc import Iterable, Iterator
 from contextlib import contextmanager, suppress
 from pathlib import Path, PurePath, PurePosixPath
@@ -38,6 +39,7 @@ from pydantic import BaseModel, Field
 
 from .ingestion import CHR1_LENGTH_TO_BUILD
 
+REMOTE_ATTEMPTS = 3                 # a remote read that returns nothing is retried this many times
 Depth = tuple[str, int, int]            # (contig, 1-based position, depth)
 Interval = tuple[str, int, int]         # (contig, 0-based start, end) - BED half-open
 
@@ -333,9 +335,28 @@ def depth_profile(alignment: str | Path, regions: Iterable[Interval], thresholds
         wanted = validate_regions(regions)
         with _open(source, reference, index, name) as first:
             _check_regions(first, wanted, name)
+        attempts = REMOTE_ATTEMPTS if "://" in source else 1
         for region in wanted:
-            with _open(source, reference, index, name) as handle:
-                yield from _depths(handle, [region], thresholds, name)
+            yield from _read_region(source, reference, index, name, region, thresholds, attempts)
+
+
+def _read_region(source: str, reference: Path | None, index: Path | None, name: str,
+                 region: Interval, thresholds: DepthThresholds, attempts: int) -> list[Depth]:
+    """Read one region, retrying while it comes back with no reads at all.
+
+    A throttled or dropped HTTP response is indistinguishable from genuinely uncovered sequence:
+    both are "no reads". Retrying costs a little on a truly empty region and saves a silently
+    wrong answer on a flaky one. A region still empty after the last attempt is reported by
+    `summarise` in `regions_without_a_single_read` rather than passing unnoticed.
+    """
+    values: list[Depth] = []
+    for attempt in range(1, attempts + 1):
+        with _open(source, reference, index, name) as handle:
+            values = list(_depths(handle, [region], thresholds, name))
+        if any(depth for _, _, depth in values) or attempt == attempts:
+            break
+        time.sleep(2 * attempt)
+    return values
 
 
 @contextmanager

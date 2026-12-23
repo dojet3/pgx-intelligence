@@ -116,7 +116,8 @@ def test_the_evidence_behind_each_call_is_recorded(findings):
         sources = gene.position_sources
         assert sum(sources.values()) == gene.positions_total
         assert sources.get("MISSING", 0) == 0, (gene.gene, sources)
-        assert sources.get("INFERRED_REF", 0) > 0, (gene.gene, sources)   # the BED did the work
+        observed = sources.get("OBSERVED", 0) + sources.get("REF_CALL", 0)
+        assert sources.get("INFERRED_REF", 0) > 0 or observed == gene.positions_total, (gene.gene, sources)
 
 
 def test_without_the_bed_three_genes_are_no_called(tmp_path):
