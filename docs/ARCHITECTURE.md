@@ -47,6 +47,20 @@ A variant-only VCF lists only differences from the reference. An absent position
 | `AMBIGUOUS` | undefined allele, or overlapped by an upstream deletion (`*`) | no |
 | `MISSING` | absent and no evidence | no |
 
+Unresolved results carry what would change them. Three fields on every gene, all derived from data
+already in `findings.json`, never from new inference:
+
+| Field | Set when | Holds |
+|---|---|---|
+| `resolving_positions` | the compatible candidates imply more than one outcome | each uncalled defining position whose genotype would rule out at least one outcome: `position`, `rsid`, current evidence `source`, and `outcomes_by_genotype` — what each required genotype would leave. Empty, with a message, when the candidate search was truncated: an incomplete candidate set cannot support a claim about what would resolve it. |
+| `no_call_detail` | and only when the `max_missing_fraction` policy declined the gene | `missing`, `total`, `threshold`, `missing_by_source`, and the assume-reference `hypothetical_diplotype` / `hypothetical_phenotype`. The hypothetical is the call this pipeline refuses to make, so it never appears in `diplotypes`, `phenotype`, `status` or drug guidance, which read only those. |
+| `Recommendation.provisional_impact` | a matched recommendation depends on a `PARTIAL` gene | `same_advice` when every competing outcome resolves to the same CPIC text for the same drug and population; `different_advice` with `alternative_text` (CPIC's own wording) and `alternative_outcome` otherwise, including when a competing outcome has no CPIC key or no matching recommendation — two absences are not agreement; `unknown` when the candidate set was truncated. |
+
+A position is resolving only if it separates *outcomes* (phenotype, activity score, CPIC key), not
+merely diplotypes: one that distinguishes two diplotypes with the same phenotype changes nothing the
+reader acts on. Requirements are recorded during matching from the original allele names, before
+sub-alleles are collapsed, so a requirement cannot be blurred by the collapse.
+
 ### 2b. Any unreliable overlapping evidence blocks a reference call
 A definition position is checked against **every record that overlaps its REF span**, wherever it starts and whatever its QC status. A record counts only if it actually changes bases in that span: the anchor base of an indel is unchanged, and an insertion counts only inside the span or at the same insertion point as a defined insertion. Evidence is then classified in this order:
 

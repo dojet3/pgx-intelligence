@@ -126,6 +126,19 @@ function geneRow(g, f) {
     const s = g.position_sources;
     const called = (s.OBSERVED ?? 0) + (s.REF_CALL ?? 0) + (s.INFERRED_REF ?? 0);
     const ex = f.explanations[g.gene];
+    const resolve = (g.resolving_positions ?? []).length ? `<div class="resolve">
+      <b>What would resolve this:</b> ${(g.resolving_positions ?? []).map(p => `<div>${esc(p.rsid ?? String(p.position))}
+        <span class="muted">(${esc(p.source)})</span>: ${Object.entries(p.outcomes_by_genotype)
+        .map(([gt, oc]) => `<code>${esc(gt)}</code> &rarr; ${esc(oc.join(" or "))}`).join("; ")}</div>`).join("")}
+    </div>` : "";
+    const d = g.no_call_detail;
+    const nocall = d ? `<div class="resolve"><b>Why there is no call:</b> ${d.missing} of ${d.total} defining
+      positions are uncalled (${Object.entries(d.missing_by_source).map(([k, v]) => `${esc(k)} ${v}`).join(", ")}),
+      above the ${Math.round(d.threshold * 100)}% limit. Supply a callable-regions BED or a gVCF to resolve it.
+      <div class="hypothetical"><b>Hypothetical — not a result.</b> ${d.hypothetical_diplotype
+        ? `If every uncalled position were reference, the call would be <code>${esc(d.hypothetical_diplotype)}</code>${d.hypothetical_phenotype ? ` (${esc(d.hypothetical_phenotype)})` : ""}. Not used for any drug guidance.`
+        : "Even reading every uncalled position as reference, no known diplotype explains the genotypes."}</div>
+    </div>` : "";
     const variants = g.evidence_variants.map(v => `<tr><td>${v.position}</td><td>${esc(v.rsid ?? "-")}</td>
     <td>${esc(v.genotype?.join("/") ?? "-")}</td><td>${esc(v.source)}</td><td>${esc(v.consequence ?? "-")}</td>
     <td>${esc((v.hgvsp ?? "-").split(":").pop())}</td><td>${v.gnomad_af?.toFixed(3) ?? "-"}</td></tr>`).join("");
@@ -137,6 +150,7 @@ function geneRow(g, f) {
       ${ex ? `<div class="explain">${esc(ex.summary)}<br><span class="muted">${esc(ex.uncertainty)} · source: ${esc(ex.source)}</span></div>` : ""}
       ${g.messages.map(m => `<div class="muted">• ${esc(m)}</div>`).join("")}
       ${g.alternatives.length ? `<div class="muted">Alternative phasings: ${esc(g.alternatives.slice(0, 4).join(", "))}</div>` : ""}
+      ${resolve}${nocall}
       ${variants ? `<table style="margin-top:8px"><tr><th>Position</th><th>rsID</th><th>Genotype</th><th>Evidence</th><th>VEP</th><th>Protein</th><th>gnomAD</th></tr>${variants}</table>` : ""}
     </td></tr>`;
 }
@@ -148,7 +162,10 @@ function renderGuidance(f) {
         .sort((a, b) => a.drug.localeCompare(b.drug))
         .map(r => `<tr><td><b>${esc(r.drug)}</b>${r.guideline_url ? `<br><a href="${esc(r.guideline_url)}" target="_blank">guideline</a>` : ""}</td>
       <td>${Object.entries(r.genes).map(([k, v]) => `${esc(k)}: ${esc(v)}`).join("<br>")}</td>
-      <td>${esc(r.population ?? "-")}</td><td>${esc(r.strength ?? "-")}${r.provisional ? `<br><span class="pill AMBIGUOUS" title="${esc(r.provisional_reason)}">provisional</span>` : ""}</td><td>${esc(r.text)}</td></tr>`).join("");
+      <td>${esc(r.population ?? "-")}</td><td>${esc(r.strength ?? "-")}${r.provisional ? `<br><span class="pill AMBIGUOUS" title="${esc(r.provisional_reason)}">provisional</span>${r.provisional_impact === "same_advice" ? `<br><span class="pill yes" title="the competing result gives the same CPIC text">same advice</span>`
+        : r.provisional_impact === "different_advice" ? `<br><span class="pill AMBIGUOUS">different advice</span>`
+            : `<br><span class="muted">impact not determined</span>`}` : ""}</td>
+      <td>${esc(r.text)}${r.provisional_impact === "different_advice" ? `<div class="alt"><b>If ${esc(r.alternative_outcome)} instead:</b> ${r.alternative_text ? esc(r.alternative_text) : "CPIC gives no recommendation for that result."}</div>` : ""}</td></tr>`).join("");
     $("#guidance").innerHTML = `<tr><th>Drug</th><th>Genes (lookup)</th><th>Population</th><th>Strength</th><th>CPIC recommendation</th></tr>${rows || `<tr><td colspan="5" class="muted">No matching recommendations.</td></tr>`}`;
 }
 async function showSample(sample) {

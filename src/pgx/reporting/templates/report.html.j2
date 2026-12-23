@@ -31,6 +31,9 @@
   code { background:#eef0f4; padding:1px 5px; border-radius:4px; font-size:13px; }
   .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
   .explain { border-left:3px solid var(--accent); padding:6px 12px; margin:10px 0; background:#f3f5fc; }
+  .resolve { border-left:3px solid var(--warn); padding:6px 12px; margin:10px 0; background:var(--warnbg); }
+  .hypothetical { border:1px dashed var(--muted); border-radius:8px; padding:6px 12px; margin:8px 0; color:var(--muted); }
+  .alt { margin-top:6px; padding-top:6px; border-top:1px dashed var(--line); }
   ul { margin:6px 0; padding-left:20px; }
   footer { color:var(--muted); font-size:12px; margin-top:40px; }
   @media (max-width:800px) { .tiles,.grid2 { grid-template-columns:1fr 1fr; } main,header{padding:18px;} }
@@ -95,6 +98,30 @@
       </div>
       <div class="small">{% for m in g.messages %}<div class="muted">&bull; {{ m }}</div>{% endfor %}</div>
     </div>
+    {% if g.resolving_positions %}
+    <div class="resolve small">
+      <b>What would resolve this:</b> genotyping {{ g.resolving_positions|length }} position{{ 's' if g.resolving_positions|length > 1 }} that {{ 'are' if g.resolving_positions|length > 1 else 'is' }} currently uncalled. Each genotype below leaves only the results listed beside it.
+      <table style="margin-top:6px">
+        <tr><th>Position</th><th>rsID</th><th>Current evidence</th><th>If the genotype is</th><th>The result would be</th></tr>
+        {% for p in g.resolving_positions %}{% for gt, outcomes in p.outcomes_by_genotype.items() %}
+        <tr>{% if loop.first %}<td rowspan="{{ p.outcomes_by_genotype|length }}">{{ p.position }}</td><td rowspan="{{ p.outcomes_by_genotype|length }}">{{ p.rsid or '-' }}</td><td rowspan="{{ p.outcomes_by_genotype|length }}">{{ p.source }}</td>{% endif %}
+            <td><code>{{ gt }}</code></td><td>{{ outcomes|join(' or ') }}{% if outcomes|length > 1 %} <span class="muted">(still open)</span>{% endif %}</td></tr>
+        {% endfor %}{% endfor %}
+      </table>
+    </div>
+    {% endif %}
+    {% if g.no_call_detail %}{% set d = g.no_call_detail %}
+    <div class="resolve small">
+      <b>Why there is no call:</b> {{ d.missing }} of {{ d.total }} defining positions are uncalled
+      ({% for k, v in d.missing_by_source.items() %}{{ k }} {{ v }}{% if not loop.last %}, {% endif %}{% endfor %}),
+      above the limit of {{ (d.threshold * 100)|round|int }}%. This is a policy, not a lack of sequencing: the pipeline does not read a position the VCF does not report as a reference genotype.
+      To resolve it, supply evidence for those positions &mdash; a callable-regions BED (<code>pgx callable</code>, then <code>analyze -b</code>) or a gVCF.
+      <div class="hypothetical"><b>Hypothetical &mdash; not a result.</b>
+        {% if d.hypothetical_diplotype %}If every uncalled position were reference, the call would be <code>{{ d.hypothetical_diplotype }}</code>{% if d.hypothetical_phenotype %} ({{ d.hypothetical_phenotype }}){% endif %}. It is shown for context only and is not used for any drug guidance.
+        {% else %}Even reading every uncalled position as reference, no known diplotype explains the observed genotypes.{% endif %}
+      </div>
+    </div>
+    {% endif %}
     {% if g.evidence_variants %}
     <table style="margin-top:10px">
       <tr><th>Position</th><th>rsID</th><th>Genotype</th><th>Evidence</th><th>VEP consequence</th><th>Protein</th><th>gnomAD AF</th><th>ClinVar</th></tr>
@@ -110,14 +137,19 @@
   {% endfor %}
 
   <h2>CPIC drug guidance</h2>
-  <p class="small muted"><span class="pill AMBIGUOUS">provisional</span> marks recommendations that rely on a partially resolved phenotype (an allele that missing data could not exclude would change the function); hover for the reason. Text is quoted from CPIC guideline annotations (via PharmCAT data {{ f.provenance.get('pharmcat_data_version','') }}). Matched on gene phenotype / activity score.</p>
+  <p class="small muted"><span class="pill AMBIGUOUS">provisional</span> marks recommendations that rely on a partially resolved phenotype (an allele that missing data could not exclude would change the function); hover for the reason. Each one is checked against the competing result: <span class="pill CALLED">same advice</span> means CPIC says the same thing either way, so the open question does not change this recommendation; <span class="pill AMBIGUOUS">different advice</span> means it does, and the alternative is shown beneath. Text is quoted from CPIC guideline annotations (via PharmCAT data {{ f.provenance.get('pharmcat_data_version','') }}). Matched on gene phenotype / activity score.</p>
   <table>
     <tr><th>Drug</th><th>Genes (lookup)</th><th>Population</th><th>Strength</th><th>Recommendation</th></tr>
     {% for r in f.drug_guidance.matched|sort(attribute='drug') %}
     <tr><td><b>{{ r.drug }}</b>{% if r.guideline_url %}<br><a class="small" href="{{ r.guideline_url }}">guideline</a>{% endif %}</td>
         <td class="small">{% for gname, v in r.genes.items() %}{{ gname }}: {{ v }}<br>{% endfor %}</td>
-        <td class="small">{{ r.population or '-' }}</td><td class="small">{{ r.strength or '-' }}{% if r.provisional %}<br><span class="pill AMBIGUOUS" title="{{ r.provisional_reason }}">provisional</span>{% endif %}</td>
-        <td class="small">{{ r.text[:420] }}{% if r.text|length > 420 %}...{% endif %}</td></tr>
+        <td class="small">{{ r.population or '-' }}</td><td class="small">{{ r.strength or '-' }}{% if r.provisional %}<br><span class="pill AMBIGUOUS" title="{{ r.provisional_reason }}">provisional</span>
+          {% if r.provisional_impact == 'same_advice' %}<br><span class="pill CALLED" title="the competing result gives the same CPIC text">same advice</span>
+          {% elif r.provisional_impact == 'different_advice' %}<br><span class="pill AMBIGUOUS">different advice</span>
+          {% else %}<br><span class="muted">impact not determined</span>{% endif %}{% endif %}</td>
+        <td class="small">{{ r.text[:420] }}{% if r.text|length > 420 %}...{% endif %}
+          {% if r.provisional_impact == 'different_advice' %}<div class="alt"><b>If {{ r.alternative_outcome }} instead:</b>
+            {% if r.alternative_text %}{{ r.alternative_text[:420] }}{% if r.alternative_text|length > 420 %}...{% endif %}{% else %}CPIC gives no recommendation for that result.{% endif %}</div>{% endif %}</td></tr>
     {% endfor %}
   </table>
   {% if f.guidance_comparison %}<p class="small muted">Compared with PharmCAT's CPIC annotations: {{ f.guidance_comparison.both }} drugs in both{% if f.guidance_comparison.concordant %} - identical drug lists{% else %}; pipeline only: {{ f.guidance_comparison.pipeline_only|join(', ') or 'none' }}; PharmCAT only: {{ f.guidance_comparison.pharmcat_only|join(', ') or 'none' }}{% endif %}.</p>{% endif %}

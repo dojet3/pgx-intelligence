@@ -215,3 +215,14 @@ def test_other_no_calls_carry_no_policy_detail():
     """A novel allele is not a policy choice about missing data."""
     r = match_gene(DEFN, _targets("AA", "TT", "GG"))
     assert r.status == "NO_CALL" and r.no_call_detail is None
+
+
+def test_cli_summary_lines_for_an_open_and_a_declined_gene():
+    from pgx.cli import uncertainty_lines
+    open_gene = match_gene(DEFN, _targets("AT", "CC", None), max_missing_fraction=0.5)
+    declined = match_gene(DEFN, _targets("AT", None, None), max_missing_fraction=0.5)
+    assert uncertainty_lines(open_gene) == [
+        "would resolve: 300 (MISSING) - C/G no CPIC phenotype; G/G Intermediate Metabolizer"]
+    assert uncertainty_lines(declined) == [
+        "no call by policy: 2/3 positions uncalled, limit 50%; "
+        "if assumed reference: *1/*2 (hypothetical, not a result)"]

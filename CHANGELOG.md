@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased (v0.2.0 in progress)
+
+**Callable regions from an alignment**
+- `pgx callable` derives a callable-regions BED from a BAM or CRAM, with a JSON summary of the thresholds, per-gene coverage and any region that returned no reads. It refuses to write a BED whose regions include one that returned nothing, since a BED missing a gene silently removes the evidence for it.
+
+**Acting on uncertainty**
+- An unresolved gene lists the uncalled defining positions whose genotype would rule out an outcome (`resolving_positions`), each with its rsID, current evidence source, and what every possible genotype would leave. On HG001's SLCO1B1 this is rs71581941 alone.
+- Provisional CPIC guidance is graded by whether the open question changes the advice (`provisional_impact`): `same_advice`, or `different_advice` with CPIC's own wording for the alternative and the competing outcome that gives it. A competing outcome with no CPIC recommendation counts as different advice, and a truncated candidate search as undetermined.
+- A gene declined under `--max-missing` reports the counts, the threshold, the uncalled positions by evidence source, and the call an assume-reference policy would have made (`no_call_detail`). That hypothetical is labelled as such and never reaches `diplotypes`, `phenotype`, `status` or any drug guidance.
+- All three are shown in the HTML report, the CLI summary and the web UI, with a reader-facing section in README and USE_CASES on what to do when a gene is `PARTIAL` or `NO_CALL`.
+- Corrects BACKLOG.md: simvastatin and lovastatin do *not* give the same advice for SLCO1B1 Decreased versus Poor Function. Their CPIC texts share a first sentence but differ in the second, so all seven provisional statin recommendations in HG001 depend on the open question.
+
 ## v0.1.0 (first public release, research use only)
 
 A research-only pharmacogenomics pipeline for six genes on GRCh38: CYP2C19, CYP2C9, VKORC1, SLCO1B1, TPMT and NUDT15. It takes a VCF through QC, annotation and star-allele calling to CPIC guidance and an HTML report.

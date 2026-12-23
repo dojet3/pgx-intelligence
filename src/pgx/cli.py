@@ -330,6 +330,14 @@ def analyze(
             else f"  [PharmCAT: {', '.join(map(short_name, g.pharmcat_diplotypes or [])) or 'no call'}]")
         dips = " or ".join(short_name(d) for d in g.diplotypes) or "-"
         typer.echo(f"  {g.gene:8} {dips:34} {(g.phenotype or '-'):28} {g.status}{pc}")
+        for line in uncertainty_lines(g):
+            typer.echo(f"  {'':8} {line}")
+    impacts = [r.provisional_impact for r in findings.drug_guidance.matched if r.provisional]
+    if impacts:
+        typer.echo(f"\nProvisional guidance: {impacts.count('different_advice')} change with the open "
+                   f"question, {impacts.count('same_advice')} do not"
+                   + (f", {impacts.count('unknown')} undetermined" if 'unknown' in impacts else "")
+                   + " (see the report for the alternatives)")
     cc = findings.native_crosscheck
     if cc is not None:
         typer.echo("\nNative PharmCAT cross-check (original VCF, PharmCAT preprocessor"
@@ -343,6 +351,21 @@ def analyze(
             typer.echo(f"  CPIC drug lists identical: {cc.drug_lists_identical}")
     typer.echo(f"\nRun {manifest.run_id} (published as LATEST for {findings.sample})")
     typer.echo(f"Report: {Path(manifest.run_dir or '') / 'report.html'}")
+
+
+def uncertainty_lines(g) -> list[str]:
+    """One-line notes under a gene in the summary: what would resolve it, or why it is a no-call."""
+    lines = []
+    for p in g.resolving_positions:
+        options = "; ".join(f"{gt} {' or '.join(oc)}" for gt, oc in p.outcomes_by_genotype.items())
+        lines.append(f"would resolve: {p.rsid or p.position} ({p.source}) - {options}")
+    d = g.no_call_detail
+    if d is not None:
+        hypo = (f"; if assumed reference: {d.hypothetical_diplotype} (hypothetical, not a result)"
+                if d.hypothetical_diplotype else "")
+        lines.append(f"no call by policy: {d.missing}/{d.total} positions uncalled, "
+                     f"limit {d.threshold:.0%}{hypo}")
+    return lines
 
 
 @app.command()

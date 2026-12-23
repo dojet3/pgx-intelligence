@@ -31,6 +31,9 @@
   code { background:#eef0f4; padding:1px 5px; border-radius:4px; font-size:13px; }
   .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
   .explain { border-left:3px solid var(--accent); padding:6px 12px; margin:10px 0; background:#f3f5fc; }
+  .resolve { border-left:3px solid var(--warn); padding:6px 12px; margin:10px 0; background:var(--warnbg); }
+  .hypothetical { border:1px dashed var(--muted); border-radius:8px; padding:6px 12px; margin:8px 0; color:var(--muted); }
+  .alt { margin-top:6px; padding-top:6px; border-top:1px dashed var(--line); }
   ul { margin:6px 0; padding-left:20px; }
   footer { color:var(--muted); font-size:12px; margin-top:40px; }
   @media (max-width:800px) { .tiles,.grid2 { grid-template-columns:1fr 1fr; } main,header{padding:18px;} }
@@ -39,7 +42,7 @@
 <body>
 <header>
   <h1>PGx Intelligence - pharmacogenomic research report</h1>
-  <p>Sample <b>NA12878</b> &middot; GRCh38 &middot; generated 2026-12-12T19:20:59+00:00 &middot; pipeline v0.1.0</p>
+  <p>Sample <b>NA12878</b> &middot; GRCh38 &middot; generated 2026-12-23T17:54:47+00:00 &middot; pipeline v0.1.0</p>
 </header>
 <main>
   <div class="banner">RESEARCH USE ONLY - this report is not clinically validated and must not be used to make treatment decisions.</div>
@@ -124,7 +127,7 @@
   <div class="card" style="margin-top:12px"><h3>Optional cross-check: PharmCAT's own pipeline on the original VCF</h3>
   
   <p class="small muted">PharmCAT 3.4.0 preprocessor + matcher, with PharmCAT defaults (no callable BED, absent positions = missing). Agreement is a consistency check between tools, not a measure of accuracy. Factors are derived from the data and may contribute to a difference; they are not demonstrated causes.</p>
-  <table><tr><th>Gene</th><th>This pipeline</th><th>Native PharmCAT</th><th>Diplotypes</th><th>Phenotype</th><th>Possible contributing factors</th></tr>
+  <table><tr><th>Gene</th><th>This pipeline</th><th>Native PharmCAT</th><th>Diplotypes</th><th>Preferred phenotype</th><th>Possible contributing factors</th></tr>
   <tr><td><b>CYP2C19</b></td><td>*1/*2 <span class="muted small">(partial)</span></td><td>*1/*2</td><td><span class="pill yes">match</span></td><td class="small">agree</td><td class="small"></td></tr><tr><td><b>CYP2C9</b></td><td>no call <span class="muted small">(none)</span></td><td>*1/*2 or *1/*92</td><td><span class="pill no">ours no call</span></td><td class="small">not comparable</td><td class="small">65 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our pipeline no-calls a gene above max_missing_fraction instead of assuming reference</td></tr><tr><td><b>VKORC1</b></td><td>rs9923231 C/T</td><td>rs9923231 C/T</td><td><span class="pill yes">match</span></td><td class="small">not comparable</td><td class="small"></td></tr><tr><td><b>SLCO1B1</b></td><td>*1/*15 <span class="muted small">(partial)</span></td><td>*1/*15</td><td><span class="pill yes">match</span></td><td class="small">agree</td><td class="small"></td></tr><tr><td><b>TPMT</b></td><td>no call <span class="muted small">(none)</span></td><td>*1/*1</td><td><span class="pill no">ours no call</span></td><td class="small">not comparable</td><td class="small">35 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our pipeline no-calls a gene above max_missing_fraction instead of assuming reference</td></tr><tr><td><b>NUDT15</b></td><td>no call <span class="muted small">(none)</span></td><td>*1/*1</td><td><span class="pill no">ours no call</span></td><td class="small">not comparable</td><td class="small">13 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our QC rejected 2 call(s); PharmCAT applies no equivalent filter; our pipeline no-calls a gene above max_missing_fraction instead of assuming reference</td></tr>
   </table>
   <p class="small muted">CPIC drug lists differ: only here none; only in native PharmCAT azathioprine, celecoxib, flurbiprofen, fosphenytoin, ibuprofen, lornoxicam, meloxicam, mercaptopurine, phenytoin, piroxicam, tenoxicam, thioguanine.</p>
@@ -145,6 +148,106 @@
       </div>
       <div class="small"><div class="muted">&bull; Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype</div><div class="muted">&bull; 16 definition positions not called; 16 alleles could not be excluded</div></div>
     </div>
+    
+    <div class="resolve small">
+      <b>What would resolve this:</b> genotyping 15 positions that are currently uncalled. Each genotype below leaves only the results listed beside it.
+      <table style="margin-top:6px">
+        <tr><th>Position</th><th>rsID</th><th>Current evidence</th><th>If the genotype is</th><th>The result would be</th></tr>
+        
+        <tr><td rowspan="2">94762755</td><td rowspan="2">rs55752064</td><td rowspan="2">MISSING</td>
+            <td><code>C/T</code></td><td>Indeterminate</td></tr>
+        
+        <tr>
+            <td><code>T/T</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Poor Metabolizer or Poor Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="2">94762788</td><td rowspan="2">rs1564656981</td><td rowspan="2">MISSING</td>
+            <td><code>A/A</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Poor Metabolizer or Poor Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>A/T</code></td><td>Indeterminate</td></tr>
+        
+        <tr><td rowspan="2">94762856</td><td rowspan="2">rs1564657013</td><td rowspan="2">MISSING</td>
+            <td><code>A/A</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Poor Metabolizer or Poor Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>A/G</code></td><td>Likely Poor Metabolizer</td></tr>
+        
+        <tr><td rowspan="2">94775121</td><td rowspan="2">rs1564660997</td><td rowspan="2">MISSING</td>
+            <td><code>C/C</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Poor Metabolizer or Poor Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>C/T</code></td><td>Indeterminate</td></tr>
+        
+        <tr><td rowspan="2">94775160</td><td rowspan="2">rs118203756</td><td rowspan="2">MISSING</td>
+            <td><code>C/G</code></td><td>Indeterminate</td></tr>
+        
+        <tr>
+            <td><code>G/G</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Poor Metabolizer or Poor Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="2">94775185</td><td rowspan="2">rs1288601658</td><td rowspan="2">MISSING</td>
+            <td><code>A/A</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Poor Metabolizer or Poor Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>A/G</code></td><td>Indeterminate</td></tr>
+        
+        <tr><td rowspan="2">94775453</td><td rowspan="2">rs72552267</td><td rowspan="2">MISSING</td>
+            <td><code>A/G</code></td><td>Poor Metabolizer</td></tr>
+        
+        <tr>
+            <td><code>G/G</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Poor Metabolizer or Poor Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="2">94780544</td><td rowspan="2">rs57700608</td><td rowspan="2">MISSING</td>
+            <td><code>A/A</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Poor Metabolizer or Poor Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>A/G</code></td><td>no CPIC phenotype</td></tr>
+        
+        <tr><td rowspan="2">94780579</td><td rowspan="2">rs370803989</td><td rowspan="2">MISSING</td>
+            <td><code>A/G</code></td><td>Indeterminate</td></tr>
+        
+        <tr>
+            <td><code>G/G</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Poor Metabolizer or Poor Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="2">94781944</td><td rowspan="2">rs375781227</td><td rowspan="2">MISSING</td>
+            <td><code>A/G</code></td><td>Likely Poor Metabolizer</td></tr>
+        
+        <tr>
+            <td><code>G/G</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Poor Metabolizer or Poor Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="2">94781999</td><td rowspan="2">rs72558186</td><td rowspan="2">MISSING</td>
+            <td><code>A/T</code></td><td>Poor Metabolizer</td></tr>
+        
+        <tr>
+            <td><code>T/T</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Poor Metabolizer or Poor Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="2">94842861</td><td rowspan="2">rs138142612</td><td rowspan="2">MISSING</td>
+            <td><code>A/G</code></td><td>Intermediate Metabolizer</td></tr>
+        
+        <tr>
+            <td><code>G/G</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Poor Metabolizer or Poor Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="2">94852738</td><td rowspan="2">rs56337013</td><td rowspan="2">MISSING</td>
+            <td><code>C/C</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Poor Metabolizer or Poor Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>C/T</code></td><td>Poor Metabolizer</td></tr>
+        
+        <tr><td rowspan="2">94852785</td><td rowspan="2">rs118203759</td><td rowspan="2">MISSING</td>
+            <td><code>C/C</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Poor Metabolizer or Poor Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>C/G</code></td><td>Likely Poor Metabolizer</td></tr>
+        
+        <tr><td rowspan="2">94852914</td><td rowspan="2">rs55640102</td><td rowspan="2">MISSING</td>
+            <td><code>A/A</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Poor Metabolizer or Poor Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>A/C</code></td><td>Indeterminate</td></tr>
+        
+      </table>
+    </div>
+    
+    
     
     <table style="margin-top:10px">
       <tr><th>Position</th><th>rsID</th><th>Genotype</th><th>Evidence</th><th>VEP consequence</th><th>Protein</th><th>gnomAD AF</th><th>ClinVar</th></tr>
@@ -180,6 +283,19 @@
       <div class="small"><div class="muted">&bull; 60/88 positions missing - too little data to call this gene</div></div>
     </div>
     
+    
+    <div class="resolve small">
+      <b>Why there is no call:</b> 60 of 88 defining positions are uncalled
+      (MISSING 60),
+      above the limit of 50%. This is a policy, not a lack of sequencing: the pipeline does not read a position the VCF does not report as a reference genotype.
+      To resolve it, supply evidence for those positions &mdash; a callable-regions BED (<code>pgx callable</code>, then <code>analyze -b</code>) or a gVCF.
+      <div class="hypothetical"><b>Hypothetical &mdash; not a result.</b>
+        If every uncalled position were reference, the call would be <code>*1/*2</code> (Intermediate Metabolizer). It is shown for context only and is not used for any drug guidance.
+        
+      </div>
+    </div>
+    
+    
     <table style="margin-top:10px">
       <tr><th>Position</th><th>rsID</th><th>Genotype</th><th>Evidence</th><th>VEP consequence</th><th>Protein</th><th>gnomAD AF</th><th>ClinVar</th></tr>
       
@@ -206,6 +322,8 @@
       <div class="small"></div>
     </div>
     
+    
+    
     <table style="margin-top:10px">
       <tr><th>Position</th><th>rsID</th><th>Genotype</th><th>Evidence</th><th>VEP consequence</th><th>Protein</th><th>gnomAD AF</th><th>ClinVar</th></tr>
       
@@ -231,6 +349,82 @@
       </div>
       <div class="small"><div class="muted">&bull; Phenotype only partially resolved: 3 compatible lower-ranked diplotype(s) imply a different outcome: *2/*15 -&gt; Possible Decreased Function; *15/*23 -&gt; Poor Function; *5/*52 -&gt; no CPIC phenotype</div><div class="muted">&bull; 12 definition positions not called; 12 alleles could not be excluded</div><div class="muted">&bull; Phase not fully known: other orientations give lower-scoring diplotypes (listed as alternatives)</div></div>
     </div>
+    
+    <div class="resolve small">
+      <b>What would resolve this:</b> genotyping 11 positions that are currently uncalled. Each genotype below leaves only the results listed beside it.
+      <table style="margin-top:6px">
+        <tr><th>Position</th><th>rsID</th><th>Current evidence</th><th>If the genotype is</th><th>The result would be</th></tr>
+        
+        <tr><td rowspan="2">21172776</td><td rowspan="2">rs373327528</td><td rowspan="2">MISSING</td>
+            <td><code>A/G</code></td><td>Poor Function</td></tr>
+        
+        <tr>
+            <td><code>G/G</code></td><td>Decreased Function or Possible Decreased Function or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="2">21172782</td><td rowspan="2">rs56101265</td><td rowspan="2">MISSING</td>
+            <td><code>C/T</code></td><td>Possible Decreased Function</td></tr>
+        
+        <tr>
+            <td><code>T/T</code></td><td>Decreased Function or Poor Function or Possible Decreased Function or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="2">21178612</td><td rowspan="2">rs141467543</td><td rowspan="2">MISSING</td>
+            <td><code>A/A</code></td><td>Decreased Function or Poor Function or Possible Decreased Function or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>A/G</code></td><td>Possible Decreased Function</td></tr>
+        
+        <tr><td rowspan="2">21200595</td><td rowspan="2">rs55901008</td><td rowspan="2">MISSING</td>
+            <td><code>C/T</code></td><td>Possible Decreased Function</td></tr>
+        
+        <tr>
+            <td><code>T/T</code></td><td>Decreased Function or Poor Function or Possible Decreased Function or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="2">21200673</td><td rowspan="2">rs756393362</td><td rowspan="2">MISSING</td>
+            <td><code>A/G</code></td><td>no CPIC phenotype</td></tr>
+        
+        <tr>
+            <td><code>G/G</code></td><td>Decreased Function or Poor Function or Possible Decreased Function <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="2">21202553</td><td rowspan="2">rs1228465562</td><td rowspan="2">MISSING</td>
+            <td><code>G/T</code></td><td>Possible Decreased Function</td></tr>
+        
+        <tr>
+            <td><code>T/T</code></td><td>Decreased Function or Poor Function or Possible Decreased Function or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="2">21202664</td><td rowspan="2">rs142965323</td><td rowspan="2">MISSING</td>
+            <td><code>A/G</code></td><td>Possible Decreased Function</td></tr>
+        
+        <tr>
+            <td><code>G/G</code></td><td>Decreased Function or Poor Function or Possible Decreased Function or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="2">21205921</td><td rowspan="2">rs72559748</td><td rowspan="2">MISSING</td>
+            <td><code>A/A</code></td><td>Decreased Function or Poor Function or Possible Decreased Function or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>A/G</code></td><td>Possible Decreased Function</td></tr>
+        
+        <tr><td rowspan="2">21239077</td><td rowspan="2">rs56199088</td><td rowspan="2">MISSING</td>
+            <td><code>A/A</code></td><td>Decreased Function or Poor Function or Possible Decreased Function or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>A/G</code></td><td>Possible Decreased Function</td></tr>
+        
+        <tr><td rowspan="2">21239113</td><td rowspan="2">rs55737008</td><td rowspan="2">MISSING</td>
+            <td><code>A/A</code></td><td>Decreased Function or Poor Function or Possible Decreased Function or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>A/G</code></td><td>Possible Decreased Function</td></tr>
+        
+        <tr><td rowspan="2">21239145</td><td rowspan="2">rs200995543</td><td rowspan="2">MISSING</td>
+            <td><code>C/C</code></td><td>Decreased Function or Poor Function or Possible Decreased Function or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>C/T</code></td><td>Possible Decreased Function</td></tr>
+        
+      </table>
+    </div>
+    
+    
     
     <table style="margin-top:10px">
       <tr><th>Position</th><th>rsID</th><th>Genotype</th><th>Evidence</th><th>VEP consequence</th><th>Protein</th><th>gnomAD AF</th><th>ClinVar</th></tr>
@@ -262,6 +456,19 @@
       <div class="small"><div class="muted">&bull; 33/45 positions missing - too little data to call this gene</div></div>
     </div>
     
+    
+    <div class="resolve small">
+      <b>Why there is no call:</b> 33 of 45 defining positions are uncalled
+      (MISSING 33),
+      above the limit of 50%. This is a policy, not a lack of sequencing: the pipeline does not read a position the VCF does not report as a reference genotype.
+      To resolve it, supply evidence for those positions &mdash; a callable-regions BED (<code>pgx callable</code>, then <code>analyze -b</code>) or a gVCF.
+      <div class="hypothetical"><b>Hypothetical &mdash; not a result.</b>
+        If every uncalled position were reference, the call would be <code>*1/*1</code> (Normal Metabolizer). It is shown for context only and is not used for any drug guidance.
+        
+      </div>
+    </div>
+    
+    
   </div>
   
   <div class="card">
@@ -277,6 +484,19 @@
       </div>
       <div class="small"><div class="muted">&bull; 14/20 positions missing - too little data to call this gene</div></div>
     </div>
+    
+    
+    <div class="resolve small">
+      <b>Why there is no call:</b> 14 of 20 defining positions are uncalled
+      (FAILED_QC 2, MISSING 12),
+      above the limit of 50%. This is a policy, not a lack of sequencing: the pipeline does not read a position the VCF does not report as a reference genotype.
+      To resolve it, supply evidence for those positions &mdash; a callable-regions BED (<code>pgx callable</code>, then <code>analyze -b</code>) or a gVCF.
+      <div class="hypothetical"><b>Hypothetical &mdash; not a result.</b>
+        If every uncalled position were reference, the call would be <code>*1/*1</code> (Normal Metabolizer). It is shown for context only and is not used for any drug guidance.
+        
+      </div>
+    </div>
+    
     
     <table style="margin-top:10px">
       <tr><th>Position</th><th>rsID</th><th>Genotype</th><th>Evidence</th><th>VEP consequence</th><th>Protein</th><th>gnomAD AF</th><th>ClinVar</th></tr>
@@ -296,134 +516,231 @@
   
 
   <h2>CPIC drug guidance</h2>
-  <p class="small muted"><span class="pill AMBIGUOUS">provisional</span> marks recommendations that rely on a partially resolved phenotype (an allele that missing data could not exclude would change the function); hover for the reason. Text is quoted from CPIC guideline annotations (via PharmCAT data 2026-07-13-11-40). Matched on gene phenotype / activity score.</p>
+  <p class="small muted"><span class="pill AMBIGUOUS">provisional</span> marks recommendations that rely on a partially resolved phenotype (an allele that missing data could not exclude would change the function); hover for the reason. Each one is checked against the competing result: <span class="pill CALLED">same advice</span> means CPIC says the same thing either way, so the open question does not change this recommendation; <span class="pill AMBIGUOUS">different advice</span> means it does, and the alternative is shown beneath. Text is quoted from CPIC guideline annotations (via PharmCAT data 2026-07-13-11-40). Matched on gene phenotype / activity score.</p>
   <table>
     <tr><th>Drug</th><th>Genes (lookup)</th><th>Population</th><th>Strength</th><th>Recommendation</th></tr>
     
     <tr><td><b>amitriptyline</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166105006">guideline</a></td>
         <td class="small">CYP2D6: No Result<br>CYP2C19: Intermediate Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Strong<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span></td>
-        <td class="small">Initiate therapy with recommended starting dose.</td></tr>
+        <td class="small">general</td><td class="small">Strong<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Initiate therapy with recommended starting dose.
+          <div class="alt"><b>If CYP2C19: Poor Metabolizer instead:</b>
+            Avoid tertiary amine use due to potential for sub-optimal response. Consider alternative drug not metabolized by CYP2C19. TCAs without major CYP2C19 metabolism include the secondary amines nortriptyline and desipramine. For tertiary amines, consider a 50% reduction of the recommended starting dose. Utilize therapeutic drug monitoring to guide dose adjustments. Titrate dose to observed clinical response with symptom i...</div></td></tr>
     
     <tr><td><b>atorvastatin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166262221">guideline</a></td>
         <td class="small">SLCO1B1: Decreased Function<br></td>
-        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 3 compatible lower-ranked diplotype(s) imply a different outcome: *2/*15 -&gt; Possible Decreased Function; *15/*23 -&gt; Poor Function; *5/*52 -&gt; no CPIC phenotype">provisional</span></td>
-        <td class="small">Prescribe ≤40mg as a starting dose and adjust doses of atorvastatin based on disease-specific guidelines. Prescriber should be aware of possible increased risk for myopathy especially for 40mg dose. If dose &gt;40mg needed for desired efficacy, consider combination therapy (i.e., atorvastatin plus non-statin guideline directed medical therapy) (PMID: 30423391).</td></tr>
+        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 3 compatible lower-ranked diplotype(s) imply a different outcome: *2/*15 -&gt; Possible Decreased Function; *15/*23 -&gt; Poor Function; *5/*52 -&gt; no CPIC phenotype">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Prescribe ≤40mg as a starting dose and adjust doses of atorvastatin based on disease-specific guidelines. Prescriber should be aware of possible increased risk for myopathy especially for 40mg dose. If dose &gt;40mg needed for desired efficacy, consider combination therapy (i.e., atorvastatin plus non-statin guideline directed medical therapy) (PMID: 30423391).
+          <div class="alt"><b>If SLCO1B1: Poor Function instead:</b>
+            Prescribe ≤20mg as a starting dose and adjust doses of atorvastatin based on disease-specific guidelines. If dose &gt;20mg is needed for desired efficacy, consider rosuvastatin or combination therapy (i.e., atorvastatin plus non-statin guideline directed medical therapy) (PMID: 30423391).</div></td></tr>
     
     <tr><td><b>citalopram</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166127638">guideline</a></td>
         <td class="small">CYP2C19: Intermediate Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span></td>
-        <td class="small">Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose than normal metabolizers.</td></tr>
+        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose than normal metabolizers.
+          <div class="alt"><b>If CYP2C19: Poor Metabolizer instead:</b>
+            Consider a clinically appropriate antidepressant not predominantly metabolized by CYP2C19. If citalopram or escitalopram are clinically appropriate, consider a lower starting dose, slower titration schedule and 50% reduction of the standard maintenance dose as compared to normal metabolizers.</div></td></tr>
     
     <tr><td><b>clomipramine</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166105007">guideline</a></td>
         <td class="small">CYP2D6: No Result<br>CYP2C19: Intermediate Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span></td>
-        <td class="small">Initiate therapy with recommended starting dose.</td></tr>
+        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Initiate therapy with recommended starting dose.
+          <div class="alt"><b>If CYP2C19: Poor Metabolizer instead:</b>
+            Avoid tertiary amine use due to potential for sub-optimal response. Consider alternative drug not metabolized by CYP2C19. TCAs without major CYP2C19 metabolism include the secondary amines nortriptyline and desipramine. For tertiary amines, consider a 50% reduction of the recommended starting dose. Utilize therapeutic drug monitoring to guide dose adjustments. Titrate dose to observed clinical response with symptom i...</div></td></tr>
     
     <tr><td><b>clopidogrel</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104948">guideline</a></td>
         <td class="small">CYP2C19: Intermediate Metabolizer<br></td>
-        <td class="small">CVI ACS PCI</td><td class="small">Strong<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span></td>
-        <td class="small">Avoid standard dose (75 mg) clopidogrel if possible. Use prasugrel or ticagrelor at standard dose if no contraindication.</td></tr>
+        <td class="small">CVI ACS PCI</td><td class="small">Strong<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Avoid standard dose (75 mg) clopidogrel if possible. Use prasugrel or ticagrelor at standard dose if no contraindication.
+          <div class="alt"><b>If CYP2C19: Poor Metabolizer instead:</b>
+            Avoid clopidogrel if possible. Use prasugrel or ticagrelor at standard dose if no contraindication.</div></td></tr>
     
     <tr><td><b>clopidogrel</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104948">guideline</a></td>
         <td class="small">CYP2C19: Intermediate Metabolizer<br></td>
-        <td class="small">CVI non-ACS non-PCI</td><td class="small">No recommendation<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span></td>
-        <td class="small">No recommendation</td></tr>
+        <td class="small">CVI non-ACS non-PCI</td><td class="small">No recommendation<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">No recommendation
+          <div class="alt"><b>If CYP2C19: Poor Metabolizer instead:</b>
+            Avoid clopidogrel if possible. Use prasugrel or ticagrelor at standard dose if no contraindication.</div></td></tr>
     
     <tr><td><b>clopidogrel</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104948">guideline</a></td>
         <td class="small">CYP2C19: Intermediate Metabolizer<br></td>
-        <td class="small">NVI</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span></td>
-        <td class="small">Consider an alternative P2Y12 inhibitor at standard dose if clinically indicated and no contraindication.</td></tr>
+        <td class="small">NVI</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Consider an alternative P2Y12 inhibitor at standard dose if clinically indicated and no contraindication.
+          <div class="alt"><b>If CYP2C19: Poor Metabolizer instead:</b>
+            Avoid clopidogrel if possible. Consider an alternative P2Y12 inhibitor at standard dose if clinically indicated and no contraindication.</div></td></tr>
     
     <tr><td><b>dexlansoprazole</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166219301">guideline</a></td>
         <td class="small">CYP2C19: Intermediate Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span></td>
-        <td class="small">Initiate standard starting daily dose. For chronic therapy (&gt;12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.</td></tr>
+        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Initiate standard starting daily dose. For chronic therapy (&gt;12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.
+          <div class="alt"><b>If CYP2C19: Indeterminate instead:</b>
+            No recommendation</div></td></tr>
     
     <tr><td><b>doxepin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166105000">guideline</a></td>
         <td class="small">CYP2D6: No Result<br>CYP2C19: Intermediate Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span></td>
-        <td class="small">Initiate therapy with recommended starting dose.</td></tr>
+        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Initiate therapy with recommended starting dose.
+          <div class="alt"><b>If CYP2C19: Poor Metabolizer instead:</b>
+            Avoid tertiary amine use due to potential for sub-optimal response. Consider alternative drug not metabolized by CYP2C19. TCAs without major CYP2C19 metabolism include the secondary amines nortriptyline and desipramine. For tertiary amines, consider a 50% reduction of the recommended starting dose. Utilize therapeutic drug monitoring to guide dose adjustments. Titrate dose to observed clinical response with symptom i...</div></td></tr>
     
     <tr><td><b>escitalopram</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166127638">guideline</a></td>
         <td class="small">CYP2C19: Intermediate Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span></td>
-        <td class="small">Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose than normal metabolizers.</td></tr>
+        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose than normal metabolizers.
+          <div class="alt"><b>If CYP2C19: Poor Metabolizer instead:</b>
+            Consider a clinically appropriate antidepressant not predominantly metabolized by CYP2C19. If citalopram or escitalopram are clinically appropriate, consider a lower starting dose, slower titration schedule and 50% reduction of the standard maintenance dose as compared to normal metabolizers.</div></td></tr>
     
     <tr><td><b>fluvastatin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166262341">guideline</a></td>
         <td class="small">CYP2C9: No Result<br>SLCO1B1: Decreased Function<br></td>
-        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 3 compatible lower-ranked diplotype(s) imply a different outcome: *2/*15 -&gt; Possible Decreased Function; *15/*23 -&gt; Poor Function; *5/*52 -&gt; no CPIC phenotype">provisional</span></td>
-        <td class="small">Based on SLCO1B1 status, prescribe desired starting dose and adjust doses of fluvastatin based on disease-specific guidelines. Prescriber should be aware of possible increased risk for myopathy especially for doses &gt;40mg per day. CYP2C9 genotype result is not available.</td></tr>
+        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 3 compatible lower-ranked diplotype(s) imply a different outcome: *2/*15 -&gt; Possible Decreased Function; *15/*23 -&gt; Poor Function; *5/*52 -&gt; no CPIC phenotype">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Based on SLCO1B1 status, prescribe desired starting dose and adjust doses of fluvastatin based on disease-specific guidelines. Prescriber should be aware of possible increased risk for myopathy especially for doses &gt;40mg per day. CYP2C9 genotype result is not available.
+          <div class="alt"><b>If SLCO1B1: Poor Function instead:</b>
+            Based on SLCO1B1 status, prescribe ≤40mg per day as a starting dose and adjust doses of fluvastatin based on disease-specific guidelines. If patient is tolerating 40mg per day but higher potency is needed, a higher dose (&gt;40mg) or an alternative statin (see Figure 1 of PMID: 35152405 for recommendations for alternative statins) or combination therapy (i.e. fluvastatin plus non-statin guideline directed medical therap...</div></td></tr>
     
     <tr><td><b>imipramine</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104999">guideline</a></td>
         <td class="small">CYP2D6: No Result<br>CYP2C19: Intermediate Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span></td>
-        <td class="small">Initiate therapy with recommended starting dose.</td></tr>
+        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Initiate therapy with recommended starting dose.
+          <div class="alt"><b>If CYP2C19: Poor Metabolizer instead:</b>
+            Avoid tertiary amine use due to potential for sub-optimal response. Consider alternative drug not metabolized by CYP2C19. TCAs without major CYP2C19 metabolism include the secondary amines nortriptyline and desipramine. For tertiary amines, consider a 50% reduction of the recommended starting dose. Utilize therapeutic drug monitoring to guide dose adjustments. Titrate dose to observed clinical response with symptom i...</div></td></tr>
     
     <tr><td><b>lansoprazole</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166219103">guideline</a></td>
         <td class="small">CYP2C19: Intermediate Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span></td>
-        <td class="small">Initiate standard starting daily dose. For chronic therapy (&gt;12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.</td></tr>
+        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Initiate standard starting daily dose. For chronic therapy (&gt;12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.
+          <div class="alt"><b>If CYP2C19: Indeterminate instead:</b>
+            No recommendation</div></td></tr>
     
     <tr><td><b>lovastatin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166262241">guideline</a></td>
         <td class="small">SLCO1B1: Decreased Function<br></td>
-        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 3 compatible lower-ranked diplotype(s) imply a different outcome: *2/*15 -&gt; Possible Decreased Function; *15/*23 -&gt; Poor Function; *5/*52 -&gt; no CPIC phenotype">provisional</span></td>
-        <td class="small">Prescribe an alternative statin depending on the desired potency (see Figure 1 of PMID: 35152405 for recommendations for alternative statins). If lovastatin therapy is warranted, limit dose to ≤20mg/day.</td></tr>
+        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 3 compatible lower-ranked diplotype(s) imply a different outcome: *2/*15 -&gt; Possible Decreased Function; *15/*23 -&gt; Poor Function; *5/*52 -&gt; no CPIC phenotype">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Prescribe an alternative statin depending on the desired potency (see Figure 1 of PMID: 35152405 for recommendations for alternative statins). If lovastatin therapy is warranted, limit dose to ≤20mg/day.
+          <div class="alt"><b>If SLCO1B1: Poor Function instead:</b>
+            Prescribe an alternative statin depending on the desired potency (see Figure 1 of PMID: 35152405 for recommendations for alternative statins).</div></td></tr>
     
     <tr><td><b>omeprazole</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166219103">guideline</a></td>
         <td class="small">CYP2C19: Intermediate Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span></td>
-        <td class="small">Initiate standard starting daily dose. For chronic therapy (&gt;12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.</td></tr>
+        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Initiate standard starting daily dose. For chronic therapy (&gt;12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.
+          <div class="alt"><b>If CYP2C19: Indeterminate instead:</b>
+            No recommendation</div></td></tr>
     
     <tr><td><b>pantoprazole</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166219103">guideline</a></td>
         <td class="small">CYP2C19: Intermediate Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span></td>
-        <td class="small">Initiate standard starting daily dose. For chronic therapy (&gt;12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.</td></tr>
+        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Initiate standard starting daily dose. For chronic therapy (&gt;12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.
+          <div class="alt"><b>If CYP2C19: Indeterminate instead:</b>
+            No recommendation</div></td></tr>
     
     <tr><td><b>pitavastatin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166262261">guideline</a></td>
         <td class="small">SLCO1B1: Decreased Function<br></td>
-        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 3 compatible lower-ranked diplotype(s) imply a different outcome: *2/*15 -&gt; Possible Decreased Function; *15/*23 -&gt; Poor Function; *5/*52 -&gt; no CPIC phenotype">provisional</span></td>
-        <td class="small">Prescribe ≤ 2mg as a starting dose and adjust doses of pitavastatin based on disease-specific guidelines. Prescriber should be aware of possible increased risk for myopathy especially for doses &gt;1mg. If dose &gt;2mg needed for desired efficacy, consider an alternative statin (see Figure 1 of PMID: 35152405 for recommendations for alternative statins) or combination therapy (i.e. pitavastatin plus non-statin guideline di...</td></tr>
+        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 3 compatible lower-ranked diplotype(s) imply a different outcome: *2/*15 -&gt; Possible Decreased Function; *15/*23 -&gt; Poor Function; *5/*52 -&gt; no CPIC phenotype">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Prescribe ≤ 2mg as a starting dose and adjust doses of pitavastatin based on disease-specific guidelines. Prescriber should be aware of possible increased risk for myopathy especially for doses &gt;1mg. If dose &gt;2mg needed for desired efficacy, consider an alternative statin (see Figure 1 of PMID: 35152405 for recommendations for alternative statins) or combination therapy (i.e. pitavastatin plus non-statin guideline di...
+          <div class="alt"><b>If SLCO1B1: Poor Function instead:</b>
+            Prescribe ≤1mg as a starting dose and adjust doses of pitavastatin based on disease-specific guidelines. If dose &gt;1mg needed for desired efficacy, consider an alternative statin (see Figure 1 of PMID: 35152405 for recommendations for alternative statins) or combination therapy (i.e. pitavastatin plus non-statin guideline directed medical therapy)(PMID: 30423391).</div></td></tr>
     
     <tr><td><b>pravastatin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166262281">guideline</a></td>
         <td class="small">SLCO1B1: Decreased Function<br></td>
-        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 3 compatible lower-ranked diplotype(s) imply a different outcome: *2/*15 -&gt; Possible Decreased Function; *15/*23 -&gt; Poor Function; *5/*52 -&gt; no CPIC phenotype">provisional</span></td>
-        <td class="small">Prescribe desired starting dose and adjust doses of pravastatin based on disease-specific guidelines. Prescriber should be aware of possible increased risk for myopathy with pravastatin especially with doses &gt;40mg per day.</td></tr>
+        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 3 compatible lower-ranked diplotype(s) imply a different outcome: *2/*15 -&gt; Possible Decreased Function; *15/*23 -&gt; Poor Function; *5/*52 -&gt; no CPIC phenotype">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Prescribe desired starting dose and adjust doses of pravastatin based on disease-specific guidelines. Prescriber should be aware of possible increased risk for myopathy with pravastatin especially with doses &gt;40mg per day.
+          <div class="alt"><b>If SLCO1B1: Poor Function instead:</b>
+            Prescribe ≤40mg as a starting dose and adjust doses of pravastatin based on disease-specific guidelines. If patient is tolerating 40mg dose but higher potency is needed, a higher dose (&gt;40mg) or an alternative statin (see Figure 1 of of PMID: 35152405 for recommendations for alternative statins) or combination therapy (i.e. pravastatin plus non-statin guideline directed medical therapy)(PMID: 30423391) could be consi...</div></td></tr>
     
     <tr><td><b>rosuvastatin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166262321">guideline</a></td>
         <td class="small">ABCG2: No Result<br>SLCO1B1: Decreased Function<br></td>
-        <td class="small">general</td><td class="small">Strong<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 3 compatible lower-ranked diplotype(s) imply a different outcome: *2/*15 -&gt; Possible Decreased Function; *15/*23 -&gt; Poor Function; *5/*52 -&gt; no CPIC phenotype">provisional</span></td>
-        <td class="small">Based on SLCO1B1 status, prescribe desired starting dose and adjust doses of rosuvastatin based on disease-specific and specific population guidelines. Prescriber should be aware of possible increased risk for myopathy especially for doses &gt;20mg. ABCG2 genotype result is not available.</td></tr>
+        <td class="small">general</td><td class="small">Strong<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 3 compatible lower-ranked diplotype(s) imply a different outcome: *2/*15 -&gt; Possible Decreased Function; *15/*23 -&gt; Poor Function; *5/*52 -&gt; no CPIC phenotype">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Based on SLCO1B1 status, prescribe desired starting dose and adjust doses of rosuvastatin based on disease-specific and specific population guidelines. Prescriber should be aware of possible increased risk for myopathy especially for doses &gt;20mg. ABCG2 genotype result is not available.
+          <div class="alt"><b>If SLCO1B1: Poor Function instead:</b>
+            Based on SLCO1B1 status, prescribe ≤20mg as a starting dose and adjust doses of rosuvastatin based on disease-specific and specific population guidelines If dose &gt;20mg needed for desired efficacy, consider combination therapy (i.e. rosuvastatin plus non-statin guideline directed medical therapy) (PMID: 30423391). ABCG2 genotype result is not available.</div></td></tr>
     
     <tr><td><b>sertraline</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166127639">guideline</a></td>
         <td class="small">CYP2B6: No Result<br>CYP2C19: Intermediate Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span></td>
-        <td class="small">Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose than CYP2C19 normal metabolizers.</td></tr>
+        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose than CYP2C19 normal metabolizers.
+          <div class="alt"><b>If CYP2C19: Poor Metabolizer instead:</b>
+            Consider a lower starting dose, slower titration schedule and 50% reduction of standard maintenance dose as compared to CYP2C19 normal metabolizers or select a clinically appropriate alternative antidepressant not predominantly metabolized by CYP2C19.</div></td></tr>
     
     <tr><td><b>simvastatin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166105005">guideline</a></td>
         <td class="small">SLCO1B1: Decreased Function<br></td>
-        <td class="small">general</td><td class="small">Strong<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 3 compatible lower-ranked diplotype(s) imply a different outcome: *2/*15 -&gt; Possible Decreased Function; *15/*23 -&gt; Poor Function; *5/*52 -&gt; no CPIC phenotype">provisional</span></td>
-        <td class="small">Prescribe an alternative statin depending on the desired potency (see Figure 1 of PMID: 35152405 for recommendations for alternative statins). If simvastatin therapy is warranted, limit dose to &lt;20mg/day.</td></tr>
+        <td class="small">general</td><td class="small">Strong<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 3 compatible lower-ranked diplotype(s) imply a different outcome: *2/*15 -&gt; Possible Decreased Function; *15/*23 -&gt; Poor Function; *5/*52 -&gt; no CPIC phenotype">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Prescribe an alternative statin depending on the desired potency (see Figure 1 of PMID: 35152405 for recommendations for alternative statins). If simvastatin therapy is warranted, limit dose to &lt;20mg/day.
+          <div class="alt"><b>If SLCO1B1: Poor Function instead:</b>
+            Prescribe an alternative statin depending on the desired potency (see Figure 1 of PMID: 35152405 for recommendations for alternative statins).</div></td></tr>
     
     <tr><td><b>trimipramine</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166105001">guideline</a></td>
         <td class="small">CYP2D6: No Result<br>CYP2C19: Intermediate Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span></td>
-        <td class="small">Initiate therapy with recommended starting dose.</td></tr>
+        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Initiate therapy with recommended starting dose.
+          <div class="alt"><b>If CYP2C19: Poor Metabolizer instead:</b>
+            Avoid tertiary amine use due to potential for sub-optimal response. Consider alternative drug not metabolized by CYP2C19. TCAs without major CYP2C19 metabolism include the secondary amines nortriptyline and desipramine. For tertiary amines, consider a 50% reduction of the recommended starting dose. Utilize therapeutic drug monitoring to guide dose adjustments. Titrate dose to observed clinical response with symptom i...</div></td></tr>
     
     <tr><td><b>voriconazole</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166161537">guideline</a></td>
         <td class="small">CYP2C19: Intermediate Metabolizer<br></td>
-        <td class="small">pediatrics</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span></td>
-        <td class="small">Initiate therapy with recommended standard of care dosing</td></tr>
+        <td class="small">pediatrics</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Initiate therapy with recommended standard of care dosing
+          <div class="alt"><b>If CYP2C19: Poor Metabolizer instead:</b>
+            Choose an alternative agent that is not dependent on CYP2C19 metabolism as primary therapy in lieu of voriconazole. Such agents include liposomal amphotericin B and posaconazole. In the event that voriconazole is considered to be the most appropriate agent, based on clinical advice, for a patient with poor metabolizer genotype, voriconazole should be administered at a preferably lower than standard dosage with carefu...</div></td></tr>
     
     <tr><td><b>voriconazole</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166161537">guideline</a></td>
         <td class="small">CYP2C19: Intermediate Metabolizer<br></td>
-        <td class="small">adults</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span></td>
-        <td class="small">Initiate therapy with recommended standard of care dosing</td></tr>
+        <td class="small">adults</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Initiate therapy with recommended standard of care dosing
+          <div class="alt"><b>If CYP2C19: Poor Metabolizer instead:</b>
+            Choose an alternative agent that is not dependent on CYP2C19 metabolism as primary therapy in lieu of voriconazole. Such agents include isavuconazole, liposomal amphotericin B, and posaconazole. In the event that voriconazole is considered to be the most appropriate agent, based on clinical advice, for a patient with poor metabolizer genotype, voriconazole should be administered at a preferably lower than standard do...</div></td></tr>
     
     <tr><td><b>warfarin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104949">guideline</a></td>
         <td class="small">CYP2C9: No Result<br>CYP4F2: No Result<br>VKORC1: Any Result<br>rs12777823: No Result<br></td>
         <td class="small">-</td><td class="small">-</td>
-        <td class="small">CPIC Guideline for Pharmacogenetics-Guided Warfarin Dosing: 2017 Update [Article: 28198005 ] recommends that pharmacogenetic warfarin dosing be accomplished through the use of one of the pharmacogenetic dosing algorithms, as summarized in Figure 2. See CPIC guideline annotation for details.</td></tr>
+        <td class="small">CPIC Guideline for Pharmacogenetics-Guided Warfarin Dosing: 2017 Update [Article: 28198005 ] recommends that pharmacogenetic warfarin dosing be accomplished through the use of one of the pharmacogenetic dosing algorithms, as summarized in Figure 2. See CPIC guideline annotation for details.
+          </td></tr>
     
   </table>
   <p class="small muted">Compared with PharmCAT's CPIC annotations: 22 drugs in both; pipeline only: none; PharmCAT only: azathioprine, celecoxib, flurbiprofen, fosphenytoin, ibuprofen, lornoxicam, meloxicam, mercaptopurine, phenytoin, piroxicam, tenoxicam, thioguanine.</p>
@@ -451,7 +768,7 @@
   <ul><li>Research use only. Not clinically validated; must not be used for treatment decisions.</li><li>CYP2D6 is not analysed: its structural variants, copy-number changes and CYP2D7 hybrids cannot be called from a SNV/indel VCF.</li><li>Only star alleles in the PharmVar/CPIC definitions (via PharmCAT) can be identified; novel alleles appear as no-call or ambiguous.</li><li>Guidance that also depends on genes outside this panel (e.g. CYP2D6, CYP4F2, HLA-B, ABCG2, CYP2B6) is evaluated with those genes as &#39;No Result&#39;, as CPIC specifies.</li><li>Input is a gVCF: passing reference blocks were used as evidence for reference genotypes; positions not covered by a block or variant record were inferred only where a callable-region BED was supplied.</li><li>Genotypes are unphased: when several heterozygous variants occur in a gene, the reported diplotype is the highest-scoring phasing.</li></ul>
 
   <h2>Provenance</h2>
-  <table><tr><th style="width:240px">genome_build</th><td class="small"><code>GRCh38</code></td></tr><tr><th style="width:240px">reference_fasta</th><td class="small"><code>https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa</code></td></tr><tr><th style="width:240px">input_vcf</th><td class="small"><code>NA12878_1kgp_raw_pgx.vcf.gz</code></td></tr><tr><th style="width:240px">run_id</th><td class="small"><code>20261212T192042Z-623c76</code></td></tr><tr><th style="width:240px">callable_bed</th><td class="small"><code>none</code></td></tr><tr><th style="width:240px">pharmcat_knowledge</th><td class="small"><code>v3.4.0 (41f21b7188)</code></td></tr><tr><th style="width:240px">pharmcat_data_version</th><td class="small"><code>2026-07-13-11-40</code></td></tr><tr><th style="width:240px">pharmcat_jar</th><td class="small"><code>3.4.0</code></td></tr><tr><th style="width:240px">ensembl_release</th><td class="small"><code>[116]</code></td></tr><tr><th style="width:240px">bcftools</th><td class="small"><code>1.24 (pysam)+htslib-1.24</code></td></tr><tr><th style="width:240px">qc_config</th><td class="small"><code>{&#39;profile&#39;: &#39;default&#39;, &#39;require_pass_filter&#39;: True, &#39;min_qual&#39;: 30.0, &#39;min_depth&#39;: 10, &#39;min_genotype_quality&#39;: 20, &#39;ab_min&#39;: 0.25, &#39;ab_max&#39;: 0.75, &#39;required_metrics&#39;: [&#39;DP&#39;, &#39;GQ&#39;], &#39;require_qual&#39;: True, &#39;missing_filter_is_unknown&#39;: True}</code></td></tr></table>
+  <table><tr><th style="width:240px">genome_build</th><td class="small"><code>GRCh38</code></td></tr><tr><th style="width:240px">reference_fasta</th><td class="small"><code>https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa</code></td></tr><tr><th style="width:240px">input_vcf</th><td class="small"><code>NA12878_1kgp_raw_pgx.vcf.gz</code></td></tr><tr><th style="width:240px">run_id</th><td class="small"><code>20261223T175423Z-0f9349</code></td></tr><tr><th style="width:240px">callable_bed</th><td class="small"><code>none</code></td></tr><tr><th style="width:240px">pharmcat_knowledge</th><td class="small"><code>v3.4.0 (41f21b7188)</code></td></tr><tr><th style="width:240px">pharmcat_data_version</th><td class="small"><code>2026-07-13-11-40</code></td></tr><tr><th style="width:240px">pharmcat_jar</th><td class="small"><code>3.4.0</code></td></tr><tr><th style="width:240px">ensembl_release</th><td class="small"><code>[116]</code></td></tr><tr><th style="width:240px">bcftools</th><td class="small"><code>1.24 (pysam)+htslib-1.24</code></td></tr><tr><th style="width:240px">qc_config</th><td class="small"><code>{&#39;profile&#39;: &#39;default&#39;, &#39;require_pass_filter&#39;: True, &#39;min_qual&#39;: 30.0, &#39;min_depth&#39;: 10, &#39;min_genotype_quality&#39;: 20, &#39;ab_min&#39;: 0.25, &#39;ab_max&#39;: 0.75, &#39;required_metrics&#39;: [&#39;DP&#39;, &#39;GQ&#39;], &#39;require_qual&#39;: True, &#39;missing_filter_is_unknown&#39;: True}</code></td></tr></table>
   <footer>Generated by PGx Intelligence. Allele definitions, phenotypes and guideline text: PharmCAT / ClinPGx (PharmGKB, CPIC, PharmVar). Annotation: Ensembl VEP.</footer>
 </main>
 </body>
