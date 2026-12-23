@@ -24,6 +24,7 @@ from __future__ import annotations
 import itertools
 import re
 from collections import Counter
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -34,6 +35,7 @@ IUPAC = {"R": "AG", "Y": "CT", "S": "CG", "W": "AT", "K": "GT", "M": "AC",
 MAX_HETS = 14
 MAX_MISSING_FRACTION = 0.5   # stricter than PharmCAT on purpose: no call when most positions are unknown
 MAX_PAIRS = 200_000          # compatible diplotypes evaluated exhaustively before the search is truncated
+MAX_PROBES = 90              # (position, genotype) re-runs allowed when listing what would resolve a result
 
 
 class Diplotype(BaseModel):
@@ -53,13 +55,18 @@ class ResolvingPosition(BaseModel):
 
     Listed only when observing it would rule out at least one outcome (phenotype, activity score,
     CPIC key): a position that separates two diplotypes with the same phenotype resolves nothing
-    the reader acts on. `outcomes_by_genotype` maps each genotype the compatible diplotypes require
-    there to the outcomes that would remain.
+    the reader acts on. `outcomes_by_genotype` maps each concrete genotype that could be seen there
+    to the outcomes that would remain, obtained by re-running the matcher with that genotype
+    supplied - so the table cannot claim an outcome the matcher would not.
     """
     position: int
     rsid: str | None
     source: str                                   # current evidence: MISSING, FAILED_QC, AMBIGUOUS...
     outcomes_by_genotype: dict[str, list[str]]
+    resolves_fully: bool = False                  # some genotype leaves exactly one outcome
+
+
+HypotheticalStatus = Literal["resolved", "no_match", "incomplete"]
 
 
 class NoCallDetail(BaseModel):
@@ -75,6 +82,9 @@ class NoCallDetail(BaseModel):
     missing_by_source: dict[str, int]             # MISSING, FAILED_QC, AMBIGUOUS, ...
     hypothetical_diplotype: str | None = None     # " or "-joined when several tie
     hypothetical_phenotype: str | None = None     # only when every tied candidate agrees
+    # resolved: a diplotype was found. no_match: the search finished and nothing known fits.
+    # incomplete: the search could not be finished (a computational limit), so nothing is implied.
+    hypothetical_status: HypotheticalStatus = "no_match"
 
 
 class GeneResult(BaseModel):
@@ -100,6 +110,7 @@ class GeneResult(BaseModel):
     compatible_diplotypes: int = 0                                  # all, before ranking
     competing_outcomes: list[str] = Field(default_factory=list)     # compatible, different outcome
     competing_keys: list[str | None] = Field(default_factory=list)  # CPIC keys of those outcomes
+    compatible_outcomes: list[str] = Field(default_factory=list)    # every compatible outcome, preferred included
     candidates_truncated: bool = False                              # compatible set is incomplete
     resolving_positions: list[ResolvingPosition] = Field(default_factory=list)
     no_call_detail: NoCallDetail | None = None                      # set only for a policy no-call
@@ -197,26 +208,66 @@ def _label(outcome: tuple[str | None, str | None, str | None]) -> str:
     return (ph or "no CPIC phenotype") + (f" (AS {act})" if act else "")
 
 
-def _resolving_positions(defn: GeneDefinition, compatible: dict[tuple[str, str], int],
-                         requires: dict[tuple[str, str], set[tuple[str, ...]]], missing: list[int],
-                         sources: dict[int, tuple[str, str | None]]) -> list[ResolvingPosition]:
-    """Missing positions whose genotype would rule out at least one compatible outcome."""
-    outcome_of = {pair: defn.outcome(*pair) for pair in compatible}
-    everything = set(outcome_of.values())
-    if len(everything) < 2:
-        return []
+def _concrete_alleles(defn: GeneDefinition, position: int) -> list[str]:
+    """Every concrete base or sequence that could be seen at a position.
+
+    The definitions are not literal: an expectation may be an IUPAC ambiguity code (CYP2C19 *2
+    carries `R` at rs58973490) or alternative sequences joined by " or " (NUDT15 *3). Both are
+    expanded here with the same meaning `allele_matches` gives them, so the genotypes offered to
+    the reader are ones a VCF could actually report.
+    """
+    found = {defn.ref[position]} if position in defn.ref else set()
+    for expected in defn.expected.values():
+        value = expected.get(position)
+        if value is None:
+            continue
+        for option in (o.strip() for o in value.split(" or ")):
+            if len(option) == 1 and option in IUPAC:
+                found.update(IUPAC[option])
+            else:
+                found.add(option)
+    return sorted(found)
+
+
+def _with_genotype(targets: GeneTargets, position: int, genotype: tuple[str, str]) -> GeneTargets:
+    calls = [c.model_copy(update={"source": "OBSERVED", "alleles": list(genotype), "phased": False,
+                                 "phase_set": None, "alts": sorted(set(genotype) - {c.ref})})
+             if c.position == position else c for c in targets.calls]
+    return targets.model_copy(update={"calls": calls})
+
+
+def _resolving_positions(defn: GeneDefinition, targets: GeneTargets, res: GeneResult,
+                         max_missing_fraction: float) -> tuple[list[ResolvingPosition], list[str]]:
+    """Uncalled positions whose genotype would rule out at least one compatible outcome.
+
+    Each candidate genotype is evaluated by re-running the matcher with that position supplied,
+    rather than by reasoning about the definitions separately. That costs one match per genotype
+    and makes the table agree with the matcher by construction: it cannot offer a genotype the
+    matcher would read differently, nor omit an outcome the matcher would still find compatible.
+    """
+    baseline = set(res.compatible_outcomes)
+    if len(baseline) < 2:
+        return [], []
+    options = {p: _concrete_alleles(defn, p) for p in res.missing_positions}
+    probes = sum(len(a) * (len(a) + 1) // 2 for a in options.values())
+    if probes > MAX_PROBES:
+        return [], [f"Positions that would resolve this could not be listed: {probes} genotype "
+                    f"combinations to evaluate, above the limit of {MAX_PROBES}"]
+    sources = {c.position: (c.source, c.rsid) for c in targets.calls}
     found = []
-    for i, position in enumerate(missing):
-        left: dict[str, set] = {}
-        for pair, needs in requires.items():
-            for need in needs:
-                left.setdefault(need[i], set()).add(outcome_of[pair])
-        if any(outcomes < everything for outcomes in left.values()):
+    for position, alleles in options.items():
+        remaining = {}
+        for genotype in itertools.combinations_with_replacement(alleles, 2):
+            probe = match_gene(defn, _with_genotype(targets, position, genotype),
+                               max_missing_fraction, _inner=True)
+            remaining["/".join(genotype)] = probe.compatible_outcomes or ["no known diplotype fits"]
+        if any(set(o) < baseline for o in remaining.values()):
             source, rsid = sources.get(position, ("MISSING", None))
             found.append(ResolvingPosition(
-                position=position, rsid=rsid, source=source,
-                outcomes_by_genotype={g: sorted(_label(o) for o in oc) for g, oc in sorted(left.items())}))
-    return found
+                position=position, rsid=rsid, source=source, outcomes_by_genotype=remaining,
+                resolves_fully=any(len(o) == 1 and o != ["no known diplotype fits"]
+                                   for o in remaining.values())))
+    return found, []
 
 
 def _sort_pair(defn: GeneDefinition, a: str, b: str) -> tuple[str, str]:
@@ -224,22 +275,27 @@ def _sort_pair(defn: GeneDefinition, a: str, b: str) -> tuple[str, str]:
     return first, second
 
 
-def _assume_reference(defn: GeneDefinition, targets: GeneTargets) -> tuple[str | None, str | None]:
-    """(diplotype, phenotype) with every uncalled position read as homozygous reference."""
+def _assume_reference(defn: GeneDefinition,
+                      targets: GeneTargets) -> tuple[str | None, str | None, HypotheticalStatus]:
+    """(diplotype, phenotype, status) with every uncalled position read as homozygous reference."""
     calls = [c if c.source in CALLED else
              c.model_copy(update={"source": "INFERRED_REF", "alleles": [c.ref, c.ref],
                                   "phased": False, "phase_set": None})
              for c in targets.calls]
     r = match_gene(defn, targets.model_copy(update={"calls": calls}), max_missing_fraction=1.0,
-                   _hypothetical=True)
+                   _inner=True)
     if not r.diplotypes:
-        return None, None
+        # "no known diplotype fits" and "the search could not be finished" are different claims
+        incomplete = any("too large" in m or "could not be listed" in m for m in r.messages)
+        status: Literal["no_match", "incomplete"] = "incomplete" if incomplete else "no_match"
+        return None, None, status
     phenotypes = {d.phenotype for d in r.diplotypes}
-    return " or ".join(d.name for d in r.diplotypes), phenotypes.pop() if len(phenotypes) == 1 else None
+    return (" or ".join(d.name for d in r.diplotypes),
+            phenotypes.pop() if len(phenotypes) == 1 else None, "resolved")
 
 
 def match_gene(defn: GeneDefinition, targets: GeneTargets,
-               max_missing_fraction: float = MAX_MISSING_FRACTION, *, _hypothetical: bool = False) -> GeneResult:
+               max_missing_fraction: float = MAX_MISSING_FRACTION, *, _inner: bool = False) -> GeneResult:
     res = GeneResult(gene=defn.gene, status="NO_CALL")
     genotype: dict[int, list[str] | None] = {}
     block_of: dict[int, str] = {}
@@ -259,13 +315,14 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
     if len(res.missing_positions) > max_missing_fraction * len(defn.positions):
         res.messages.append(f"{len(res.missing_positions)}/{len(defn.positions)} positions "
                             "missing - too little data to call this gene")
-        if not _hypothetical:                    # the recursion below cannot nest
+        if not _inner:                           # the recursion below cannot nest
             uncalled = [c.source for c in targets.calls if c.source not in CALLED]
-            diplotype, phenotype = _assume_reference(defn, targets)
+            diplotype, phenotype, status = _assume_reference(defn, targets)
             res.no_call_detail = NoCallDetail(
                 missing=len(res.missing_positions), total=len(defn.positions),
                 threshold=max_missing_fraction, missing_by_source=dict(sorted(Counter(uncalled).items())),
-                hypothetical_diplotype=diplotype, hypothetical_phenotype=phenotype)
+                hypothetical_diplotype=diplotype, hypothetical_phenotype=phenotype,
+                hypothetical_status=status)
         return res
     if len(blocks) > MAX_HETS:
         res.messages.append(f"{len(blocks)} independent phase blocks - phasing search too large")
@@ -273,10 +330,6 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
 
     candidates: dict[tuple[str, str], int] = {}          # ranked: best allele per haplotype
     compatible: dict[tuple[str, str], int] = {}          # every allele pair consistent with the data
-    # what each compatible pair requires at the missing positions, from the ORIGINAL allele names,
-    # so that collapsing sub-alleles (*45.002 -> *45) cannot blur a requirement
-    missing_order = list(res.missing_positions)
-    requires: dict[tuple[str, str], set[tuple[str, ...]]] = {}
     truncated = False
     flips = [()] if not blocks else [(0,) + rest for rest in itertools.product((0, 1), repeat=len(blocks) - 1)]
     for flip in flips:
@@ -300,10 +353,6 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
             pair = _sort_pair(defn, defn.suballeles.get(a, a), defn.suballeles.get(b, b))
             if not truncated:
                 compatible[pair] = max(compatible.get(pair, 0), s1 + s2)
-                if missing_order:
-                    ea, eb = defn.expected.get(a, {}), defn.expected.get(b, {})
-                    requires.setdefault(pair, set()).add(tuple(
-                        "/".join(sorted((ea.get(p, "?"), eb.get(p, "?")))) for p in missing_order))
             if s1 == top1 and s2 == top2:
                 candidates[pair] = max(candidates.get(pair, 0), s1 + s2)
 
@@ -351,13 +400,14 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
             competing[oc] = f"{a}/{b} -> {_label(oc)}"
     res.competing_outcomes = list(competing.values())
     res.competing_keys = [key for _, _, key in competing]
+    res.compatible_outcomes = sorted({_label(defn.outcome(a, b)) for a, b in compatible})
     res.candidates_truncated = truncated
     if truncated:
         res.messages.append("Positions that would resolve this could not be listed: too many compatible "
                             "diplotypes to evaluate exhaustively")
-    else:
-        sources = {c.position: (c.source, c.rsid) for c in targets.calls}
-        res.resolving_positions = _resolving_positions(defn, compatible, requires, missing_order, sources)
+    elif not _inner:
+        res.resolving_positions, note = _resolving_positions(defn, targets, res, max_missing_fraction)
+        res.messages.extend(note)
 
     res.diplotype_resolution = "UNIQUE" if len(res.diplotypes) == 1 else "MULTIPLE"
     if not known:

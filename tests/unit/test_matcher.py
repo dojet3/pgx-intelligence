@@ -157,8 +157,10 @@ def test_missing_position_that_separates_outcomes_is_listed():
     assert [p.position for p in r.resolving_positions] == [300]
     pos = r.resolving_positions[0]
     assert pos.source == "MISSING"
-    assert pos.outcomes_by_genotype == {"G/G": ["Intermediate Metabolizer"],
-                                        "C/G": ["no CPIC phenotype"]}
+    assert pos.outcomes_by_genotype == {"C/C": ["no known diplotype fits"],
+                                        "C/G": ["no CPIC phenotype"],
+                                        "G/G": ["Intermediate Metabolizer"]}
+    assert pos.resolves_fully
 
 
 def test_missing_position_that_separates_only_same_outcome_diplotypes_is_not_listed():
@@ -222,7 +224,8 @@ def test_cli_summary_lines_for_an_open_and_a_declined_gene():
     open_gene = match_gene(DEFN, _targets("AT", "CC", None), max_missing_fraction=0.5)
     declined = match_gene(DEFN, _targets("AT", None, None), max_missing_fraction=0.5)
     assert uncertainty_lines(open_gene) == [
-        "would resolve: 300 (MISSING) - C/G no CPIC phenotype; G/G Intermediate Metabolizer"]
+        "would resolve: 300 (MISSING) - C/C no known diplotype fits; C/G no CPIC phenotype; "
+        "G/G Intermediate Metabolizer"]
     assert uncertainty_lines(declined) == [
         "no call by policy: 2/3 positions uncalled, limit 50%; "
         "if assumed reference: *1/*2 (hypothetical, not a result)"]
