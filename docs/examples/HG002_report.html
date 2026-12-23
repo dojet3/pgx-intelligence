@@ -42,7 +42,7 @@
 <body>
 <header>
   <h1>PGx Intelligence - pharmacogenomic research report</h1>
-  <p>Sample <b>HG002</b> &middot; GRCh38 &middot; generated 2026-12-23T20:01:10+00:00 &middot; pipeline v0.1.0</p>
+  <p>Sample <b>HG002</b> &middot; GRCh38 &middot; generated 2026-12-23T22:08:32+00:00 &middot; pipeline v0.1.0</p>
 </header>
 <main>
   <div class="banner">RESEARCH USE ONLY - this report is not clinically validated and must not be used to make treatment decisions.</div>
@@ -224,18 +224,18 @@
     </div>
     
     <div class="resolve small">
-      <b>What would resolve this:</b> genotyping 1 position that is currently uncalled. Each row is what the matcher returns when that genotype is supplied; a row with more than one result narrows the question without settling it.
+      <b>What would resolve this:</b> genotyping 1 position that is currently uncalled. Each row is what the matcher returns when that genotype is supplied: a single result settles the question, more than one narrows it, and "may settle it" means at least one genotype here would settle it &mdash; not that every genotype would.
       <table style="margin-top:6px">
         <tr><th>Position</th><th>rsID</th><th>Current evidence</th><th></th><th>If the genotype is</th><th>The result would be</th></tr>
         
-        <tr><td rowspan="3">21222355</td><td rowspan="3">rs71581941</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">settles it</td>
-            <td><code>C/C</code></td><td>Normal Function</td></tr>
+        <tr><td rowspan="3">21222355</td><td rowspan="3">rs71581941</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">may settle it</td>
+            <td><code>C/C</code></td><td>Normal Function <span class="muted">(settled)</span></td></tr>
         
         <tr>
-            <td><code>C/T</code></td><td>Decreased Function</td></tr>
+            <td><code>C/T</code></td><td>Decreased Function <span class="muted">(settled)</span></td></tr>
         
         <tr>
-            <td><code>T/T</code></td><td>Poor Function</td></tr>
+            <td><code>T/T</code></td><td>Poor Function <span class="muted">(settled)</span></td></tr>
         
       </table>
     </div>
@@ -574,7 +574,7 @@
   <ul><li>Research use only. Not clinically validated; must not be used for treatment decisions.</li><li>CYP2D6 is not analysed: its structural variants, copy-number changes and CYP2D7 hybrids cannot be called from a SNV/indel VCF.</li><li>Only star alleles in the PharmVar/CPIC definitions (via PharmCAT) can be identified; novel alleles appear as no-call or ambiguous.</li><li>Guidance that also depends on genes outside this panel (e.g. CYP2D6, CYP4F2, HLA-B, ABCG2, CYP2B6) is evaluated with those genes as &#39;No Result&#39;, as CPIC specifies.</li><li>Input is a variant-only VCF: reference genotypes at absent positions were inferred only where a callable-region BED was supplied.</li><li>Genotypes are unphased: when several heterozygous variants occur in a gene, the reported diplotype is the highest-scoring phasing.</li></ul>
 
   <h2>Provenance</h2>
-  <table><tr><th style="width:240px">genome_build</th><td class="small"><code>GRCh38</code></td></tr><tr><th style="width:240px">reference_fasta</th><td class="small"><code>https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa</code></td></tr><tr><th style="width:240px">input_vcf</th><td class="small"><code>HG002_giab_pgx.vcf.gz</code></td></tr><tr><th style="width:240px">run_id</th><td class="small"><code>20261223T200000Z-fe33f3</code></td></tr><tr><th style="width:240px">callable_bed</th><td class="small"><code>HG002_GRCh38_v4.2.1_benchmark.bed</code></td></tr><tr><th style="width:240px">pharmcat_knowledge</th><td class="small"><code>v3.4.0 (41f21b7188)</code></td></tr><tr><th style="width:240px">pharmcat_data_version</th><td class="small"><code>2026-07-13-11-40</code></td></tr><tr><th style="width:240px">pharmcat_jar</th><td class="small"><code>3.4.0</code></td></tr><tr><th style="width:240px">ensembl_release</th><td class="small"><code>[116]</code></td></tr><tr><th style="width:240px">bcftools</th><td class="small"><code>1.24 (pysam)+htslib-1.24</code></td></tr><tr><th style="width:240px">qc_config</th><td class="small"><code>{&#39;profile&#39;: &#39;truth_set&#39;, &#39;require_pass_filter&#39;: True, &#39;min_qual&#39;: 30.0, &#39;min_depth&#39;: 10, &#39;min_genotype_quality&#39;: 20, &#39;ab_min&#39;: 0.25, &#39;ab_max&#39;: 0.75, &#39;required_metrics&#39;: [], &#39;require_qual&#39;: False, &#39;missing_filter_is_unknown&#39;: False}</code></td></tr></table>
+  <table><tr><th style="width:240px">genome_build</th><td class="small"><code>GRCh38</code></td></tr><tr><th style="width:240px">reference_fasta</th><td class="small"><code>https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa</code></td></tr><tr><th style="width:240px">input_vcf</th><td class="small"><code>HG002_giab_pgx.vcf.gz</code></td></tr><tr><th style="width:240px">run_id</th><td class="small"><code>20261223T220708Z-94122f</code></td></tr><tr><th style="width:240px">callable_bed</th><td class="small"><code>HG002_GRCh38_v4.2.1_benchmark.bed</code></td></tr><tr><th style="width:240px">pharmcat_knowledge</th><td class="small"><code>v3.4.0 (41f21b7188)</code></td></tr><tr><th style="width:240px">pharmcat_data_version</th><td class="small"><code>2026-07-13-11-40</code></td></tr><tr><th style="width:240px">pharmcat_jar</th><td class="small"><code>3.4.0</code></td></tr><tr><th style="width:240px">ensembl_release</th><td class="small"><code>[116]</code></td></tr><tr><th style="width:240px">bcftools</th><td class="small"><code>1.24 (pysam)+htslib-1.24</code></td></tr><tr><th style="width:240px">qc_config</th><td class="small"><code>{&#39;profile&#39;: &#39;truth_set&#39;, &#39;require_pass_filter&#39;: True, &#39;min_qual&#39;: 30.0, &#39;min_depth&#39;: 10, &#39;min_genotype_quality&#39;: 20, &#39;ab_min&#39;: 0.25, &#39;ab_max&#39;: 0.75, &#39;required_metrics&#39;: [], &#39;require_qual&#39;: False, &#39;missing_filter_is_unknown&#39;: False}</code></td></tr></table>
   <footer>Generated by PGx Intelligence. Allele definitions, phenotypes and guideline text: PharmCAT / ClinPGx (PharmGKB, CPIC, PharmVar). Annotation: Ensembl VEP.</footer>
 </main>
 </body>
