@@ -27,7 +27,7 @@ from collections import Counter
 
 from pydantic import BaseModel, Field
 
-from ..targets import CALLED, GeneTargets, PositionCall
+from ..targets import CALLED, GeneTargets
 
 IUPAC = {"R": "AG", "Y": "CT", "S": "CG", "W": "AT", "K": "GT", "M": "AC",
          "B": "CGT", "D": "AGT", "H": "ACT", "V": "ACG", "N": "ACGT"}
@@ -227,8 +227,8 @@ def _sort_pair(defn: GeneDefinition, a: str, b: str) -> tuple[str, str]:
 def _assume_reference(defn: GeneDefinition, targets: GeneTargets) -> tuple[str | None, str | None]:
     """(diplotype, phenotype) with every uncalled position read as homozygous reference."""
     calls = [c if c.source in CALLED else
-             PositionCall(**{**c.model_dump(), "source": "INFERRED_REF", "alleles": [c.ref, c.ref],
-                             "phased": False, "phase_set": None})
+             c.model_copy(update={"source": "INFERRED_REF", "alleles": [c.ref, c.ref],
+                                  "phased": False, "phase_set": None})
              for c in targets.calls]
     r = match_gene(defn, targets.model_copy(update={"calls": calls}), max_missing_fraction=1.0,
                    _hypothetical=True)
