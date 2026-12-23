@@ -42,7 +42,7 @@
 <body>
 <header>
   <h1>PGx Intelligence - pharmacogenomic research report</h1>
-  <p>Sample <b>NA19240</b> &middot; GRCh38 &middot; generated 2026-12-23T17:55:13+00:00 &middot; pipeline v0.1.0</p>
+  <p>Sample <b>NA19240</b> &middot; GRCh38 &middot; generated 2026-12-23T20:04:30+00:00 &middot; pipeline v0.1.0</p>
 </header>
 <main>
   <div class="banner">RESEARCH USE ONLY - this report is not clinically validated and must not be used to make treatment decisions.</div>
@@ -150,99 +150,144 @@
     </div>
     
     <div class="resolve small">
-      <b>What would resolve this:</b> genotyping 15 positions that are currently uncalled. Each genotype below leaves only the results listed beside it.
+      <b>What would resolve this:</b> genotyping 15 positions that are currently uncalled. Each row is what the matcher returns when that genotype is supplied; a row with more than one result narrows the question without settling it.
       <table style="margin-top:6px">
-        <tr><th>Position</th><th>rsID</th><th>Current evidence</th><th>If the genotype is</th><th>The result would be</th></tr>
+        <tr><th>Position</th><th>rsID</th><th>Current evidence</th><th></th><th>If the genotype is</th><th>The result would be</th></tr>
         
-        <tr><td rowspan="2">94762755</td><td rowspan="2">rs55752064</td><td rowspan="2">MISSING</td>
+        <tr><td rowspan="3">94762755</td><td rowspan="3">rs55752064</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">settles it</td>
+            <td><code>C/C</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr>
             <td><code>C/T</code></td><td>Indeterminate</td></tr>
         
         <tr>
             <td><code>T/T</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Intermediate Metabolizer or Rapid Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
         
-        <tr><td rowspan="2">94762788</td><td rowspan="2">rs1564656981</td><td rowspan="2">MISSING</td>
+        <tr><td rowspan="3">94762788</td><td rowspan="3">rs1564656981</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">settles it</td>
             <td><code>A/A</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Intermediate Metabolizer or Rapid Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
         
         <tr>
             <td><code>A/T</code></td><td>Indeterminate</td></tr>
         
-        <tr><td rowspan="2">94762856</td><td rowspan="2">rs1564657013</td><td rowspan="2">MISSING</td>
+        <tr>
+            <td><code>T/T</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr><td rowspan="3">94762856</td><td rowspan="3">rs1564657013</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">settles it</td>
             <td><code>A/A</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Intermediate Metabolizer or Rapid Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
         
         <tr>
             <td><code>A/G</code></td><td>Likely Intermediate Metabolizer</td></tr>
         
-        <tr><td rowspan="2">94775121</td><td rowspan="2">rs1564660997</td><td rowspan="2">MISSING</td>
+        <tr>
+            <td><code>G/G</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr><td rowspan="3">94775121</td><td rowspan="3">rs1564660997</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">settles it</td>
             <td><code>C/C</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Intermediate Metabolizer or Rapid Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
         
         <tr>
             <td><code>C/T</code></td><td>Indeterminate</td></tr>
         
-        <tr><td rowspan="2">94775160</td><td rowspan="2">rs118203756</td><td rowspan="2">MISSING</td>
+        <tr>
+            <td><code>T/T</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr><td rowspan="3">94775160</td><td rowspan="3">rs118203756</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">settles it</td>
+            <td><code>C/C</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr>
             <td><code>C/G</code></td><td>Indeterminate</td></tr>
         
         <tr>
             <td><code>G/G</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Intermediate Metabolizer or Rapid Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
         
-        <tr><td rowspan="2">94775185</td><td rowspan="2">rs1288601658</td><td rowspan="2">MISSING</td>
+        <tr><td rowspan="3">94775185</td><td rowspan="3">rs1288601658</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">settles it</td>
             <td><code>A/A</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Intermediate Metabolizer or Rapid Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
         
         <tr>
             <td><code>A/G</code></td><td>Indeterminate</td></tr>
         
-        <tr><td rowspan="2">94775453</td><td rowspan="2">rs72552267</td><td rowspan="2">MISSING</td>
+        <tr>
+            <td><code>G/G</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr><td rowspan="3">94775453</td><td rowspan="3">rs72552267</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">settles it</td>
+            <td><code>A/A</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr>
             <td><code>A/G</code></td><td>Intermediate Metabolizer</td></tr>
         
         <tr>
             <td><code>G/G</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Intermediate Metabolizer or Rapid Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
         
-        <tr><td rowspan="2">94780544</td><td rowspan="2">rs57700608</td><td rowspan="2">MISSING</td>
+        <tr><td rowspan="3">94780544</td><td rowspan="3">rs57700608</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">settles it</td>
             <td><code>A/A</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Intermediate Metabolizer or Rapid Metabolizer <span class="muted">(still open)</span></td></tr>
         
         <tr>
             <td><code>A/G</code></td><td>no CPIC phenotype</td></tr>
         
-        <tr><td rowspan="2">94780579</td><td rowspan="2">rs370803989</td><td rowspan="2">MISSING</td>
+        <tr>
+            <td><code>G/G</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr><td rowspan="3">94780579</td><td rowspan="3">rs370803989</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">settles it</td>
+            <td><code>A/A</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr>
             <td><code>A/G</code></td><td>Indeterminate</td></tr>
         
         <tr>
             <td><code>G/G</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Intermediate Metabolizer or Rapid Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
         
-        <tr><td rowspan="2">94781944</td><td rowspan="2">rs375781227</td><td rowspan="2">MISSING</td>
+        <tr><td rowspan="3">94781944</td><td rowspan="3">rs375781227</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">settles it</td>
+            <td><code>A/A</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr>
             <td><code>A/G</code></td><td>Likely Intermediate Metabolizer</td></tr>
         
         <tr>
             <td><code>G/G</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Intermediate Metabolizer or Rapid Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
         
-        <tr><td rowspan="2">94781999</td><td rowspan="2">rs72558186</td><td rowspan="2">MISSING</td>
+        <tr><td rowspan="3">94781999</td><td rowspan="3">rs72558186</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">settles it</td>
+            <td><code>A/A</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr>
             <td><code>A/T</code></td><td>Intermediate Metabolizer</td></tr>
         
         <tr>
             <td><code>T/T</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Intermediate Metabolizer or Rapid Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
         
-        <tr><td rowspan="2">94842861</td><td rowspan="2">rs138142612</td><td rowspan="2">MISSING</td>
+        <tr><td rowspan="3">94842861</td><td rowspan="3">rs138142612</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">settles it</td>
+            <td><code>A/A</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr>
             <td><code>A/G</code></td><td>Rapid Metabolizer</td></tr>
         
         <tr>
             <td><code>G/G</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Intermediate Metabolizer or Rapid Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
         
-        <tr><td rowspan="2">94852738</td><td rowspan="2">rs56337013</td><td rowspan="2">MISSING</td>
+        <tr><td rowspan="3">94852738</td><td rowspan="3">rs56337013</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">settles it</td>
             <td><code>C/C</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Intermediate Metabolizer or Rapid Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
         
         <tr>
             <td><code>C/T</code></td><td>Intermediate Metabolizer</td></tr>
         
-        <tr><td rowspan="2">94852785</td><td rowspan="2">rs118203759</td><td rowspan="2">MISSING</td>
+        <tr>
+            <td><code>T/T</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr><td rowspan="3">94852785</td><td rowspan="3">rs118203759</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">settles it</td>
             <td><code>C/C</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Intermediate Metabolizer or Rapid Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
         
         <tr>
             <td><code>C/G</code></td><td>Likely Intermediate Metabolizer</td></tr>
         
-        <tr><td rowspan="2">94852914</td><td rowspan="2">rs55640102</td><td rowspan="2">MISSING</td>
+        <tr>
+            <td><code>G/G</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr><td rowspan="3">94852914</td><td rowspan="3">rs55640102</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">settles it</td>
             <td><code>A/A</code></td><td>Indeterminate or Intermediate Metabolizer or Likely Intermediate Metabolizer or Rapid Metabolizer or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
         
         <tr>
             <td><code>A/C</code></td><td>Indeterminate</td></tr>
+        
+        <tr>
+            <td><code>C/C</code></td><td>no known diplotype fits</td></tr>
         
       </table>
     </div>
@@ -284,7 +329,9 @@
       <b>Why there is no call:</b> 60 of 88 defining positions are uncalled
       (MISSING 60),
       above the limit of 50%. This is a policy, not a lack of sequencing: the pipeline does not read a position the VCF does not report as a reference genotype.
-      To resolve it, supply evidence for those positions &mdash; a callable-regions BED (<code>pgx callable</code>, then <code>analyze -b</code>) or a gVCF.
+      <div style="margin-top:6px"><b>What would resolve it</b>, by the evidence actually missing:
+        <ul style="margin:4px 0"><li>no record at all: supply a callable-regions BED (pgx callable, then analyze -b) or a gVCF, so a position the reads cover becomes evidence instead of a gap</li></ul>
+        Raising <code>--max-missing</code> would also produce a call, but it would rest on an assumption the data does not support.</div>
       <div class="hypothetical"><b>Hypothetical &mdash; not a result.</b>
         If every uncalled position were reference, the call would be <code>*1/*1</code> (Normal Metabolizer). It is shown for context only and is not used for any drug guidance.
         
@@ -327,11 +374,11 @@
     </div>
     
     <div class="resolve small">
-      <b>What would resolve this:</b> genotyping 2 positions that are currently uncalled. Each genotype below leaves only the results listed beside it.
+      <b>What would resolve this:</b> genotyping 2 positions that are currently uncalled. Each row is what the matcher returns when that genotype is supplied; a row with more than one result narrows the question without settling it.
       <table style="margin-top:6px">
-        <tr><th>Position</th><th>rsID</th><th>Current evidence</th><th>If the genotype is</th><th>The result would be</th></tr>
+        <tr><th>Position</th><th>rsID</th><th>Current evidence</th><th></th><th>If the genotype is</th><th>The result would be</th></tr>
         
-        <tr><td rowspan="3">21178612</td><td rowspan="3">rs141467543</td><td rowspan="3">MISSING</td>
+        <tr><td rowspan="3">21178612</td><td rowspan="3">rs141467543</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">settles it</td>
             <td><code>A/A</code></td><td>Normal Function or no CPIC phenotype <span class="muted">(still open)</span></td></tr>
         
         <tr>
@@ -340,7 +387,7 @@
         <tr>
             <td><code>G/G</code></td><td>Indeterminate</td></tr>
         
-        <tr><td rowspan="3">21200673</td><td rowspan="3">rs756393362</td><td rowspan="3">MISSING</td>
+        <tr><td rowspan="3">21200673</td><td rowspan="3">rs756393362</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">settles it</td>
             <td><code>A/A</code></td><td>no CPIC phenotype</td></tr>
         
         <tr>
@@ -389,7 +436,9 @@
       <b>Why there is no call:</b> 33 of 45 defining positions are uncalled
       (MISSING 33),
       above the limit of 50%. This is a policy, not a lack of sequencing: the pipeline does not read a position the VCF does not report as a reference genotype.
-      To resolve it, supply evidence for those positions &mdash; a callable-regions BED (<code>pgx callable</code>, then <code>analyze -b</code>) or a gVCF.
+      <div style="margin-top:6px"><b>What would resolve it</b>, by the evidence actually missing:
+        <ul style="margin:4px 0"><li>no record at all: supply a callable-regions BED (pgx callable, then analyze -b) or a gVCF, so a position the reads cover becomes evidence instead of a gap</li></ul>
+        Raising <code>--max-missing</code> would also produce a call, but it would rest on an assumption the data does not support.</div>
       <div class="hypothetical"><b>Hypothetical &mdash; not a result.</b>
         If every uncalled position were reference, the call would be <code>*1/*1</code> (Normal Metabolizer). It is shown for context only and is not used for any drug guidance.
         
@@ -418,7 +467,9 @@
       <b>Why there is no call:</b> 14 of 20 defining positions are uncalled
       (FAILED_QC 2, MISSING 12),
       above the limit of 50%. This is a policy, not a lack of sequencing: the pipeline does not read a position the VCF does not report as a reference genotype.
-      To resolve it, supply evidence for those positions &mdash; a callable-regions BED (<code>pgx callable</code>, then <code>analyze -b</code>) or a gVCF.
+      <div style="margin-top:6px"><b>What would resolve it</b>, by the evidence actually missing:
+        <ul style="margin:4px 0"><li>a record exists but failed QC: review the QC thresholds for this run, or re-sequence - callability information will not change these</li><li>no record at all: supply a callable-regions BED (pgx callable, then analyze -b) or a gVCF, so a position the reads cover becomes evidence instead of a gap</li></ul>
+        Raising <code>--max-missing</code> would also produce a call, but it would rest on an assumption the data does not support.</div>
       <div class="hypothetical"><b>Hypothetical &mdash; not a result.</b>
         If every uncalled position were reference, the call would be <code>*1/*1</code> (Normal Metabolizer). It is shown for context only and is not used for any drug guidance.
         
@@ -454,8 +505,9 @@
           <br><span class="pill AMBIGUOUS">different advice</span>
           </td>
         <td class="small">Avoid tertiary amine use due to potential for sub-optimal response. Consider alternative drug not metabolized by CYP2C19. TCAs without major CYP2C19 metabolism include the secondary amines nortriptyline and desipramine. If a tertiary amine is warranted, utilize therapeutic drug monitoring to guide dose adjustments.
-          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead:</b>
-            Initiate therapy with recommended starting dose.</div></td></tr>
+          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead (one example):</b>
+            Initiate therapy with recommended starting dose. <span class="muted">(evidence: Strong)</span></div>
+          </td></tr>
     
     <tr><td><b>citalopram</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166127638">guideline</a></td>
         <td class="small">CYP2C19: Rapid Metabolizer<br></td>
@@ -463,8 +515,9 @@
           <br><span class="pill AMBIGUOUS">different advice</span>
           </td>
         <td class="small">Initiate therapy with recommended starting dose. If patient does not adequately respond to recommended maintenance dosing, consider titrating to a higher maintenance dose or switching to a clinically appropriate alternative antidepressant not predominantly metabolized by CYP2C19.
-          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead:</b>
-            Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose than normal metabolizers.</div></td></tr>
+          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead (one example):</b>
+            Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose than normal metabolizers. <span class="muted">(evidence: Moderate)</span></div>
+          </td></tr>
     
     <tr><td><b>clomipramine</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166105007">guideline</a></td>
         <td class="small">CYP2D6: No Result<br>CYP2C19: Rapid Metabolizer<br></td>
@@ -472,8 +525,9 @@
           <br><span class="pill AMBIGUOUS">different advice</span>
           </td>
         <td class="small">Avoid tertiary amine use due to potential for sub-optimal response. Consider alternative drug not metabolized by CYP2C19. TCAs without major CYP2C19 metabolism include the secondary amines nortriptyline and desipramine. If a tertiary amine is warranted, utilize therapeutic drug monitoring to guide dose adjustments.
-          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead:</b>
-            Initiate therapy with recommended starting dose.</div></td></tr>
+          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead (one example):</b>
+            Initiate therapy with recommended starting dose.</div>
+          </td></tr>
     
     <tr><td><b>clopidogrel</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104948">guideline</a></td>
         <td class="small">CYP2C19: Rapid Metabolizer<br></td>
@@ -481,8 +535,9 @@
           <br><span class="pill AMBIGUOUS">different advice</span>
           </td>
         <td class="small">If considering clopidogrel, use at standard dose (75 mg/day)
-          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead:</b>
-            Avoid standard dose (75 mg) clopidogrel if possible. Use prasugrel or ticagrelor at standard dose if no contraindication.</div></td></tr>
+          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead (one example):</b>
+            Avoid standard dose (75 mg) clopidogrel if possible. Use prasugrel or ticagrelor at standard dose if no contraindication.</div>
+          </td></tr>
     
     <tr><td><b>clopidogrel</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104948">guideline</a></td>
         <td class="small">CYP2C19: Rapid Metabolizer<br></td>
@@ -491,7 +546,8 @@
           </td>
         <td class="small">No recommendation
           <div class="alt"><b>If CYP2C19: no CPIC phenotype instead:</b>
-            CPIC gives no recommendation for that result.</div></td></tr>
+            CPIC has no recommendation that applies to that combination.</div>
+          </td></tr>
     
     <tr><td><b>clopidogrel</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104948">guideline</a></td>
         <td class="small">CYP2C19: Rapid Metabolizer<br></td>
@@ -499,8 +555,9 @@
           <br><span class="pill AMBIGUOUS">different advice</span>
           </td>
         <td class="small">No recommendation
-          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead:</b>
-            Consider an alternative P2Y12 inhibitor at standard dose if clinically indicated and no contraindication.</div></td></tr>
+          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead (one example):</b>
+            Consider an alternative P2Y12 inhibitor at standard dose if clinically indicated and no contraindication. <span class="muted">(evidence: Moderate)</span></div>
+          </td></tr>
     
     <tr><td><b>dexlansoprazole</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166219301">guideline</a></td>
         <td class="small">CYP2C19: Rapid Metabolizer<br></td>
@@ -508,8 +565,9 @@
           <br><span class="pill AMBIGUOUS">different advice</span>
           </td>
         <td class="small">Initiate standard starting daily dose. Consider increasing dose by 50-100% for the treatment of H. pylori infection and erosive esophagitis. Daily dose may be given in divided doses. Monitor for efficacy.
-          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead:</b>
-            Initiate standard starting daily dose. For chronic therapy (&gt;12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.</div></td></tr>
+          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead (one example):</b>
+            Initiate standard starting daily dose. For chronic therapy (&gt;12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.</div>
+          </td></tr>
     
     <tr><td><b>doxepin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166105000">guideline</a></td>
         <td class="small">CYP2D6: No Result<br>CYP2C19: Rapid Metabolizer<br></td>
@@ -517,8 +575,9 @@
           <br><span class="pill AMBIGUOUS">different advice</span>
           </td>
         <td class="small">Avoid tertiary amine use due to potential for sub-optimal response. Consider alternative drug not metabolized by CYP2C19. TCAs without major CYP2C19 metabolism include the secondary amines nortriptyline and desipramine. If a tertiary amine is warranted, utilize therapeutic drug monitoring to guide dose adjustments.
-          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead:</b>
-            Initiate therapy with recommended starting dose.</div></td></tr>
+          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead (one example):</b>
+            Initiate therapy with recommended starting dose.</div>
+          </td></tr>
     
     <tr><td><b>escitalopram</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166127638">guideline</a></td>
         <td class="small">CYP2C19: Rapid Metabolizer<br></td>
@@ -526,8 +585,9 @@
           <br><span class="pill AMBIGUOUS">different advice</span>
           </td>
         <td class="small">Initiate therapy with recommended starting dose. If patient does not adequately respond to recommended maintenance dosing, consider titrating to a higher maintenance dose or switching to a clinically appropriate alternative antidepressant not predominantly metabolized by CYP2C19.
-          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead:</b>
-            Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose than normal metabolizers.</div></td></tr>
+          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead (one example):</b>
+            Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose than normal metabolizers. <span class="muted">(evidence: Moderate)</span></div>
+          </td></tr>
     
     <tr><td><b>imipramine</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104999">guideline</a></td>
         <td class="small">CYP2D6: No Result<br>CYP2C19: Rapid Metabolizer<br></td>
@@ -535,8 +595,9 @@
           <br><span class="pill AMBIGUOUS">different advice</span>
           </td>
         <td class="small">Avoid tertiary amine use due to potential for sub-optimal response. Consider alternative drug not metabolized by CYP2C19. TCAs without major CYP2C19 metabolism include the secondary amines nortriptyline and desipramine. If a tertiary amine is warranted, utilize therapeutic drug monitoring to guide dose adjustments.
-          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead:</b>
-            Initiate therapy with recommended starting dose.</div></td></tr>
+          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead (one example):</b>
+            Initiate therapy with recommended starting dose.</div>
+          </td></tr>
     
     <tr><td><b>lansoprazole</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166219103">guideline</a></td>
         <td class="small">CYP2C19: Rapid Metabolizer<br></td>
@@ -544,8 +605,9 @@
           <br><span class="pill AMBIGUOUS">different advice</span>
           </td>
         <td class="small">Initiate standard starting daily dose. Consider increasing dose by 50-100% for the treatment of H. pylori infection and erosive esophagitis. Daily dose may be given in divided doses. Monitor for efficacy.
-          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead:</b>
-            Initiate standard starting daily dose. For chronic therapy (&gt;12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.</div></td></tr>
+          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead (one example):</b>
+            Initiate standard starting daily dose. For chronic therapy (&gt;12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy. <span class="muted">(evidence: Optional)</span></div>
+          </td></tr>
     
     <tr><td><b>omeprazole</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166219103">guideline</a></td>
         <td class="small">CYP2C19: Rapid Metabolizer<br></td>
@@ -553,8 +615,9 @@
           <br><span class="pill AMBIGUOUS">different advice</span>
           </td>
         <td class="small">Initiate standard starting daily dose. Consider increasing dose by 50-100% for the treatment of H. pylori infection and erosive esophagitis. Daily dose may be given in divided doses. Monitor for efficacy.
-          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead:</b>
-            Initiate standard starting daily dose. For chronic therapy (&gt;12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.</div></td></tr>
+          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead (one example):</b>
+            Initiate standard starting daily dose. For chronic therapy (&gt;12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy. <span class="muted">(evidence: Optional)</span></div>
+          </td></tr>
     
     <tr><td><b>pantoprazole</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166219103">guideline</a></td>
         <td class="small">CYP2C19: Rapid Metabolizer<br></td>
@@ -562,8 +625,9 @@
           <br><span class="pill AMBIGUOUS">different advice</span>
           </td>
         <td class="small">Initiate standard starting daily dose. Consider increasing dose by 50-100% for the treatment of H. pylori infection and erosive esophagitis. Daily dose may be given in divided doses. Monitor for efficacy.
-          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead:</b>
-            Initiate standard starting daily dose. For chronic therapy (&gt;12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.</div></td></tr>
+          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead (one example):</b>
+            Initiate standard starting daily dose. For chronic therapy (&gt;12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy. <span class="muted">(evidence: Optional)</span></div>
+          </td></tr>
     
     <tr><td><b>sertraline</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166127639">guideline</a></td>
         <td class="small">CYP2B6: No Result<br>CYP2C19: Rapid Metabolizer<br></td>
@@ -571,8 +635,9 @@
           <br><span class="pill AMBIGUOUS">different advice</span>
           </td>
         <td class="small">Initiate therapy with recommended starting dose.
-          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead:</b>
-            Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose than CYP2C19 normal metabolizers.</div></td></tr>
+          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead (one example):</b>
+            Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose than CYP2C19 normal metabolizers. <span class="muted">(evidence: Moderate)</span></div>
+          </td></tr>
     
     <tr><td><b>trimipramine</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166105001">guideline</a></td>
         <td class="small">CYP2D6: No Result<br>CYP2C19: Rapid Metabolizer<br></td>
@@ -580,8 +645,9 @@
           <br><span class="pill AMBIGUOUS">different advice</span>
           </td>
         <td class="small">Avoid tertiary amine use due to potential for sub-optimal response. Consider alternative drug not metabolized by CYP2C19. TCAs without major CYP2C19 metabolism include the secondary amines nortriptyline and desipramine. If a tertiary amine is warranted, utilize therapeutic drug monitoring to guide dose adjustments.
-          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead:</b>
-            Initiate therapy with recommended starting dose.</div></td></tr>
+          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead (one example):</b>
+            Initiate therapy with recommended starting dose.</div>
+          </td></tr>
     
     <tr><td><b>voriconazole</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166161537">guideline</a></td>
         <td class="small">CYP2C19: Rapid Metabolizer<br></td>
@@ -589,8 +655,9 @@
           <br><span class="pill AMBIGUOUS">different advice</span>
           </td>
         <td class="small">Choose an alternative agent that is not dependent on CYP2C19 metabolism as primary therapy in lieu of voriconazole. Such agents include isavuconazole, liposomal amphotericin B, and posaconazole.
-          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead:</b>
-            Initiate therapy with recommended standard of care dosing</div></td></tr>
+          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead (one example):</b>
+            Initiate therapy with recommended standard of care dosing</div>
+          </td></tr>
     
     <tr><td><b>voriconazole</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166161537">guideline</a></td>
         <td class="small">CYP2C19: Rapid Metabolizer<br></td>
@@ -598,8 +665,9 @@
           <br><span class="pill AMBIGUOUS">different advice</span>
           </td>
         <td class="small">Initiate therapy with recommended standard of care dosing. Use therapeutic drug monitoring to titrate dose to therapeutic trough concentrations.
-          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead:</b>
-            Initiate therapy with recommended standard of care dosing</div></td></tr>
+          <div class="alt"><b>If CYP2C19: Intermediate Metabolizer instead (one example):</b>
+            Initiate therapy with recommended standard of care dosing</div>
+          </td></tr>
     
     <tr><td><b>warfarin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104949">guideline</a></td>
         <td class="small">CYP2C9: No Result<br>CYP4F2: No Result<br>VKORC1: Any Result<br>rs12777823: No Result<br></td>
@@ -617,7 +685,7 @@
     <div class="card small">
       <h3>Input</h3>
       Build: <b>GRCh38</b> <span class="muted">(contig chr1 length = 248,956,422)</span><br>
-      gVCF: True &middot; indexed: False &middot; phased genotypes: 0<br>
+      gVCF: True &middot; indexed: True &middot; phased genotypes: 0<br>
       Records: 22082 &middot; variant types: {&#39;SNV&#39;: 20470, &#39;indel&#39;: 2579, &#39;MNV&#39;: 126, &#39;spanning_deletion&#39;: 455}<br>
       Normalisation: 22082 &rarr; 23630 records, 2709 from multiallelic splits, 0 realigned, 8 het-alt sites, 0 REF mismatches
     </div>
@@ -633,7 +701,7 @@
   <ul><li>Research use only. Not clinically validated; must not be used for treatment decisions.</li><li>CYP2D6 is not analysed: its structural variants, copy-number changes and CYP2D7 hybrids cannot be called from a SNV/indel VCF.</li><li>Only star alleles in the PharmVar/CPIC definitions (via PharmCAT) can be identified; novel alleles appear as no-call or ambiguous.</li><li>Guidance that also depends on genes outside this panel (e.g. CYP2D6, CYP4F2, HLA-B, ABCG2, CYP2B6) is evaluated with those genes as &#39;No Result&#39;, as CPIC specifies.</li><li>Input is a gVCF: passing reference blocks were used as evidence for reference genotypes; positions not covered by a block or variant record were inferred only where a callable-region BED was supplied.</li><li>Genotypes are unphased: when several heterozygous variants occur in a gene, the reported diplotype is the highest-scoring phasing.</li></ul>
 
   <h2>Provenance</h2>
-  <table><tr><th style="width:240px">genome_build</th><td class="small"><code>GRCh38</code></td></tr><tr><th style="width:240px">reference_fasta</th><td class="small"><code>https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa</code></td></tr><tr><th style="width:240px">input_vcf</th><td class="small"><code>NA19240_1kgp_raw_pgx.vcf.gz</code></td></tr><tr><th style="width:240px">run_id</th><td class="small"><code>20261223T175454Z-a88929</code></td></tr><tr><th style="width:240px">callable_bed</th><td class="small"><code>none</code></td></tr><tr><th style="width:240px">pharmcat_knowledge</th><td class="small"><code>v3.4.0 (41f21b7188)</code></td></tr><tr><th style="width:240px">pharmcat_data_version</th><td class="small"><code>2026-07-13-11-40</code></td></tr><tr><th style="width:240px">pharmcat_jar</th><td class="small"><code>3.4.0</code></td></tr><tr><th style="width:240px">ensembl_release</th><td class="small"><code>[116]</code></td></tr><tr><th style="width:240px">bcftools</th><td class="small"><code>1.24 (pysam)+htslib-1.24</code></td></tr><tr><th style="width:240px">qc_config</th><td class="small"><code>{&#39;profile&#39;: &#39;default&#39;, &#39;require_pass_filter&#39;: True, &#39;min_qual&#39;: 30.0, &#39;min_depth&#39;: 10, &#39;min_genotype_quality&#39;: 20, &#39;ab_min&#39;: 0.25, &#39;ab_max&#39;: 0.75, &#39;required_metrics&#39;: [&#39;DP&#39;, &#39;GQ&#39;], &#39;require_qual&#39;: True, &#39;missing_filter_is_unknown&#39;: True}</code></td></tr></table>
+  <table><tr><th style="width:240px">genome_build</th><td class="small"><code>GRCh38</code></td></tr><tr><th style="width:240px">reference_fasta</th><td class="small"><code>https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa</code></td></tr><tr><th style="width:240px">input_vcf</th><td class="small"><code>NA19240_1kgp_raw_pgx.vcf.gz</code></td></tr><tr><th style="width:240px">run_id</th><td class="small"><code>20261223T200353Z-69e0be</code></td></tr><tr><th style="width:240px">callable_bed</th><td class="small"><code>none</code></td></tr><tr><th style="width:240px">pharmcat_knowledge</th><td class="small"><code>v3.4.0 (41f21b7188)</code></td></tr><tr><th style="width:240px">pharmcat_data_version</th><td class="small"><code>2026-07-13-11-40</code></td></tr><tr><th style="width:240px">pharmcat_jar</th><td class="small"><code>3.4.0</code></td></tr><tr><th style="width:240px">ensembl_release</th><td class="small"><code>[116]</code></td></tr><tr><th style="width:240px">bcftools</th><td class="small"><code>1.24 (pysam)+htslib-1.24</code></td></tr><tr><th style="width:240px">qc_config</th><td class="small"><code>{&#39;profile&#39;: &#39;default&#39;, &#39;require_pass_filter&#39;: True, &#39;min_qual&#39;: 30.0, &#39;min_depth&#39;: 10, &#39;min_genotype_quality&#39;: 20, &#39;ab_min&#39;: 0.25, &#39;ab_max&#39;: 0.75, &#39;required_metrics&#39;: [&#39;DP&#39;, &#39;GQ&#39;], &#39;require_qual&#39;: True, &#39;missing_filter_is_unknown&#39;: True}</code></td></tr></table>
   <footer>Generated by PGx Intelligence. Allele definitions, phenotypes and guideline text: PharmCAT / ClinPGx (PharmGKB, CPIC, PharmVar). Annotation: Ensembl VEP.</footer>
 </main>
 </body>

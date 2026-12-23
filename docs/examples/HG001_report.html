@@ -42,7 +42,7 @@
 <body>
 <header>
   <h1>PGx Intelligence - pharmacogenomic research report</h1>
-  <p>Sample <b>HG001</b> &middot; GRCh38 &middot; generated 2026-12-23T17:52:48+00:00 &middot; pipeline v0.1.0</p>
+  <p>Sample <b>HG001</b> &middot; GRCh38 &middot; generated 2026-12-23T19:59:41+00:00 &middot; pipeline v0.1.0</p>
 </header>
 <main>
   <div class="banner">RESEARCH USE ONLY - this report is not clinically validated and must not be used to make treatment decisions.</div>
@@ -242,11 +242,11 @@
     </div>
     
     <div class="resolve small">
-      <b>What would resolve this:</b> genotyping 1 position that is currently uncalled. Each genotype below leaves only the results listed beside it.
+      <b>What would resolve this:</b> genotyping 1 position that is currently uncalled. Each row is what the matcher returns when that genotype is supplied; a row with more than one result narrows the question without settling it.
       <table style="margin-top:6px">
-        <tr><th>Position</th><th>rsID</th><th>Current evidence</th><th>If the genotype is</th><th>The result would be</th></tr>
+        <tr><th>Position</th><th>rsID</th><th>Current evidence</th><th></th><th>If the genotype is</th><th>The result would be</th></tr>
         
-        <tr><td rowspan="3">21222355</td><td rowspan="3">rs71581941</td><td rowspan="3">MISSING</td>
+        <tr><td rowspan="3">21222355</td><td rowspan="3">rs71581941</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">settles it</td>
             <td><code>C/C</code></td><td>Decreased Function</td></tr>
         
         <tr>
@@ -331,7 +331,8 @@
           </td>
         <td class="small">Prescribe ≤40mg as a starting dose and adjust doses of atorvastatin based on disease-specific guidelines. Prescriber should be aware of possible increased risk for myopathy especially for 40mg dose. If dose &gt;40mg needed for desired efficacy, consider combination therapy (i.e., atorvastatin plus non-statin guideline directed medical therapy) (PMID: 30423391).
           <div class="alt"><b>If SLCO1B1: Poor Function instead:</b>
-            Prescribe ≤20mg as a starting dose and adjust doses of atorvastatin based on disease-specific guidelines. If dose &gt;20mg is needed for desired efficacy, consider rosuvastatin or combination therapy (i.e., atorvastatin plus non-statin guideline directed medical therapy) (PMID: 30423391).</div></td></tr>
+            Prescribe ≤20mg as a starting dose and adjust doses of atorvastatin based on disease-specific guidelines. If dose &gt;20mg is needed for desired efficacy, consider rosuvastatin or combination therapy (i.e., atorvastatin plus non-statin guideline directed medical therapy) (PMID: 30423391).</div>
+          </td></tr>
     
     <tr><td><b>azathioprine</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104933">guideline</a></td>
         <td class="small">TPMT: Normal Metabolizer<br>NUDT15: Normal Metabolizer<br></td>
@@ -406,7 +407,8 @@
           </td>
         <td class="small">Prescribe ≤20mg per day as a starting dose and adjust doses of fluvastatin based on disease-specific guidelines. If dose &gt;20mg needed for desired efficacy, consider an alternative statin or combination therapy (i.e., fluvastatin plus non-statin guideline directed medical therapy) (PMID: 30423391).
           <div class="alt"><b>If SLCO1B1: Poor Function instead:</b>
-            Prescribe an alternative statin depending on the desired potency. (see Table 2 and Figure 1 of PMID: 35152405 for recommendations for alternative statins).</div></td></tr>
+            Prescribe an alternative statin depending on the desired potency. (see Table 2 and Figure 1 of PMID: 35152405 for recommendations for alternative statins).</div>
+          </td></tr>
     
     <tr><td><b>fosphenytoin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166122806">guideline</a></td>
         <td class="small">HLA-B: No Result<br>CYP2C9: 1.5<br></td>
@@ -451,7 +453,8 @@
           </td>
         <td class="small">Prescribe an alternative statin depending on the desired potency (see Figure 1 of PMID: 35152405 for recommendations for alternative statins). If lovastatin therapy is warranted, limit dose to ≤20mg/day.
           <div class="alt"><b>If SLCO1B1: Poor Function instead:</b>
-            Prescribe an alternative statin depending on the desired potency (see Figure 1 of PMID: 35152405 for recommendations for alternative statins).</div></td></tr>
+            Prescribe an alternative statin depending on the desired potency (see Figure 1 of PMID: 35152405 for recommendations for alternative statins).</div>
+          </td></tr>
     
     <tr><td><b>meloxicam</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166192301">guideline</a></td>
         <td class="small">CYP2C9: 1.5<br></td>
@@ -500,9 +503,10 @@
         <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -&gt; Poor Function">provisional</span>
           <br><span class="pill AMBIGUOUS">different advice</span>
           </td>
-        <td class="small">Prescribe ≤ 2mg as a starting dose and adjust doses of pitavastatin based on disease-specific guidelines. Prescriber should be aware of possible increased risk for myopathy especially for doses &gt;1mg. If dose &gt;2mg needed for desired efficacy, consider an alternative statin (see Figure 1 of PMID: 35152405 for recommendations for alternative statins) or combination therapy (i.e. pitavastatin plus non-statin guideline di...
+        <td class="small">Prescribe ≤ 2mg as a starting dose and adjust doses of pitavastatin based on disease-specific guidelines. Prescriber should be aware of possible increased risk for myopathy especially for doses &gt;1mg. If dose &gt;2mg needed for desired efficacy, consider an alternative statin (see Figure 1 of PMID: 35152405 for recommendations for alternative statins) or combination therapy (i.e. pitavastatin plus non-statin guideline directed medical therapy) (PMID: 30423391).
           <div class="alt"><b>If SLCO1B1: Poor Function instead:</b>
-            Prescribe ≤1mg as a starting dose and adjust doses of pitavastatin based on disease-specific guidelines. If dose &gt;1mg needed for desired efficacy, consider an alternative statin (see Figure 1 of PMID: 35152405 for recommendations for alternative statins) or combination therapy (i.e. pitavastatin plus non-statin guideline directed medical therapy)(PMID: 30423391).</div></td></tr>
+            Prescribe ≤1mg as a starting dose and adjust doses of pitavastatin based on disease-specific guidelines. If dose &gt;1mg needed for desired efficacy, consider an alternative statin (see Figure 1 of PMID: 35152405 for recommendations for alternative statins) or combination therapy (i.e. pitavastatin plus non-statin guideline directed medical therapy)(PMID: 30423391).</div>
+          </td></tr>
     
     <tr><td><b>pravastatin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166262281">guideline</a></td>
         <td class="small">SLCO1B1: Decreased Function<br></td>
@@ -511,7 +515,8 @@
           </td>
         <td class="small">Prescribe desired starting dose and adjust doses of pravastatin based on disease-specific guidelines. Prescriber should be aware of possible increased risk for myopathy with pravastatin especially with doses &gt;40mg per day.
           <div class="alt"><b>If SLCO1B1: Poor Function instead:</b>
-            Prescribe ≤40mg as a starting dose and adjust doses of pravastatin based on disease-specific guidelines. If patient is tolerating 40mg dose but higher potency is needed, a higher dose (&gt;40mg) or an alternative statin (see Figure 1 of of PMID: 35152405 for recommendations for alternative statins) or combination therapy (i.e. pravastatin plus non-statin guideline directed medical therapy)(PMID: 30423391) could be consi...</div></td></tr>
+            Prescribe ≤40mg as a starting dose and adjust doses of pravastatin based on disease-specific guidelines. If patient is tolerating 40mg dose but higher potency is needed, a higher dose (&gt;40mg) or an alternative statin (see Figure 1 of of PMID: 35152405 for recommendations for alternative statins) or combination therapy (i.e. pravastatin plus non-statin guideline directed medical therapy)(PMID: 30423391) could be considered. Prescriber should be aware of possible increased risk for myopathy especially with pravastatin doses &gt;40mg.</div>
+          </td></tr>
     
     <tr><td><b>rosuvastatin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166262321">guideline</a></td>
         <td class="small">ABCG2: No Result<br>SLCO1B1: Decreased Function<br></td>
@@ -520,7 +525,8 @@
           </td>
         <td class="small">Based on SLCO1B1 status, prescribe desired starting dose and adjust doses of rosuvastatin based on disease-specific and specific population guidelines. Prescriber should be aware of possible increased risk for myopathy especially for doses &gt;20mg. ABCG2 genotype result is not available.
           <div class="alt"><b>If SLCO1B1: Poor Function instead:</b>
-            Based on SLCO1B1 status, prescribe ≤20mg as a starting dose and adjust doses of rosuvastatin based on disease-specific and specific population guidelines If dose &gt;20mg needed for desired efficacy, consider combination therapy (i.e. rosuvastatin plus non-statin guideline directed medical therapy) (PMID: 30423391). ABCG2 genotype result is not available.</div></td></tr>
+            Based on SLCO1B1 status, prescribe ≤20mg as a starting dose and adjust doses of rosuvastatin based on disease-specific and specific population guidelines If dose &gt;20mg needed for desired efficacy, consider combination therapy (i.e. rosuvastatin plus non-statin guideline directed medical therapy) (PMID: 30423391). ABCG2 genotype result is not available. <span class="muted">(evidence: Moderate)</span></div>
+          </td></tr>
     
     <tr><td><b>sertraline</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166127639">guideline</a></td>
         <td class="small">CYP2B6: No Result<br>CYP2C19: Intermediate Metabolizer<br></td>
@@ -535,7 +541,8 @@
           </td>
         <td class="small">Prescribe an alternative statin depending on the desired potency (see Figure 1 of PMID: 35152405 for recommendations for alternative statins). If simvastatin therapy is warranted, limit dose to &lt;20mg/day.
           <div class="alt"><b>If SLCO1B1: Poor Function instead:</b>
-            Prescribe an alternative statin depending on the desired potency (see Figure 1 of PMID: 35152405 for recommendations for alternative statins).</div></td></tr>
+            Prescribe an alternative statin depending on the desired potency (see Figure 1 of PMID: 35152405 for recommendations for alternative statins).</div>
+          </td></tr>
     
     <tr><td><b>tenoxicam</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166192341">guideline</a></td>
         <td class="small">CYP2C9: 1.5<br></td>
@@ -599,7 +606,7 @@
   <ul><li>Research use only. Not clinically validated; must not be used for treatment decisions.</li><li>CYP2D6 is not analysed: its structural variants, copy-number changes and CYP2D7 hybrids cannot be called from a SNV/indel VCF.</li><li>Only star alleles in the PharmVar/CPIC definitions (via PharmCAT) can be identified; novel alleles appear as no-call or ambiguous.</li><li>Guidance that also depends on genes outside this panel (e.g. CYP2D6, CYP4F2, HLA-B, ABCG2, CYP2B6) is evaluated with those genes as &#39;No Result&#39;, as CPIC specifies.</li><li>Input is a variant-only VCF: reference genotypes at absent positions were inferred only where a callable-region BED was supplied.</li><li>Genotypes are unphased: when several heterozygous variants occur in a gene, the reported diplotype is the highest-scoring phasing.</li></ul>
 
   <h2>Provenance</h2>
-  <table><tr><th style="width:240px">genome_build</th><td class="small"><code>GRCh38</code></td></tr><tr><th style="width:240px">reference_fasta</th><td class="small"><code>https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa</code></td></tr><tr><th style="width:240px">input_vcf</th><td class="small"><code>HG001_pgx.vcf.gz</code></td></tr><tr><th style="width:240px">run_id</th><td class="small"><code>20261223T175206Z-5840c6</code></td></tr><tr><th style="width:240px">callable_bed</th><td class="small"><code>HG001_GRCh38_v4.2.1_benchmark.bed</code></td></tr><tr><th style="width:240px">pharmcat_knowledge</th><td class="small"><code>v3.4.0 (41f21b7188)</code></td></tr><tr><th style="width:240px">pharmcat_data_version</th><td class="small"><code>2026-07-13-11-40</code></td></tr><tr><th style="width:240px">pharmcat_jar</th><td class="small"><code>3.4.0</code></td></tr><tr><th style="width:240px">ensembl_release</th><td class="small"><code>[116]</code></td></tr><tr><th style="width:240px">bcftools</th><td class="small"><code>1.24 (pysam)+htslib-1.24</code></td></tr><tr><th style="width:240px">qc_config</th><td class="small"><code>{&#39;profile&#39;: &#39;truth_set&#39;, &#39;require_pass_filter&#39;: True, &#39;min_qual&#39;: 30.0, &#39;min_depth&#39;: 10, &#39;min_genotype_quality&#39;: 20, &#39;ab_min&#39;: 0.25, &#39;ab_max&#39;: 0.75, &#39;required_metrics&#39;: [], &#39;require_qual&#39;: False, &#39;missing_filter_is_unknown&#39;: False}</code></td></tr></table>
+  <table><tr><th style="width:240px">genome_build</th><td class="small"><code>GRCh38</code></td></tr><tr><th style="width:240px">reference_fasta</th><td class="small"><code>https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa</code></td></tr><tr><th style="width:240px">input_vcf</th><td class="small"><code>HG001_pgx.vcf.gz</code></td></tr><tr><th style="width:240px">run_id</th><td class="small"><code>20261223T195812Z-cc4ffb</code></td></tr><tr><th style="width:240px">callable_bed</th><td class="small"><code>HG001_GRCh38_v4.2.1_benchmark.bed</code></td></tr><tr><th style="width:240px">pharmcat_knowledge</th><td class="small"><code>v3.4.0 (41f21b7188)</code></td></tr><tr><th style="width:240px">pharmcat_data_version</th><td class="small"><code>2026-07-13-11-40</code></td></tr><tr><th style="width:240px">pharmcat_jar</th><td class="small"><code>3.4.0</code></td></tr><tr><th style="width:240px">ensembl_release</th><td class="small"><code>[116]</code></td></tr><tr><th style="width:240px">bcftools</th><td class="small"><code>1.24 (pysam)+htslib-1.24</code></td></tr><tr><th style="width:240px">qc_config</th><td class="small"><code>{&#39;profile&#39;: &#39;truth_set&#39;, &#39;require_pass_filter&#39;: True, &#39;min_qual&#39;: 30.0, &#39;min_depth&#39;: 10, &#39;min_genotype_quality&#39;: 20, &#39;ab_min&#39;: 0.25, &#39;ab_max&#39;: 0.75, &#39;required_metrics&#39;: [], &#39;require_qual&#39;: False, &#39;missing_filter_is_unknown&#39;: False}</code></td></tr></table>
   <footer>Generated by PGx Intelligence. Allele definitions, phenotypes and guideline text: PharmCAT / ClinPGx (PharmGKB, CPIC, PharmVar). Annotation: Ensembl VEP.</footer>
 </main>
 </body>

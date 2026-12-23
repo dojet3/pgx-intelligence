@@ -1,14 +1,14 @@
 {
   "sample": "HG001",
   "storage_id": "HG001",
-  "generated_at": "2026-12-23T17:52:48+00:00",
+  "generated_at": "2026-12-23T19:59:41+00:00",
   "pipeline_version": "0.1.0",
   "research_only": true,
   "provenance": {
     "genome_build": "GRCh38",
     "reference_fasta": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa",
     "input_vcf": "HG001_pgx.vcf.gz",
-    "run_id": "20261223T175206Z-5840c6",
+    "run_id": "20261223T195812Z-cc4ffb",
     "callable_bed": "HG001_GRCh38_v4.2.1_benchmark.bed",
     "pharmcat_knowledge": "v3.4.0 (41f21b7188)",
     "pharmcat_data_version": "2026-07-13-11-40",
@@ -411,7 +411,8 @@
             "T/T": [
               "Poor Function"
             ]
-          }
+          },
+          "resolves_fully": true
         }
       ],
       "no_call_detail": null,
@@ -551,7 +552,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "atorvastatin",
@@ -577,7 +581,10 @@
         "provisional_reason": "SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -> Poor Function",
         "provisional_impact": "different_advice",
         "alternative_text": "Prescribe ≤20mg as a starting dose and adjust doses of atorvastatin based on disease-specific guidelines. If dose >20mg is needed for desired efficacy, consider rosuvastatin or combination therapy (i.e., atorvastatin plus non-statin guideline directed medical therapy) (PMID: 30423391).",
-        "alternative_outcome": "SLCO1B1: Poor Function"
+        "alternative_outcome": "SLCO1B1: Poor Function",
+        "alternative_strength": "Moderate",
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "azathioprine",
@@ -615,7 +622,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "flurbiprofen",
@@ -641,7 +651,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "ibuprofen",
@@ -667,7 +680,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "lornoxicam",
@@ -693,7 +709,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "celecoxib",
@@ -719,7 +738,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "citalopram",
@@ -750,7 +772,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "escitalopram",
@@ -781,7 +806,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "clomipramine",
@@ -814,7 +842,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "clopidogrel",
@@ -850,7 +881,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "clopidogrel",
@@ -886,7 +920,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "clopidogrel",
@@ -922,7 +959,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "dexlansoprazole",
@@ -948,7 +988,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "doxepin",
@@ -981,7 +1024,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "fluvastatin",
@@ -1009,7 +1055,10 @@
         "provisional_reason": "SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -> Poor Function",
         "provisional_impact": "different_advice",
         "alternative_text": "Prescribe an alternative statin depending on the desired potency. (see Table 2 and Figure 1 of PMID: 35152405 for recommendations for alternative statins).",
-        "alternative_outcome": "SLCO1B1: Poor Function"
+        "alternative_outcome": "SLCO1B1: Poor Function",
+        "alternative_strength": "Optional",
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "fosphenytoin",
@@ -1042,7 +1091,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "fosphenytoin",
@@ -1075,7 +1127,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "phenytoin",
@@ -1108,7 +1163,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "phenytoin",
@@ -1141,7 +1199,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "imipramine",
@@ -1174,7 +1235,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "lansoprazole",
@@ -1200,7 +1264,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "omeprazole",
@@ -1226,7 +1293,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "pantoprazole",
@@ -1252,7 +1322,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "lovastatin",
@@ -1278,7 +1351,10 @@
         "provisional_reason": "SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -> Poor Function",
         "provisional_impact": "different_advice",
         "alternative_text": "Prescribe an alternative statin depending on the desired potency (see Figure 1 of PMID: 35152405 for recommendations for alternative statins).",
-        "alternative_outcome": "SLCO1B1: Poor Function"
+        "alternative_outcome": "SLCO1B1: Poor Function",
+        "alternative_strength": "Moderate",
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "meloxicam",
@@ -1304,7 +1380,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "mercaptopurine",
@@ -1342,7 +1421,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "piroxicam",
@@ -1368,7 +1450,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "pitavastatin",
@@ -1394,7 +1479,10 @@
         "provisional_reason": "SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -> Poor Function",
         "provisional_impact": "different_advice",
         "alternative_text": "Prescribe ≤1mg as a starting dose and adjust doses of pitavastatin based on disease-specific guidelines. If dose >1mg needed for desired efficacy, consider an alternative statin (see Figure 1 of PMID: 35152405 for recommendations for alternative statins) or combination therapy (i.e. pitavastatin plus non-statin guideline directed medical therapy)(PMID: 30423391).",
-        "alternative_outcome": "SLCO1B1: Poor Function"
+        "alternative_outcome": "SLCO1B1: Poor Function",
+        "alternative_strength": "Moderate",
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "pravastatin",
@@ -1420,7 +1508,10 @@
         "provisional_reason": "SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -> Poor Function",
         "provisional_impact": "different_advice",
         "alternative_text": "Prescribe ≤40mg as a starting dose and adjust doses of pravastatin based on disease-specific guidelines. If patient is tolerating 40mg dose but higher potency is needed, a higher dose (>40mg) or an alternative statin (see Figure 1 of of PMID: 35152405 for recommendations for alternative statins) or combination therapy (i.e. pravastatin plus non-statin guideline directed medical therapy)(PMID: 30423391) could be considered. Prescriber should be aware of possible increased risk for myopathy especially with pravastatin doses >40mg.",
-        "alternative_outcome": "SLCO1B1: Poor Function"
+        "alternative_outcome": "SLCO1B1: Poor Function",
+        "alternative_strength": "Moderate",
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "rosuvastatin",
@@ -1448,7 +1539,10 @@
         "provisional_reason": "SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -> Poor Function",
         "provisional_impact": "different_advice",
         "alternative_text": "Based on SLCO1B1 status, prescribe ≤20mg as a starting dose and adjust doses of rosuvastatin based on disease-specific and specific population guidelines If dose >20mg needed for desired efficacy, consider combination therapy (i.e. rosuvastatin plus non-statin guideline directed medical therapy) (PMID: 30423391). ABCG2 genotype result is not available.",
-        "alternative_outcome": "SLCO1B1: Poor Function"
+        "alternative_outcome": "SLCO1B1: Poor Function",
+        "alternative_strength": "Moderate",
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "sertraline",
@@ -1481,7 +1575,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "simvastatin",
@@ -1517,7 +1614,10 @@
         "provisional_reason": "SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -> Poor Function",
         "provisional_impact": "different_advice",
         "alternative_text": "Prescribe an alternative statin depending on the desired potency (see Figure 1 of PMID: 35152405 for recommendations for alternative statins).",
-        "alternative_outcome": "SLCO1B1: Poor Function"
+        "alternative_outcome": "SLCO1B1: Poor Function",
+        "alternative_strength": "Strong",
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "tenoxicam",
@@ -1543,7 +1643,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "thioguanine",
@@ -1581,7 +1684,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "trimipramine",
@@ -1614,7 +1720,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "voriconazole",
@@ -1640,7 +1749,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "voriconazole",
@@ -1666,7 +1778,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       },
       {
         "drug": "warfarin",
@@ -1698,7 +1813,10 @@
         "provisional_reason": null,
         "provisional_impact": "unknown",
         "alternative_text": null,
-        "alternative_outcome": null
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
       }
     ],
     "not_evaluable": []
@@ -1716,8 +1834,8 @@
     },
     "reference_fasta": "grch38_pgx_masked.fa.bgz",
     "absent_to_ref": false,
-    "seconds": 4.7,
-    "peak_child_rss_mb": 813.9,
+    "seconds": 4.8,
+    "peak_child_rss_mb": 715.3,
     "genes": [
       {
         "gene": "CYP2C19",
