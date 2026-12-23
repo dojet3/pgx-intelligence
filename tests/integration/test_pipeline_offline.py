@@ -85,3 +85,20 @@ def test_concordance_with_pharmcat(run):
     assert not f.conflicts
     assert all(g.phenotype_concordant_with_pharmcat in (True, None) for g in f.genes)
     assert f.guidance_comparison["concordant"] and f.guidance_comparison["both"] >= 30
+
+
+def test_every_provisional_statin_recommendation_depends_on_the_open_slco1b1_question(run):
+    """HG001's SLCO1B1 is Decreased or Poor Function. The full CPIC texts differ for all seven
+    statins - simvastatin and lovastatin only in their second sentence, which Decreased keeps and
+    Poor drops - so none of them is same_advice."""
+    _, _, results = run
+    gd = lookup(KB / "cpic_guidance.json", results)
+    statins = {m.drug: m for m in gd.matched if m.provisional}
+    assert set(statins) == {"atorvastatin", "fluvastatin", "lovastatin", "pitavastatin",
+                            "pravastatin", "rosuvastatin", "simvastatin"}
+    for drug, m in statins.items():
+        assert m.provisional_impact == "different_advice", drug
+        assert m.alternative_outcome == "SLCO1B1: Poor Function", drug
+    for drug in ("simvastatin", "lovastatin"):
+        assert "therapy is warranted" in statins[drug].text
+        assert "therapy is warranted" not in statins[drug].alternative_text

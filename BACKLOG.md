@@ -21,10 +21,16 @@ to identical advice. Measured against the vendored CPIC tables:
 | CYP2C19 IM vs PM | omeprazole and the other PPIs | No — identical text |
 | SLCO1B1 Decreased vs Poor | atorvastatin | **Yes** — ≤40 mg vs ≤20 mg starting dose |
 | SLCO1B1 Decreased vs Poor | pravastatin | **Yes** — no cap vs ≤40 mg |
-| SLCO1B1 Decreased vs Poor | simvastatin, lovastatin | No — both say to switch statin |
+| SLCO1B1 Decreased vs Poor | simvastatin, lovastatin | **Yes** — both say to switch statin, but Decreased still allows a capped dose "if therapy is warranted" (<20 mg/day, ≤20 mg/day); Poor does not |
 
-So in HG001, where SLCO1B1 is `PARTIAL`, the simvastatin advice does not depend on the open question at
-all, while the atorvastatin advice does. Both carry the same flag today.
+> Corrected 2026-12-23, while implementing this item: the simvastatin and lovastatin rows originally
+> read "No — both say to switch statin". The comparison had stopped at the opening sentence; the full
+> CPIC texts differ in the second. In HG001 all seven provisional statin recommendations therefore
+> depend on the open SLCO1B1 question. The CYP2C19 rows were rechecked and stand: the four PPIs give
+> identical text for IM and PM.
+
+So the flag alone cannot tell a reader which provisional advice depends on the open question: in
+HG001 every one does, while a CYP2C19 IM/PM split would leave the PPI advice untouched.
 
 Proposal: for every matched recommendation, resolve the CPIC text for each competing outcome as well and
 classify it as `provisional_no_impact` (all candidate outcomes give the same text) or

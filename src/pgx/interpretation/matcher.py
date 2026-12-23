@@ -84,6 +84,7 @@ class GeneResult(BaseModel):
     activity_scores: list[str] = Field(default_factory=list)       # every score among preferred
     compatible_diplotypes: int = 0                                  # all, before ranking
     competing_outcomes: list[str] = Field(default_factory=list)     # compatible, different outcome
+    competing_keys: list[str | None] = Field(default_factory=list)  # CPIC keys of those outcomes
     candidates_truncated: bool = False                              # compatible set is incomplete
     resolving_positions: list[ResolvingPosition] = Field(default_factory=list)
     diplotypes: list[Diplotype] = Field(default_factory=list)
@@ -312,6 +313,7 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
         if oc not in preferred and oc not in competing:
             competing[oc] = f"{a}/{b} -> {_label(oc)}"
     res.competing_outcomes = list(competing.values())
+    res.competing_keys = [key for _, _, key in competing]
     res.candidates_truncated = truncated
     if truncated:
         res.messages.append("Positions that would resolve this could not be listed: too many compatible "
