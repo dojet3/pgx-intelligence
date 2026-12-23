@@ -93,6 +93,8 @@ def callable_regions(
     min_depth: int = typer.Option(10, help="reads needed to call a position assessed"),
     min_mapq: int = typer.Option(20, help="ignore reads below this mapping quality"),
     min_baseq: int = typer.Option(20, help="ignore bases below this base quality"),
+    allow_unread_regions: bool = typer.Option(False, "--allow-unread-regions",
+                                              help="write the BED even if a region returned no reads at all"),
 ) -> None:
     """Stage 0b: the regions an alignment actually assessed, as a BED for `analyze -b`.
 
@@ -142,8 +144,9 @@ def callable_regions(
                                       regions_bp=sum(e - s for _, s, e in spans),
                                       source=source_name(input), genes=genes)
         output.parent.mkdir(parents=True, exist_ok=True)
-        write_bed(intervals, output)
         sidecar.write_text(report.model_dump_json(indent=2))
+        _check_read(report.regions_without_a_single_read, sidecar, allow_unread_regions)
+        write_bed(intervals, output)
     except CoverageError as e:
         typer.echo(str(e))
         raise typer.Exit(1) from None
@@ -175,6 +178,23 @@ def _check_outputs(output: Path, sidecar: Path, inputs: list[Path | None]) -> No
         clash = taken.get(key(out))
         if clash is not None:
             raise ValueError(f"{out.name} would overwrite the input {clash.name}; choose another --output")
+
+
+def _check_read(unread: list[str], sidecar: Path, allowed: bool) -> None:
+    """Refuse to write a BED built from regions that returned no reads at all.
+
+    A region that was never read and a region with no coverage are the same thing to a depth
+    measurement, and the difference matters: a BED missing a gene silently removes the evidence
+    for it, which is the confusion this command exists to prevent. A transient remote failure is
+    the common cause, so failing is usually the right answer and retrying costs nothing.
+    """
+    if not unread or allowed:
+        return
+    typer.echo(f"no reads at all on {', '.join(unread)}; the alignment may be unreachable or "
+               f"truncated, or those contigs may be absent. The BED was not written because it "
+               f"would silently drop the evidence there. Details in {sidecar.name}; re-run, or "
+               f"pass --allow-unread-regions if the regions really hold no reads.")
+    raise typer.Exit(1)
 
 
 def _regions_by_gene(bed: Path) -> dict[str, list[tuple[str, int, int]]]:

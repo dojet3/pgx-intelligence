@@ -39,7 +39,8 @@ from pydantic import BaseModel, Field
 
 from .ingestion import CHR1_LENGTH_TO_BUILD
 
-REMOTE_ATTEMPTS = 3                 # a remote read that returns nothing is retried this many times
+REMOTE_ATTEMPTS = 4                 # a remote read that returns nothing is retried this many times
+BACKOFF = (5, 20, 60)               # htslib gives up on an open after three tries of its own
 Depth = tuple[str, int, int]            # (contig, 1-based position, depth)
 Interval = tuple[str, int, int]         # (contig, 0-based start, end) - BED half-open
 
@@ -355,7 +356,7 @@ def _read_region(source: str, reference: Path | None, index: Path | None, name: 
             values = list(_depths(handle, [region], thresholds, name))
         if any(depth for _, _, depth in values) or attempt == attempts:
             break
-        time.sleep(2 * attempt)
+        time.sleep(BACKOFF[min(attempt, len(BACKOFF)) - 1])
     return values
 
 

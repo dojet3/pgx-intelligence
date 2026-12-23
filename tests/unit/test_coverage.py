@@ -92,6 +92,26 @@ def _bam(path, contig="chr1", reads=((100, 60, 30),), length=GRCH38_CHR1):
     return path
 
 
+GRCH38_CHR6 = 170_805_979
+
+
+@pytest.fixture
+def two_contig_bam(tmp_path):
+    """chr1 carries reads, chr6 is declared in the header and holds none."""
+    path = tmp_path / "two_contigs.bam"
+    header = {"HD": {"VN": "1.6", "SO": "coordinate"},
+              "SQ": [{"SN": "chr1", "LN": GRCH38_CHR1}, {"SN": "chr6", "LN": GRCH38_CHR6}]}
+    with pysam.AlignmentFile(path, "wb", header=header) as out:
+        for i in range(12):
+            a = pysam.AlignedSegment()
+            a.query_name, a.query_sequence = f"r{i}", "A" * 10
+            a.query_qualities = pysam.qualitystring_to_array(chr(33 + 30) * 10)
+            a.reference_id, a.reference_start, a.cigarstring, a.mapping_quality = 0, 100, "10M", 60
+            out.write(a)
+    pysam.index(str(path))
+    return path
+
+
 @pytest.fixture
 def tiny_bam(tmp_path):
     return _bam(tmp_path / "tiny.bam", reads=[(100, 60, 30), (100, 60, 30), (100, 5, 30), (100, 60, 2)])
@@ -476,3 +496,25 @@ def _real_open(path):
         yield handle
     finally:
         handle.close()
+
+
+def test_a_bed_is_not_written_when_a_region_returned_nothing(tmp_path, two_contig_bam):
+    """A BED missing a gene removes the evidence for it; better to fail than to write it."""
+    out = tmp_path / "callable.bed"
+    regions = tmp_path / "regions.bed"
+    regions.write_text("chr1\t100\t110\tGENE\nchr6\t100\t110\tOTHER\n")
+    result = CliRunner().invoke(app, ["callable", "-i", str(two_contig_bam), "-o", str(out),
+                                      "--regions", str(regions)], catch_exceptions=False)
+    assert result.exit_code == 1 and "no reads at all on chr6" in result.output
+    assert not out.exists()                                   # the half-answer is not offered
+    assert json.loads(out.with_suffix(".json").read_text())["regions_without_a_single_read"] == ["chr6"]
+
+
+def test_the_bed_can_still_be_written_when_the_caller_insists(tmp_path, two_contig_bam):
+    out = tmp_path / "callable.bed"
+    regions = tmp_path / "regions.bed"
+    regions.write_text("chr1\t100\t110\tGENE\nchr6\t100\t110\tOTHER\n")
+    result = CliRunner().invoke(app, ["callable", "-i", str(two_contig_bam), "-o", str(out),
+                                      "--regions", str(regions), "--allow-unread-regions"],
+                                catch_exceptions=False)
+    assert result.exit_code == 0 and out.exists()
