@@ -95,6 +95,7 @@ def callable_regions(
     min_baseq: int = typer.Option(20, help="ignore bases below this base quality"),
     allow_unread_regions: bool = typer.Option(False, "--allow-unread-regions",
                                               help="write the BED even if a region returned no reads at all"),
+    force: bool = typer.Option(False, "--force", help="replace existing output files"),
 ) -> None:
     """Stage 0b: the regions an alignment actually assessed, as a BED for `analyze -b`.
 
@@ -121,7 +122,7 @@ def callable_regions(
     sidecar = output.with_suffix(".json")
     alignment = None if "://" in input else Path(input)
     try:
-        _check_outputs(output, sidecar, [bed, reference, index, alignment])
+        _check_outputs(output, sidecar, [bed, reference, index, alignment], force)
     except ValueError as e:
         typer.echo(str(e))
         raise typer.Exit(1) from None
@@ -134,7 +135,7 @@ def callable_regions(
         raise typer.Exit(1) from None
     try:
         genes = _regions_by_gene(bed)
-        spans = validate_regions(merge_regions(span for spans_of_gene in genes.values()
+        spans = merge_regions(validate_regions(span for spans_of_gene in genes.values()
                                                for span in spans_of_gene))
     except (OSError, ValueError, CoverageError) as e:
         typer.echo(f"cannot use the regions BED {bed.name}: {e}")
@@ -144,9 +145,8 @@ def callable_regions(
                                       regions_bp=sum(e - s for _, s, e in spans),
                                       source=source_name(input), genes=genes)
         output.parent.mkdir(parents=True, exist_ok=True)
-        sidecar.write_text(report.model_dump_json(indent=2))
-        _check_read(report.regions_without_a_single_read, sidecar, allow_unread_regions)
-        write_bed(intervals, output)
+        _check_read(report, output, sidecar, allow_unread_regions)
+        _write_both(intervals, report, output, sidecar, write_bed)
     except CoverageError as e:
         typer.echo(str(e))
         raise typer.Exit(1) from None
@@ -161,14 +161,20 @@ def callable_regions(
     typer.echo(f"-> {output} and {sidecar.name}")
 
 
-def _check_outputs(output: Path, sidecar: Path, inputs: list[Path | None]) -> None:
-    """Refuse to write over an input. `pgx callable -i x.bam -o x.bam` would destroy the alignment,
-    because the whole file is read before anything is written."""
+def _check_outputs(output: Path, sidecar: Path, inputs: list[Path | None], force: bool) -> None:
+    """Refuse to write over an input, over the other output, or over an earlier run.
+
+    `pgx callable -i x.bam -o x.bam` would destroy the alignment, because the whole file is read
+    before anything is written. The two outputs may also be the same file - a hard link between
+    the BED and the .json defeats a comparison of names - in which case one would silently
+    contain the other. An earlier run's pair is kept unless --force, so a failed re-run cannot
+    leave a stale BED standing beside a fresh summary, possibly from a different sample.
+    """
     if output.suffix.lower() != ".bed":
         raise ValueError(f"--output must end in .bed, not {output.suffix or 'nothing'}")
     def key(path: Path) -> tuple:
         resolved = path.expanduser().resolve()
-        try:                                          # same file under another name or a symlink
+        try:                                          # same file under another name, or a hard link
             st = resolved.stat()
             return (st.st_dev, st.st_ino)
         except OSError:
@@ -178,22 +184,58 @@ def _check_outputs(output: Path, sidecar: Path, inputs: list[Path | None]) -> No
         clash = taken.get(key(out))
         if clash is not None:
             raise ValueError(f"{out.name} would overwrite the input {clash.name}; choose another --output")
+    if output.exists() and sidecar.exists() and key(output) == key(sidecar):
+        raise ValueError(f"{output.name} and {sidecar.name} are the same file; the summary would "
+                         "overwrite the BED. Choose another --output")
+    if not force:
+        existing = [p.name for p in (output, sidecar) if p.exists()]
+        if existing:
+            raise ValueError(f"{' and '.join(existing)} already exist(s); pass --force to replace, "
+                             "or choose another --output")
 
 
-def _check_read(unread: list[str], sidecar: Path, allowed: bool) -> None:
+def _write_both(intervals, report, output: Path, sidecar: Path, write_bed) -> None:
+    """Write the BED and its summary together, each through a temporary file.
+
+    The two describe one measurement, so a reader must never find one of them left over from an
+    earlier run: both are staged first and only then put in place.
+    """
+    bed_part, json_part = output.with_suffix(".bed.part"), sidecar.with_suffix(".json.part")
+    try:
+        write_bed(intervals, bed_part)
+        json_part.write_text(report.model_dump_json(indent=2))
+        os.replace(bed_part, output)
+        os.replace(json_part, sidecar)
+    finally:
+        for part in (bed_part, json_part):
+            part.unlink(missing_ok=True)
+
+
+def _check_read(report, output: Path, sidecar: Path, allowed: bool) -> None:
     """Refuse to write a BED built from regions that returned no reads at all.
 
     A region that was never read and a region with no coverage are the same thing to a depth
     measurement, and the difference matters: a BED missing a gene silently removes the evidence
     for it, which is the confusion this command exists to prevent. A transient remote failure is
     the common cause, so failing is usually the right answer and retrying costs nothing.
+
+    The summary goes to a separate `.failed.json` so that a failed run never leaves a file a
+    later reader would take for the result, and any pair this run was told to replace is removed
+    rather than left standing with contents from another run, or another sample.
     """
+    unread = report.regions_without_a_single_read
     if not unread or allowed:
         return
-    typer.echo(f"no reads at all on {', '.join(unread)}; the alignment may be unreachable or "
-               f"truncated, or those contigs may be absent. The BED was not written because it "
-               f"would silently drop the evidence there. Details in {sidecar.name}; re-run, or "
-               f"pass --allow-unread-regions if the regions really hold no reads.")
+    failed = output.with_suffix(".failed.json")
+    failed.write_text(report.model_dump_json(indent=2))
+    replaced = [p.name for p in (output, sidecar) if p.exists()]
+    for stale in (output, sidecar):
+        stale.unlink(missing_ok=True)
+    also = f" {' and '.join(replaced)} from an earlier run were removed." if replaced else ""
+    typer.echo(f"no reads at all in {', '.join(unread)}; the alignment may be unreachable or "
+               f"truncated, or those regions may be absent from it. The BED was not written "
+               f"because it would silently drop the evidence there. Details in {failed.name}."
+               f"{also} Re-run, or pass --allow-unread-regions if the regions really hold no reads.")
     raise typer.Exit(1)
 
 

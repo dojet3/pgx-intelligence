@@ -142,11 +142,14 @@ reference sequence over the network. Only the PGx regions are read, a few megaby
 Beside the BED, `callable.json` records the thresholds, the source file name, the mean depth and
 the per-gene callable fraction. The thresholds are a policy choice, so they travel with the result.
 
-If a region returns no reads at all, the command writes the JSON summary, names the contigs and
-exits without writing the BED: a region that was never read and a region with no coverage look
-identical to a depth measurement, and a BED quietly missing a gene would remove the evidence for
-it. Re-running usually fixes it, since the common cause is a remote alignment that stopped
-answering; `--allow-unread-regions` writes the BED anyway when the regions really are empty.
+If any region returns no reads at all, the command names that region, writes its summary to
+`<output>.failed.json` and exits without writing the BED: a region that was never read and a
+region with no coverage look identical to a depth measurement, and a BED quietly missing a gene
+would remove the evidence for it. Re-running usually fixes it, since the common cause is a remote
+alignment that stopped answering; `--allow-unread-regions` writes the BED anyway when the regions
+really are empty. The BED and its summary are written together or not at all, and an existing
+pair is kept unless you pass `--force`, so a failed re-run cannot leave one run's BED standing
+beside another run's summary.
 
 ### What this establishes, and what it does not
 

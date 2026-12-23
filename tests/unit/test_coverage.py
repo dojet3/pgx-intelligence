@@ -457,16 +457,24 @@ def test_a_failure_to_close_a_remote_stream_does_not_fail_the_measurement(tiny_b
     assert len(out) == 10 and out[1][2] == 2
 
 
-def test_a_contig_that_returns_no_reads_at_all_is_reported(tiny_bam, tmp_path):
+def test_a_region_that_returns_no_reads_at_all_is_reported(tiny_bam, tmp_path):
     """A remote server that stops answering leaves regions looking uncovered rather than failing,
     so a region with not one read anywhere is recorded instead of passing unnoticed."""
-    empty = _bam(tmp_path / "two.bam", reads=[(100, 60, 30)])
-    r, _ = summarise(depth_profile(empty, [("chr1", 100, 110), ("chr1", 500, 510)],
+    one = _bam(tmp_path / "two.bam", reads=[(100, 60, 30)])
+    r, _ = summarise(depth_profile(one, [("chr1", 100, 110), ("chr1", 500, 510)],
                                    DepthThresholds()), DepthThresholds(), regions_bp=20)
-    assert r.regions_without_a_single_read == []          # chr1 did have reads somewhere
+    assert r.regions_without_a_single_read == ["chr1:501-510"]     # the second one, not the first
     r2, _ = summarise([("chr1", p, 30) for p in range(1, 11)] + [("chr6", p, 0) for p in range(1, 11)],
                       DepthThresholds(), regions_bp=20)
-    assert r2.regions_without_a_single_read == ["chr6"]
+    assert r2.regions_without_a_single_read == ["chr6:1-10"]
+
+
+def test_two_regions_on_one_chromosome_fail_independently():
+    """CYP2C19 and CYP2C9 are both on chr10, so a per-contig flag would hide one behind the other."""
+    read = [("chr10", p, 30) for p in range(94_762_537, 94_762_547)]
+    unread = [("chr10", p, 0) for p in range(94_938_545, 94_938_555)]
+    r, _ = summarise(read + unread, DepthThresholds(), regions_bp=20)
+    assert r.regions_without_a_single_read == ["chr10:94,938,545-94,938,554"]
 
 
 def test_a_region_that_comes_back_empty_is_retried(tiny_bam, monkeypatch):
@@ -475,9 +483,9 @@ def test_a_region_that_comes_back_empty_is_retried(tiny_bam, monkeypatch):
     calls = {"n": 0}
     real = cov._depths
 
-    def flaky(handle, wanted, thresholds, name):
+    def flaky(handle, wanted, thresholds, name, source):
         calls["n"] += 1
-        values = list(real(handle, wanted, thresholds, name))
+        values = list(real(handle, wanted, thresholds, name, source))
         return iter(values if calls["n"] > 2 else [(c, p, 0) for c, p, _ in values])
 
     monkeypatch.setattr(cov, "_depths", flaky)
@@ -505,9 +513,11 @@ def test_a_bed_is_not_written_when_a_region_returned_nothing(tmp_path, two_conti
     regions.write_text("chr1\t100\t110\tGENE\nchr6\t100\t110\tOTHER\n")
     result = CliRunner().invoke(app, ["callable", "-i", str(two_contig_bam), "-o", str(out),
                                       "--regions", str(regions)], catch_exceptions=False)
-    assert result.exit_code == 1 and "no reads at all on chr6" in result.output
+    assert result.exit_code == 1 and "no reads at all in chr6:101-110" in result.output
     assert not out.exists()                                   # the half-answer is not offered
-    assert json.loads(out.with_suffix(".json").read_text())["regions_without_a_single_read"] == ["chr6"]
+    assert not out.with_suffix(".json").exists()               # nothing a later reader takes for a result
+    failed = json.loads(out.with_suffix(".failed.json").read_text())
+    assert failed["regions_without_a_single_read"] == ["chr6:101-110"]
 
 
 def test_the_bed_can_still_be_written_when_the_caller_insists(tmp_path, two_contig_bam):
@@ -518,3 +528,74 @@ def test_the_bed_can_still_be_written_when_the_caller_insists(tmp_path, two_cont
                                       "--regions", str(regions), "--allow-unread-regions"],
                                 catch_exceptions=False)
     assert result.exit_code == 0 and out.exists()
+
+
+def test_a_failed_rerun_does_not_leave_the_previous_bed_in_place(tmp_path, two_contig_bam, tiny_bam):
+    """A stale BED beside a fresh summary would attribute one sample's evidence to another."""
+    out = tmp_path / "callable.bed"
+    good = tmp_path / "good.bed"
+    good.write_text("chr1\t100\t110\tGENE\n")
+    run = CliRunner().invoke(app, ["callable", "-i", str(tiny_bam), "-o", str(out),
+                                   "--regions", str(good)], catch_exceptions=False)
+    assert run.exit_code == 0 and out.exists() and out.with_suffix(".json").exists()
+
+    both = tmp_path / "both.bed"
+    both.write_text("chr1\t100\t110\tGENE\nchr6\t100\t110\tOTHER\n")
+    again = CliRunner().invoke(app, ["callable", "-i", str(two_contig_bam), "-o", str(out),
+                                     "--regions", str(both), "--force"], catch_exceptions=False)
+    assert again.exit_code == 1
+    assert not out.exists() and not out.with_suffix(".json").exists()
+    assert "from an earlier run were removed" in again.output
+
+
+def test_existing_output_is_kept_unless_the_caller_insists(tmp_path, tiny_bam):
+    out = tmp_path / "callable.bed"
+    regions = tmp_path / "regions.bed"
+    regions.write_text("chr1\t100\t110\tGENE\n")
+    first = CliRunner().invoke(app, ["callable", "-i", str(tiny_bam), "-o", str(out),
+                                     "--regions", str(regions)], catch_exceptions=False)
+    assert first.exit_code == 0
+    again = CliRunner().invoke(app, ["callable", "-i", str(tiny_bam), "-o", str(out),
+                                     "--regions", str(regions)], catch_exceptions=False)
+    assert again.exit_code == 1 and "already exist" in again.output
+    forced = CliRunner().invoke(app, ["callable", "-i", str(tiny_bam), "-o", str(out),
+                                      "--regions", str(regions), "--force"], catch_exceptions=False)
+    assert forced.exit_code == 0
+
+
+def test_the_bed_and_the_summary_cannot_be_the_same_file(tmp_path, tiny_bam):
+    """A hard link defeats a comparison of names, and the summary would overwrite the BED."""
+    out = tmp_path / "callable.bed"
+    out.write_text("")
+    os.link(out, tmp_path / "callable.json")
+    regions = tmp_path / "regions.bed"
+    regions.write_text("chr1\t100\t110\tGENE\n")
+    result = CliRunner().invoke(app, ["callable", "-i", str(tiny_bam), "-o", str(out),
+                                      "--regions", str(regions), "--force"], catch_exceptions=False)
+    assert result.exit_code == 1 and "are the same file" in result.output
+
+
+def test_an_inverted_region_is_rejected_before_merging_can_hide_it(tmp_path, tiny_bam):
+    """merge_regions sorts and merges, so an inverted span is swallowed by the one beside it."""
+    out = tmp_path / "callable.bed"
+    regions = tmp_path / "regions.bed"
+    regions.write_text("chr1\t100\t110\tA\nchr1\t108\t102\tB\n")
+    result = CliRunner().invoke(app, ["callable", "-i", str(tiny_bam), "-o", str(out),
+                                      "--regions", str(regions)], catch_exceptions=False)
+    assert result.exit_code == 1 and "empty or inverted" in result.output
+    assert not out.exists()
+
+
+def test_a_signed_url_is_not_echoed_when_a_read_fails(tmp_path, monkeypatch):
+    """htslib quotes the URL it was given; a read failure must not put a token in the message."""
+    import pgx.coverage as cov
+    url = "https://host.invalid/sample.bam?token=DEMO_ONLY"
+
+    class _Broken:
+        references, lengths = ("chr1",), (GRCH38_CHR1,)
+        def count_coverage(self, *a, **k):
+            raise OSError(f"could not read {url}")
+
+    with pytest.raises(cov.CoverageError) as e:
+        list(cov._depths(_Broken(), [("chr1", 100, 110)], DepthThresholds(), "sample.bam", url))
+    assert "DEMO_ONLY" not in str(e.value) and "host.invalid" not in str(e.value)

@@ -68,7 +68,7 @@ class CallableReport(BaseModel):
     mean_depth: float                   # over the requested bases, 0.0 when none were seen
     intervals: int
     genes: dict[str, dict] = Field(default_factory=dict)
-    regions_without_a_single_read: list[str] = Field(default_factory=list)
+    regions_without_a_single_read: list[str] = Field(default_factory=list)   # "chr13:48,035,514-48,056,196"
 
 
 class _Intervals:
@@ -175,16 +175,16 @@ def summarise(depths: Iterable[Depth], thresholds: DepthThresholds, regions_bp: 
         raise CoverageError(f"min_depth must be at least 1, not {thresholds.min_depth}")
     builder = _Intervals()
     index = _GeneIndex(genes) if genes else None
-    seen_reads: dict[str, bool] = {}
+    runs: list[list] = []                       # one per contiguous stretch, i.e. per region read
     per_gene: dict[str, list[int]] = {g: [0, 0] for g in (genes or {})}
     total_depth = seen = callable_bp = 0
     for chrom, pos, depth in depths:
         seen += 1
         total_depth += depth
-        if depth:
-            seen_reads[chrom] = True
+        if runs and runs[-1][0] == chrom and pos == runs[-1][2] + 1:
+            runs[-1][2], runs[-1][3] = pos, runs[-1][3] or bool(depth)
         else:
-            seen_reads.setdefault(chrom, False)
+            runs.append([chrom, pos, pos, bool(depth)])
         is_callable = depth >= thresholds.min_depth
         if is_callable:
             callable_bp += 1
@@ -199,7 +199,7 @@ def summarise(depths: Iterable[Depth], thresholds: DepthThresholds, regions_bp: 
         mean_depth=round(total_depth / seen, 2) if seen else 0.0, intervals=len(intervals),
         genes={g: {"positions": n, "callable": c, "fraction": round(c / n, 4) if n else 0.0}
                for g, (n, c) in sorted(per_gene.items())})
-    report.regions_without_a_single_read = sorted(c for c, any_read in seen_reads.items() if not any_read)
+    report.regions_without_a_single_read = [f"{c}:{s:,}-{e:,}" for c, s, e, any_read in runs if not any_read]
     return CallableSummary(report, intervals)
 
 
@@ -348,12 +348,13 @@ def _read_region(source: str, reference: Path | None, index: Path | None, name: 
     A throttled or dropped HTTP response is indistinguishable from genuinely uncovered sequence:
     both are "no reads". Retrying costs a little on a truly empty region and saves a silently
     wrong answer on a flaky one. A region still empty after the last attempt is reported by
-    `summarise` in `regions_without_a_single_read` rather than passing unnoticed.
+    `summarise` in `regions_without_a_single_read`, by region rather than by contig: two regions
+    on one chromosome fail independently, and CYP2C19 and CYP2C9 are both on chr10.
     """
     values: list[Depth] = []
     for attempt in range(1, attempts + 1):
         with _open(source, reference, index, name) as handle:
-            values = list(_depths(handle, [region], thresholds, name))
+            values = list(_depths(handle, [region], thresholds, name, source))
         if any(depth for _, _, depth in values) or attempt == attempts:
             break
         time.sleep(BACKOFF[min(attempt, len(BACKOFF)) - 1])
@@ -391,7 +392,8 @@ def _check_regions(handle, wanted: list[Interval], name: str) -> None:
                                 f"in {name} ({lengths[chrom]:,} bp)")
 
 
-def _depths(handle, wanted: list[Interval], thresholds: DepthThresholds, name: str) -> Iterator[Depth]:
+def _depths(handle, wanted: list[Interval], thresholds: DepthThresholds, name: str,
+            source: str) -> Iterator[Depth]:
     keep = _keep(thresholds)
     for chrom, start, end in wanted:
         try:
@@ -400,6 +402,7 @@ def _depths(handle, wanted: list[Interval], thresholds: DepthThresholds, name: s
         except (OSError, ValueError) as e:
             hint = (" - the alignment index was not found beside it; pass --index"
                     if "index" in str(e).lower() else "")
-            raise CoverageError(f"cannot read {chrom}:{start + 1}-{end} of {name}: {e}{hint}") from e
+            raise CoverageError(redact(f"cannot read {chrom}:{start + 1}-{end} of {name}: {e}{hint}",
+                                       source)) from e
         for offset in range(end - start):
             yield chrom, start + offset + 1, sum(int(base[offset]) for base in counts)
