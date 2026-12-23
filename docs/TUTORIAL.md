@@ -142,8 +142,28 @@ reference sequence over the network. Only the PGx regions are read, a few megaby
 Beside the BED, `callable.json` records the thresholds, the source file name, the mean depth and
 the per-gene callable fraction. The thresholds are a policy choice, so they travel with the result.
 
+### What this establishes, and what it does not
+
+Read depth says a position was **assessed**. It does not say the sample matches the reference
+there, so a reference genotype inferred this way (`INFERRED_REF`) is weaker evidence than an
+explicit passing `0/0` call or a gVCF reference block, both of which carry the caller's own
+evidence for that position. Specifically:
+
+- The alignment must be the **same sample** as the VCF, from a compatible calling workflow.
+  Nothing in the pipeline can verify that; only the genome build is checked. A BED built from
+  the wrong alignment would manufacture confidence.
+- An alternate allele the caller missed, or that a filter removed before the VCF was written,
+  is invisible to a depth measurement.
+- Depth here counts base observations, not independent fragments: supplementary alignments are
+  counted, and the overlap of a read pair is counted twice.
+- The thresholds are a choice. A different `--min-depth` gives a different BED, which is why the
+  values used are written into the JSON summary.
+
 On NA12878 the command reports 98.7% of the regions callable at a mean depth of 31x, and the
-analysis goes from 3 of 6 genes called to 6 of 6, with no conflicts against PharmCAT. One gene
+analysis goes from 3 of 6 genes called to 6 of 6, with no conflicts against PharmCAT. Note what
+that agreement is and is not: PharmCAT receives the same preprocessed input, so it checks the
+allele-matching algorithm, not the evidence behind it. And NA12878 is the same person as GIAB's
+HG001 — reproducing the HG001 calls is a check on the chain, not an independent sample. One gene
 stays partially resolved: a 5.5 kb stretch at the 3' end of CYP2C9 is almost unread in this sample
 (11 reads in chr10:94,986,662-94,992,149), and nine defining positions sit inside it, so the BED
 excludes them and the pipeline keeps saying so. That is the point — the BED
@@ -162,7 +182,8 @@ supplies evidence where there is evidence, and withholds it where there is none.
 | gVCF (GATK / DeepVariant style, `<NON_REF>` or `<*>`) | **Supported.** A reference block that covers a defining position and passes QC (`GQ`, `DP` or `MIN_DP`) is evidence for `0/0` (`REF_CALL`); a failing block gives `FAILED_QC`. Variant sites written as `A,<NON_REF>` are split and analysed normally. A callable BED is not needed for positions covered by blocks. |
 | Phased VCF (`0\|1`, optional `FORMAT/PS`) | **Supported.** Phased genotypes constrain the diplotype search; genotypes phased without `PS` are treated as one chromosome-wide phase block. |
 | GRCh37 / hg19, contigs without `chr` (e.g. `10`), unsorted files | **Rejected** with an explanatory error (build mismatch, rename contigs with `bcftools annotate --rename-chrs`, sort with `bcftools sort`) |
-| BAM/CRAM, structural variants, copy number (needed for CYP2D6) | Not supported |
+| BAM/CRAM as the genotype source | Not supported. The pipeline reads genotypes only from a VCF; an alignment is used solely to derive callable regions (section 6) |
+| Structural variants, copy number (needed for CYP2D6) | Not supported |
 
 Any supported VCF can be analysed like this:
 

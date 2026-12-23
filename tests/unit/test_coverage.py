@@ -5,10 +5,20 @@ from pathlib import Path
 
 import pysam
 import pytest
+from pydantic import ValidationError
 from typer.testing import CliRunner
 
 from pgx.cli import app
-from pgx.coverage import CoverageError, DepthThresholds, callable_intervals, depth_profile, summarise
+from pgx.coverage import (
+    CoverageError,
+    DepthThresholds,
+    callable_intervals,
+    depth_profile,
+    redact,
+    source_name,
+    summarise,
+    validate_regions,
+)
 from pgx.targets import CallableRegions
 
 
@@ -131,11 +141,158 @@ def test_the_reference_registry_guard_restores_the_environment(tiny_bam, monkeyp
     assert os.environ["REF_PATH"] == "/my/cache/%s"
 
 
-def test_overlapping_gene_regions_do_not_hide_each_other():
-    r, _ = summarise([("chr1", p, 30) for p in range(1, 1001)], DepthThresholds(), regions_bp=1000,
-                     genes={"BIG": [("chr1", 0, 1000)], "SMALL": [("chr1", 100, 110)]})
-    assert r.genes["BIG"]["positions"] == 1000 - 10 + 10        # every base is attributed to some gene
-    assert sum(g["positions"] for g in r.genes.values()) == 1000
+def test_a_nested_gene_is_counted_in_full_and_so_is_the_one_around_it():
+    """Per-gene coverage answers "how much of this gene is callable", so a shared position counts
+    for both genes; the global totals still count it once."""
+    r, _ = summarise([("chr1", p, 30) for p in range(1, 101)], DepthThresholds(), regions_bp=100,
+                     genes={"BIG": [("chr1", 0, 100)], "SMALL": [("chr1", 10, 20)]})
+    assert r.genes["BIG"] == {"positions": 100, "callable": 100, "fraction": 1.0}
+    assert r.genes["SMALL"] == {"positions": 10, "callable": 10, "fraction": 1.0}
+    assert r.callable_bp == 100                                   # global counts each base once
+
+
+def test_partly_overlapping_genes_each_count_the_shared_bases():
+    depths = [("chr1", p, 30) for p in range(1, 16)] + [("chr1", p, 0) for p in range(16, 21)]
+    r, _ = summarise(depths, DepthThresholds(), regions_bp=20,
+                     genes={"LEFT": [("chr1", 0, 12)], "RIGHT": [("chr1", 8, 20)]})
+    assert r.genes["LEFT"] == {"positions": 12, "callable": 12, "fraction": 1.0}
+    assert r.genes["RIGHT"] == {"positions": 12, "callable": 7, "fraction": 0.5833}
+    assert r.callable_bp == 15
+
+
+def test_an_uncovered_shared_region_lowers_both_genes():
+    depths = [("chr1", p, 0) for p in range(1, 11)] + [("chr1", p, 30) for p in range(11, 21)]
+    r, _ = summarise(depths, DepthThresholds(), regions_bp=20,
+                     genes={"A": [("chr1", 0, 20)], "B": [("chr1", 0, 20)]})
+    assert r.genes["A"] == r.genes["B"] == {"positions": 20, "callable": 10, "fraction": 0.5}
+
+
+def test_a_gene_never_counts_its_own_position_twice():
+    r, _ = summarise([("chr1", p, 30) for p in range(1, 21)], DepthThresholds(), regions_bp=20,
+                     genes={"G": [("chr1", 0, 15), ("chr1", 10, 20)]})      # its own regions overlap
+    assert r.genes["G"] == {"positions": 20, "callable": 20, "fraction": 1.0}
+
+
+# ---- thresholds that would make nothing mean something ------------------------------
+@pytest.mark.parametrize("field,value", [("min_depth", 0), ("min_depth", -1),
+                                         ("min_mapq", -1), ("min_baseq", -5)])
+def test_invalid_thresholds_are_rejected_by_the_model(field, value):
+    with pytest.raises(ValidationError):
+        DepthThresholds(**{field: value})
+
+
+def test_zero_coverage_is_never_callable_even_when_asked_directly():
+    zeros = [("chr1", p, 0) for p in range(1, 11)]
+    with pytest.raises(CoverageError, match="at least 1"):
+        callable_intervals(zeros, 0)
+    with pytest.raises(CoverageError, match="at least 1"):
+        summarise(zeros, DepthThresholds.model_construct(min_depth=0, min_mapq=0, min_baseq=0),
+                  regions_bp=10)
+    assert callable_intervals(zeros, 1) == []
+
+
+@pytest.mark.parametrize("flag,value", [("--min-depth", "0"), ("--min-depth", "-3"),
+                                        ("--min-mapq", "-1"), ("--min-baseq", "-1")])
+def test_the_cli_rejects_invalid_thresholds(tmp_path, tiny_bam, flag, value):
+    r = CliRunner().invoke(app, ["callable", "-i", str(tiny_bam), "-o", str(tmp_path / "c.bed"),
+                                 "--regions", str(_regions(tmp_path)), flag, value],
+                           catch_exceptions=False)
+    assert r.exit_code == 1 and "invalid threshold" in r.output
+
+
+# ---- provenance labels must not carry credentials -----------------------------------
+@pytest.mark.parametrize("source,expected", [
+    ("https://host.invalid/path/sample.cram?token=DEMO_ONLY&sig=DEMO", "sample.cram"),
+    ("https://user:DEMO_ONLY@host.invalid/sample.cram#frag", "sample.cram"),
+    ("https://host.invalid/public/NA12878.final.cram", "NA12878.final.cram"),
+    ("s3://bucket/key/sample.bam?X-Amz-Signature=DEMO_ONLY", "sample.bam"),
+    ("/home/someone/private/sample.bam", "sample.bam"),
+    ("sample.bam", "sample.bam"),
+])
+def test_source_name_keeps_only_the_file_name(source, expected):
+    assert source_name(source) == expected
+    assert "DEMO_ONLY" not in source_name(source)
+
+
+def test_an_opening_failure_does_not_echo_the_credential(monkeypatch):
+    """htslib puts the URL it was given into its own error, query string and all."""
+    url = "https://host.invalid/sample.cram?token=DEMO_ONLY"
+
+    def boom(*a, **k):
+        raise OSError(f"failed to open {url}: connection refused")
+    monkeypatch.setattr(pysam, "AlignmentFile", boom)
+    with pytest.raises(CoverageError) as e:
+        list(depth_profile(url, [("chr1", 0, 10)], DepthThresholds(), reference=Path("/nope.fa")))
+    assert "DEMO_ONLY" not in str(e.value) and "sample.cram" in str(e.value)
+
+
+def test_redact_removes_credentials_from_someone_elses_message():
+    url = "https://user:DEMO_ONLY@host.invalid/x.cram?sig=DEMO_ONLY"
+    assert "DEMO_ONLY" not in redact(f"htslib: cannot read {url} (sig=DEMO_ONLY)", url)
+    assert redact("a local message", "/data/x.bam") == "a local message"
+
+
+def test_the_sidecar_of_a_remote_alignment_carries_no_credential(tmp_path, tiny_bam, monkeypatch):
+    import pgx.coverage as cov
+    url = "https://host.invalid/sample.bam?token=DEMO_ONLY"
+    real = cov.depth_profile
+    monkeypatch.setattr(cov, "depth_profile", lambda src, *a, **k: real(tiny_bam, *a, **k))
+    out = tmp_path / "c.bed"
+    r = CliRunner().invoke(app, ["callable", "-i", url, "-o", str(out),
+                                 "--regions", str(_regions(tmp_path))], catch_exceptions=False)
+    assert r.exit_code == 0, r.output
+    text = (tmp_path / "c.json").read_text() + r.output
+    assert "DEMO_ONLY" not in text and '"source": "sample.bam"' in (tmp_path / "c.json").read_text()
+
+
+# ---- outputs must never destroy inputs ----------------------------------------------
+def test_an_output_that_would_overwrite_an_input_is_refused(tmp_path, tiny_bam):
+    regions_bed = _regions(tmp_path)
+    before = tiny_bam.read_bytes()
+    for target in (tiny_bam, regions_bed):
+        r = CliRunner().invoke(app, ["callable", "-i", str(tiny_bam), "-o", str(target),
+                                     "--regions", str(regions_bed)], catch_exceptions=False)
+        assert r.exit_code == 1 and ("overwrite" in r.output or "must end in .bed" in r.output)
+    assert tiny_bam.read_bytes() == before                       # the inputs are untouched
+    assert regions_bed.read_text() == "chr1\t95\t115\tTESTGENE\n"
+
+
+def test_the_same_file_under_another_name_is_still_an_input(tmp_path, tiny_bam):
+    regions_bed = _regions(tmp_path)
+    link = tmp_path / "alias.bed"
+    link.symlink_to(regions_bed)
+    r = CliRunner().invoke(app, ["callable", "-i", str(tiny_bam), "-o", str(link),
+                                 "--regions", str(regions_bed)], catch_exceptions=False)
+    assert r.exit_code == 1 and "overwrite" in r.output
+
+
+def test_the_sidecar_may_not_overwrite_an_input_either(tmp_path, tiny_bam):
+    (tmp_path / "callable.json").write_text("{}")
+    r = CliRunner().invoke(app, ["callable", "-i", str(tiny_bam), "-o", str(tmp_path / "callable.bed"),
+                                 "--regions", str(tmp_path / "callable.json")], catch_exceptions=False)
+    assert r.exit_code == 1 and "overwrite" in r.output
+
+
+def test_the_output_must_be_named_bed(tmp_path, tiny_bam):
+    r = CliRunner().invoke(app, ["callable", "-i", str(tiny_bam), "-o", str(tmp_path / "c.txt"),
+                                 "--regions", str(_regions(tmp_path))], catch_exceptions=False)
+    assert r.exit_code == 1 and "must end in .bed" in r.output
+
+
+# ---- malformed regions ---------------------------------------------------------------
+@pytest.mark.parametrize("region,message", [
+    (("chr1", -5, 100), "before the contig"),
+    (("chr1", 200, 100), "empty or inverted"),
+    (("chr1", 100, 100), "empty or inverted"),
+])
+def test_malformed_regions_are_rejected_before_merging(region, message):
+    with pytest.raises(CoverageError, match=message):
+        validate_regions([("chr1", 0, 10), region])
+
+
+def test_a_region_past_the_end_of_its_contig_is_rejected(tiny_bam):
+    with pytest.raises(CoverageError, match="runs past the end"):
+        list(depth_profile(tiny_bam, [("chr1", 0, 248_956_423)], DepthThresholds()))
 
 
 def test_depth_counts_only_reads_above_mapq_and_baseq(tiny_bam):
@@ -212,9 +369,10 @@ def test_cli_reports_a_missing_alignment_as_a_message(tmp_path):
 
 
 def test_cli_refuses_an_output_name_its_own_summary_would_overwrite(tmp_path, tiny_bam):
+    """A .json output would be replaced by its own sidecar; requiring .bed rules that out."""
     r = CliRunner().invoke(app, ["callable", "-i", str(tiny_bam), "-o", str(tmp_path / "c.json"),
                                  "--regions", str(_regions(tmp_path))], catch_exceptions=False)
-    assert r.exit_code == 1 and "overwritten" in r.output
+    assert r.exit_code == 1 and "must end in .bed" in r.output
 
 
 def test_cli_accepts_a_whitespace_separated_regions_bed(tmp_path, tiny_bam):

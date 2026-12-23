@@ -97,27 +97,50 @@ def callable_regions(
     """Stage 0b: the regions an alignment actually assessed, as a BED for `analyze -b`.
 
     A variant-only VCF cannot distinguish "reference here" from "never looked here". This
-    answers that from the reads. The thresholds are a policy choice and are recorded in the
-    JSON summary beside the BED.
+    answers the second half from the reads. It does not establish that a covered position is
+    homozygous reference: the alignment must be the same sample as the VCF and come from a
+    compatible calling workflow, and an alternate allele the caller missed or a filter dropped
+    is invisible here. The thresholds are a policy choice, recorded in the JSON summary.
     """
-    from .coverage import CoverageError, DepthThresholds, depth_profile, merge_regions, summarise, write_bed
+    from pydantic import ValidationError
+
+    from .coverage import (
+        CoverageError,
+        DepthThresholds,
+        depth_profile,
+        merge_regions,
+        source_name,
+        summarise,
+        validate_regions,
+        write_bed,
+    )
     _ca_bundle()
     bed = regions or ROOT / "data/references/pgx_targets.bed"
     sidecar = output.with_suffix(".json")
-    if sidecar == output:
-        typer.echo("--output would be overwritten by its own .json summary; use a .bed name")
-        raise typer.Exit(1)
+    alignment = None if "://" in input else Path(input)
+    try:
+        _check_outputs(output, sidecar, [bed, reference, index, alignment])
+    except ValueError as e:
+        typer.echo(str(e))
+        raise typer.Exit(1) from None
+    try:
+        thresholds = DepthThresholds(min_depth=min_depth, min_mapq=min_mapq, min_baseq=min_baseq)
+    except ValidationError as e:
+        bad = ", ".join(str(err["loc"][0]) for err in e.errors())
+        typer.echo(f"invalid threshold ({bad}): min-depth must be at least 1 and the quality "
+                   "floors cannot be negative")
+        raise typer.Exit(1) from None
     try:
         genes = _regions_by_gene(bed)
-    except (OSError, ValueError) as e:
-        typer.echo(f"cannot read the regions BED {bed.name}: {e}")
+        spans = validate_regions(merge_regions(span for spans_of_gene in genes.values()
+                                               for span in spans_of_gene))
+    except (OSError, ValueError, CoverageError) as e:
+        typer.echo(f"cannot use the regions BED {bed.name}: {e}")
         raise typer.Exit(1) from None
-    spans = merge_regions(span for regions_of_gene in genes.values() for span in regions_of_gene)
-    thresholds = DepthThresholds(min_depth=min_depth, min_mapq=min_mapq, min_baseq=min_baseq)
     try:
         report, intervals = summarise(depth_profile(input, spans, thresholds, reference, index), thresholds,
                                       regions_bp=sum(e - s for _, s, e in spans),
-                                      source=Path(input).name, genes=genes)
+                                      source=source_name(input), genes=genes)
         output.parent.mkdir(parents=True, exist_ok=True)
         write_bed(intervals, output)
         sidecar.write_text(report.model_dump_json(indent=2))
@@ -133,6 +156,25 @@ def callable_regions(
     for gene, g in report.genes.items():
         typer.echo(f"  {gene:9} {g['callable']:>7,}/{g['positions']:<7,} {100 * g['fraction']:5.1f}%")
     typer.echo(f"-> {output} and {sidecar.name}")
+
+
+def _check_outputs(output: Path, sidecar: Path, inputs: list[Path | None]) -> None:
+    """Refuse to write over an input. `pgx callable -i x.bam -o x.bam` would destroy the alignment,
+    because the whole file is read before anything is written."""
+    if output.suffix.lower() != ".bed":
+        raise ValueError(f"--output must end in .bed, not {output.suffix or 'nothing'}")
+    def key(path: Path) -> tuple:
+        resolved = path.expanduser().resolve()
+        try:                                          # same file under another name or a symlink
+            st = resolved.stat()
+            return (st.st_dev, st.st_ino)
+        except OSError:
+            return (str(resolved),)
+    taken = {key(p): p for p in inputs if p is not None}
+    for out in (output, sidecar):
+        clash = taken.get(key(out))
+        if clash is not None:
+            raise ValueError(f"{out.name} would overwrite the input {clash.name}; choose another --output")
 
 
 def _regions_by_gene(bed: Path) -> dict[str, list[tuple[str, int, int]]]:

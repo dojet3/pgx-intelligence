@@ -2,20 +2,28 @@
 
 Skipped unless `PGX_TEST_CRAM` points at an alignment of NA12878 (a local BAM/CRAM or a URL).
 `PGX_TEST_REFERENCE` is required for a CRAM, and `PGX_TEST_INDEX` for a remote one, whose index
-htslib will not fetch for itself when the server answers `.crai` with a redirect. Run by the `callable` job of
-.github/workflows/release-validation.yml against the public 1000 Genomes 30x CRAM.
+htslib will not fetch for itself when the server answers `.crai` with a redirect. Run by the
+`callable` job of .github/workflows/release-validation.yml against the public 1000 Genomes 30x
+CRAM.
 
-The expected calls are NA12878's, and they are the GIAB HG001 truth-set result for the same
-person — so this checks the whole chain, not just that the command produced a file.
+The expected calls are not this implementation's own output: they are read from
+`docs/validation/results-v0.1.0.json`, the recorded v0.1.0 run over the GIAB HG001 truth set.
+NA12878 and HG001 are the same person, sequenced and called twice by different projects, so
+reproducing those calls from the raw 1000 Genomes call set is evidence about the whole chain. It
+is not independent validation: one individual, and GIAB's truth set is a consensus, not ground
+truth.
+
+The BED is built by invoking the CLI, so the test and production paths cannot diverge.
 """
 import json
 import os
 from pathlib import Path
 
 import pytest
+from typer.testing import CliRunner
 
 import pgx.pipeline as pipeline
-from pgx.coverage import DepthThresholds, depth_profile, summarise, write_bed
+from pgx.cli import app
 from pgx.runs import read_pointer
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -23,7 +31,7 @@ CRAM = os.getenv("PGX_TEST_CRAM")
 REFERENCE = os.getenv("PGX_TEST_REFERENCE")
 INDEX = os.getenv("PGX_TEST_INDEX")
 VCF = ROOT / "data/samples/NA12878_1kgp_raw_pgx.vcf.gz"
-TARGETS = ROOT / "data/references/pgx_targets.bed"
+RECORDED = ROOT / "docs/validation/results-v0.1.0.json"
 
 pytestmark = [
     pytest.mark.getrm,
@@ -31,40 +39,72 @@ pytestmark = [
     pytest.mark.skipif(not VCF.exists(), reason="run `pgx fetch 1kgp NA12878` first"),
 ]
 
-# NA12878 = GIAB HG001. Same calls as the truth-set run, from the raw 1000G call set.
-EXPECTED = {"CYP2C19": ["*1/*2"], "CYP2C9": ["*1/*2"], "SLCO1B1": ["*1/*15"],
-            "TPMT": ["*1/*1"], "NUDT15": ["*1/*1"]}
+
+@pytest.fixture(scope="module")
+def truth() -> dict[str, dict]:
+    """The recorded v0.1.0 HG001 run: same person, GIAB truth set, GIAB confident BED."""
+    samples = json.loads(RECORDED.read_text())["samples"]
+    hg001 = next(s for s in samples if s["id"] == "HG001")["modes"]["pipeline"]
+    return {g["gene"]: g for g in hg001["genes"]}
 
 
 @pytest.fixture(scope="module")
 def callable_bed(tmp_path_factory):
-    regions = [(c, int(s), int(e)) for c, s, e, *_ in
-               (line.split("\t") for line in TARGETS.read_text().splitlines() if line.strip())]
-    bed = tmp_path_factory.mktemp("callable") / "callable.bed"
-    report, intervals = summarise(
-        depth_profile(CRAM, regions, DepthThresholds(), Path(REFERENCE) if REFERENCE else None,
-                      Path(INDEX) if INDEX else None),
-        DepthThresholds(), regions_bp=sum(e - s for _, s, e in regions), source=Path(CRAM).name)
-    write_bed(intervals, bed)
-    return bed, report
+    out = tmp_path_factory.mktemp("callable") / "callable.bed"
+    args = ["callable", "-i", CRAM, "-o", str(out)]
+    if REFERENCE:
+        args += ["--reference", REFERENCE]
+    if INDEX:
+        args += ["--index", INDEX]
+    result = CliRunner().invoke(app, args, catch_exceptions=False)
+    assert result.exit_code == 0, result.output
+    return out, json.loads(out.with_suffix(".json").read_text())
+
+
+@pytest.fixture(scope="module")
+def findings(callable_bed, tmp_path_factory):
+    bed, _ = callable_bed
+    out = tmp_path_factory.mktemp("run")
+    manifest, findings = pipeline.run(pipeline.RunOptions(
+        input_vcf=VCF, output_dir=out, callable_bed=bed, annotate=False))
+    assert findings is not None and read_pointer(out / manifest.sample) is not None
+    return findings
 
 
 def test_the_pgx_regions_are_well_covered(callable_bed):
     _, report = callable_bed
-    assert report.mean_depth > 20, "a 30x alignment should average well over 20x here"
-    assert report.callable_bp / report.regions_bp > 0.95
+    assert report["mean_depth"] > 20, "a 30x alignment should average well over 20x here"
+    assert report["callable_bp"] / report["regions_bp"] > 0.95
+    assert report["thresholds"]["min_depth"] >= 1
 
 
-def test_the_callable_bed_turns_three_no_calls_into_calls(callable_bed, tmp_path):
-    bed, _ = callable_bed
-    manifest, findings = pipeline.run(pipeline.RunOptions(
-        input_vcf=VCF, output_dir=tmp_path, callable_bed=bed, annotate=False))
-    assert findings is not None
+def test_pharmcat_actually_ran(findings):
+    """An empty conflicts list means nothing if the comparison never happened."""
+    assert findings.provenance.get("pharmcat_jar", "").startswith("3.")
+    assert all(g.concordant_with_pharmcat is not None for g in findings.genes)
+    assert all(g.pharmcat_diplotypes for g in findings.genes)
+    assert findings.guidance_comparison is not None
+
+
+def test_every_gene_is_callable_and_agrees_with_the_recorded_truth_run(findings, truth):
+    for gene in findings.genes:
+        recorded = set(truth[gene.gene]["diplotypes"])
+        assert gene.diplotypes, f"{gene.gene} should be callable once a BED supplies the evidence"
+        assert set(gene.diplotypes) <= recorded, (gene.gene, gene.diplotypes, sorted(recorded))
     calls = {g.gene: g.diplotypes for g in findings.genes}
-    assert {g: calls.get(g) for g in EXPECTED} == EXPECTED, calls
-    assert all(g.diplotypes for g in findings.genes), "every gene should be callable now"
+    assert calls["VKORC1"] == truth["VKORC1"]["diplotypes"]      # rs9923231 genotype, not a star allele
+    assert set(calls["SLCO1B1"]) < set(truth["SLCO1B1"]["diplotypes"])   # strictly more specific here
     assert findings.conflicts == [], findings.conflicts
-    assert read_pointer(tmp_path / manifest.sample) is not None
+
+
+def test_the_cyp2c9_coverage_gap_stays_unresolved_rather_than_becoming_reference(findings):
+    """Nine CYP2C9 defining positions sit in a stretch this sample's short reads barely cover.
+    The derived BED must leave them MISSING, not let them pass as reference."""
+    gene = next(g for g in findings.genes if g.gene == "CYP2C9")
+    assert gene.position_sources.get("MISSING", 0) > 0
+    assert gene.position_sources.get("INFERRED_REF", 0) > 0      # the BED did supply evidence elsewhere
+    assert gene.phenotype_resolution != "UNIQUE"
+    assert gene.diplotypes == ["*1/*2"]                          # still called, with the doubt recorded
 
 
 def test_without_the_bed_three_genes_are_no_called(tmp_path):
@@ -77,5 +117,5 @@ def test_without_the_bed_three_genes_are_no_called(tmp_path):
 
 def test_the_sidecar_is_portable(callable_bed):
     _, report = callable_bed
-    assert "/" not in report.source and "\\" not in report.source
-    assert str(ROOT) not in json.dumps(report.model_dump())
+    assert "/" not in report["source"] and "\\" not in report["source"] and "?" not in report["source"]
+    assert str(ROOT) not in json.dumps(report)

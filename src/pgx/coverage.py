@@ -9,10 +9,19 @@ This module answers the question from the alignment the VCF was called from. It 
 the regions where read depth clears a stated threshold, as a BED that `pgx analyze -b`
 consumes, plus a JSON sidecar recording the thresholds and the source file.
 
-The thresholds are a policy, not a fact. They are recorded in the sidecar so a run that
-used the BED can be reproduced and argued with; they are never inferred from the data.
-Coverage is evidence of assessment, not of correctness: a well-covered position can still
-be mis-genotyped, and this module says nothing about that.
+What coverage does and does not establish, since this is the crux:
+
+- Depth says a position was *assessed*. It does not say the sample is homozygous reference
+  there. A well-covered position can carry an alternate allele that the caller missed, or that
+  a filter removed before the VCF was written.
+- So INFERRED_REF derived this way is an inference under an assumption, weaker than an explicit
+  passing 0/0 genotype and weaker than a gVCF reference block, both of which carry the caller's
+  own evidence for that position.
+- The assumption is that the alignment and the VCF are the same sample and come from a
+  compatible calling workflow. Nothing here can check that; a BED from the wrong sample would
+  manufacture confidence. The genome build is checked, which is not the same thing.
+- The thresholds are a policy, not a fact. They are recorded in the sidecar so a run can be
+  reproduced and argued with; they are never inferred from the data.
 """
 from __future__ import annotations
 
@@ -20,7 +29,7 @@ import bisect
 import os
 from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
-from pathlib import Path
+from pathlib import Path, PurePath, PurePosixPath
 from typing import NamedTuple
 from urllib.parse import urlsplit
 
@@ -38,10 +47,14 @@ class CoverageError(Exception):
 
 
 class DepthThresholds(BaseModel):
-    """What this run counted as assessed. Recorded with every result."""
-    min_depth: int = 10                 # reads covering the position
-    min_mapq: int = 20                  # reads below this are not counted
-    min_baseq: int = 20                 # bases below this are not counted
+    """What this run counted as assessed. Recorded with every result.
+
+    `min_depth` is at least 1: at 0 every position would be "callable", including ones no read
+    covers, and the pipeline would then infer a reference genotype from nothing at all.
+    """
+    min_depth: int = Field(10, ge=1)    # reads covering the position
+    min_mapq: int = Field(20, ge=0)     # reads below this are not counted
+    min_baseq: int = Field(20, ge=0)    # bases below this are not counted
 
 
 class CallableReport(BaseModel):
@@ -85,7 +98,10 @@ class _Intervals:
 
 
 def callable_intervals(depths: Iterable[Depth], min_depth: int) -> list[Interval]:
-    """BED intervals covering every position whose depth reaches `min_depth`."""
+    """BED intervals covering every position whose depth reaches `min_depth` (at least 1)."""
+    if min_depth < 1:
+        raise CoverageError(f"min_depth must be at least 1, not {min_depth}: "
+                            "at 0 a position no read covers would count as assessed")
     builder = _Intervals()
     for chrom, pos, depth in depths:
         if depth >= min_depth:
@@ -94,41 +110,40 @@ def callable_intervals(depths: Iterable[Depth], min_depth: int) -> list[Interval
 
 
 class _GeneIndex:
-    """Which gene, if any, a position belongs to.
+    """Which genes cover a position - all of them, not one.
 
-    Gene regions may overlap or nest - CYP2C19 and CYP2C9 are 12 kb apart on chr10, and a region
-    defined by its defining positions can reach into a neighbour. Overlapping spans are swept into
-    disjoint segments, so a nested span never hides the one containing it; where two genes do
-    cover a position, the first by sorted order owns it, deterministically.
+    Global coverage counts a position once; per-gene coverage counts it for every gene whose
+    region contains it, so a gene nested inside another is not hidden by it. Regions belonging to
+    the same gene are merged first, so a gene never counts one of its own positions twice.
+    Overlapping spans are swept into disjoint segments, each carrying the genes that cover it.
     """
 
     def __init__(self, genes: dict[str, list[Interval]]):
-        owned: dict[str, list[tuple[str, int, int]]] = {}                  # contig -> (gene, start, end)
+        owned: dict[str, list[tuple[str, int, int]]] = {}              # contig -> (gene, start, end)
         for gene, regions in genes.items():
-            for chrom, start, end in regions:
-                if end > start:
-                    owned.setdefault(chrom, []).append((gene, start, end))
-        self._segments: dict[str, list[tuple[int, int, str]]] = {}
+            for chrom, start, end in merge_regions(r for r in regions if r[2] > r[1]):
+                owned.setdefault(chrom, []).append((gene, start, end))
+        self._segments: dict[str, list[tuple[int, int, tuple[str, ...]]]] = {}
         for chrom, items in owned.items():
-            ordered = sorted(items, key=lambda x: (x[1], x[2], x[0]))
-            edges = sorted({e for _, start, end in ordered for e in (start, end)})
+            edges = sorted({e for _, start, end in items for e in (start, end)})
             segments = []
             for a, b in zip(edges, edges[1:], strict=False):
-                owner = next((g for g, start, end in ordered if start <= a and b <= end), None)
-                if owner is not None:
-                    segments.append((a, b, owner))
+                covering = tuple(sorted(g for g, start, end in items if start <= a and b <= end))
+                if covering:
+                    segments.append((a, b, covering))
             self._segments[chrom] = segments
         self._starts = {c: [a for a, _, _ in seg] for c, seg in self._segments.items()}
 
-    def of(self, chrom: str, pos: int) -> str | None:
+    def at(self, chrom: str, pos: int) -> tuple[str, ...]:
+        """Every gene covering this 1-based position."""
         segments = self._segments.get(chrom)
         if not segments:
-            return None
+            return ()
         i = bisect.bisect_right(self._starts[chrom], pos - 1) - 1
         if i < 0:
-            return None
-        start, end, gene = segments[i]
-        return gene if start < pos <= end else None
+            return ()
+        start, end, genes = segments[i]
+        return genes if start < pos <= end else ()
 
 
 def merge_regions(regions: Iterable[Interval]) -> list[Interval]:
@@ -152,6 +167,8 @@ class CallableSummary(NamedTuple):
 def summarise(depths: Iterable[Depth], thresholds: DepthThresholds, regions_bp: int,
               source: str = "", genes: dict[str, list[Interval]] | None = None) -> CallableSummary:
     """Consume a depth stream once and report intervals, totals and per-gene coverage."""
+    if thresholds.min_depth < 1:
+        raise CoverageError(f"min_depth must be at least 1, not {thresholds.min_depth}")
     builder = _Intervals()
     index = _GeneIndex(genes) if genes else None
     per_gene: dict[str, list[int]] = {g: [0, 0] for g in (genes or {})}
@@ -164,8 +181,7 @@ def summarise(depths: Iterable[Depth], thresholds: DepthThresholds, regions_bp: 
             callable_bp += 1
             builder.add(chrom, pos)
         if index is not None:
-            gene = index.of(chrom, pos)
-            if gene is not None:
+            for gene in index.at(chrom, pos):
                 per_gene[gene][0] += 1
                 per_gene[gene][1] += int(is_callable)
     intervals = builder.finish()
@@ -193,6 +209,50 @@ def _keep(thresholds: DepthThresholds):
         return not (read.is_unmapped or read.is_secondary or read.is_qcfail or read.is_duplicate) \
             and read.mapping_quality >= thresholds.min_mapq
     return keep
+
+
+def source_name(source: str) -> str:
+    """A provenance label safe to put in a shareable artifact or an error message.
+
+    A remote alignment is often reached through a signed URL whose query string carries a
+    temporary credential, and `Path(url).name` keeps it. Only the final path component survives
+    here: no host, no query, no fragment, no userinfo. The URL actually used is untouched.
+    """
+    split = urlsplit(source)
+    if split.scheme in ("http", "https", "ftp", "ftps", "s3", "gs"):
+        return PurePosixPath(split.path).name or "alignment"
+    return PurePath(source).name or PurePosixPath(source).name or "alignment"
+
+
+def redact(text: str, source: str) -> str:
+    """Strip a credential-bearing URL out of a message written by someone else.
+
+    htslib and pysam put the URL they were given into their errors, query string and all, so an
+    error repeated verbatim can leak a signed URL into a log or a report.
+    """
+    if "://" not in source:
+        return text
+    split = urlsplit(source)
+    safe = source_name(source)
+    for secret in (source, split.query, f"{split.username}:{split.password}"):
+        if secret and secret not in ("", "None:None"):
+            text = text.replace(secret, safe if secret == source else "<redacted>")
+    return text
+
+
+def validate_regions(regions: Iterable[Interval]) -> list[Interval]:
+    """Reject malformed intervals before merging can hide them. Raises CoverageError."""
+    checked = []
+    for chrom, start, end in regions:
+        where = f"{chrom}:{start}-{end}"
+        if start < 0:
+            raise CoverageError(f"region {where} starts before the contig")
+        if end <= start:
+            raise CoverageError(f"region {where} is empty or inverted; BED is half-open, so end > start")
+        checked.append((chrom, start, end))
+    if not checked:
+        raise CoverageError("no regions to assess")
+    return checked
 
 
 def _is_cram(source: str) -> bool:
@@ -262,8 +322,8 @@ def depth_profile(alignment: str | Path, regions: Iterable[Interval], thresholds
             handle = pysam.AlignmentFile(source, reference_filename=str(reference) if reference else None,
                                          index_filename=str(index) if index else None)
         except (OSError, ValueError) as e:
-            raise CoverageError(f"cannot open {Path(source).name}: {e}") from e
-        yield from _depths(handle, list(regions), thresholds, Path(source).name)
+            raise CoverageError(redact(f"cannot open {source_name(source)}: {e}", source)) from e
+        yield from _depths(handle, validate_regions(regions), thresholds, source_name(source))
 
 
 def _depths(handle, wanted: list[Interval], thresholds: DepthThresholds, name: str) -> Iterator[Depth]:
@@ -275,6 +335,11 @@ def _depths(handle, wanted: list[Interval], thresholds: DepthThresholds, name: s
                                 f"it uses names like {', '.join(sorted(known)[:3])}. "
                                 "A GRCh38 alignment with 'chr'-prefixed names is required.")
         _check_build(handle, name)
+        lengths = dict(zip(handle.references, handle.lengths, strict=True))
+        for chrom, start, end in wanted:
+            if end > lengths[chrom]:
+                raise CoverageError(f"region {chrom}:{start}-{end} runs past the end of {chrom} "
+                                    f"in {name} ({lengths[chrom]:,} bp)")
         keep = _keep(thresholds)
         for chrom, start, end in wanted:
             try:
