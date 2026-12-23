@@ -27,7 +27,7 @@ from collections import Counter
 
 from pydantic import BaseModel, Field
 
-from ..targets import CALLED, GeneTargets
+from ..targets import CALLED, GeneTargets, PositionCall
 
 IUPAC = {"R": "AG", "Y": "CT", "S": "CG", "W": "AT", "K": "GT", "M": "AC",
          "B": "CGT", "D": "AGT", "H": "ACT", "V": "ACG", "N": "ACGT"}
@@ -62,6 +62,21 @@ class ResolvingPosition(BaseModel):
     outcomes_by_genotype: dict[str, list[str]]
 
 
+class NoCallDetail(BaseModel):
+    """Why a gene was declined under the missing-data policy, and what assuming reference would give.
+
+    The hypothetical is the call this pipeline refuses to make: every uncalled position read as
+    homozygous reference. It is context for the reader, never a result, and it never appears in
+    `diplotypes`, `phenotype_resolution`, `status` or any drug guidance.
+    """
+    missing: int
+    total: int
+    threshold: float                              # max_missing_fraction in force
+    missing_by_source: dict[str, int]             # MISSING, FAILED_QC, AMBIGUOUS, ...
+    hypothetical_diplotype: str | None = None     # " or "-joined when several tie
+    hypothetical_phenotype: str | None = None     # only when every tied candidate agrees
+
+
 class GeneResult(BaseModel):
     gene: str
     status: str                     # CALLED | CALLED_WITH_MISSING | AMBIGUOUS | NO_CALL
@@ -87,6 +102,7 @@ class GeneResult(BaseModel):
     competing_keys: list[str | None] = Field(default_factory=list)  # CPIC keys of those outcomes
     candidates_truncated: bool = False                              # compatible set is incomplete
     resolving_positions: list[ResolvingPosition] = Field(default_factory=list)
+    no_call_detail: NoCallDetail | None = None                      # set only for a policy no-call
     diplotypes: list[Diplotype] = Field(default_factory=list)
     alternatives: list[str] = Field(default_factory=list)
     heterozygous_positions: int = 0
@@ -208,8 +224,22 @@ def _sort_pair(defn: GeneDefinition, a: str, b: str) -> tuple[str, str]:
     return first, second
 
 
+def _assume_reference(defn: GeneDefinition, targets: GeneTargets) -> tuple[str | None, str | None]:
+    """(diplotype, phenotype) with every uncalled position read as homozygous reference."""
+    calls = [c if c.source in CALLED else
+             PositionCall(**{**c.model_dump(), "source": "INFERRED_REF", "alleles": [c.ref, c.ref],
+                             "phased": False, "phase_set": None})
+             for c in targets.calls]
+    r = match_gene(defn, targets.model_copy(update={"calls": calls}), max_missing_fraction=1.0,
+                   _hypothetical=True)
+    if not r.diplotypes:
+        return None, None
+    phenotypes = {d.phenotype for d in r.diplotypes}
+    return " or ".join(d.name for d in r.diplotypes), phenotypes.pop() if len(phenotypes) == 1 else None
+
+
 def match_gene(defn: GeneDefinition, targets: GeneTargets,
-               max_missing_fraction: float = MAX_MISSING_FRACTION) -> GeneResult:
+               max_missing_fraction: float = MAX_MISSING_FRACTION, *, _hypothetical: bool = False) -> GeneResult:
     res = GeneResult(gene=defn.gene, status="NO_CALL")
     genotype: dict[int, list[str] | None] = {}
     block_of: dict[int, str] = {}
@@ -229,6 +259,13 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
     if len(res.missing_positions) > max_missing_fraction * len(defn.positions):
         res.messages.append(f"{len(res.missing_positions)}/{len(defn.positions)} positions "
                             "missing - too little data to call this gene")
+        if not _hypothetical:                    # the recursion below cannot nest
+            uncalled = [c.source for c in targets.calls if c.source not in CALLED]
+            diplotype, phenotype = _assume_reference(defn, targets)
+            res.no_call_detail = NoCallDetail(
+                missing=len(res.missing_positions), total=len(defn.positions),
+                threshold=max_missing_fraction, missing_by_source=dict(sorted(Counter(uncalled).items())),
+                hypothetical_diplotype=diplotype, hypothetical_phenotype=phenotype)
         return res
     if len(blocks) > MAX_HETS:
         res.messages.append(f"{len(blocks)} independent phase blocks - phasing search too large")

@@ -180,3 +180,38 @@ def test_truncated_search_lists_no_positions_and_says_why(monkeypatch):
     r = match_gene(DEFN, _targets("AT", "CC", None), max_missing_fraction=0.5)
     assert r.candidates_truncated and r.resolving_positions == []
     assert any("could not be listed" in msg for msg in r.messages)
+
+
+# --- v0.2.0 Task 2.3: a policy no-call carries its arithmetic ----------------------------------
+
+def test_policy_no_call_records_counts_and_threshold():
+    r = match_gene(DEFN, _targets("AT", None, None), max_missing_fraction=0.5)
+    d = r.no_call_detail
+    assert r.status == "NO_CALL" and d is not None
+    assert (d.missing, d.total, d.threshold) == (2, 3, 0.5)
+    assert d.missing_by_source == {"MISSING": 2}
+
+
+def test_policy_no_call_reports_the_assume_reference_result_as_hypothetical():
+    """With 200 and 300 assumed reference, AT/CC/GG is *1/*2, an Intermediate Metabolizer."""
+    r = match_gene(DEFN, _targets("AT", None, None), max_missing_fraction=0.5)
+    assert r.no_call_detail.hypothetical_diplotype == "*1/*2"
+    assert r.no_call_detail.hypothetical_phenotype == "Intermediate Metabolizer"
+
+
+def test_hypothetical_does_not_appear_in_diplotypes_or_phenotype():
+    r = match_gene(DEFN, _targets(None, None, None), max_missing_fraction=0.1)
+    assert r.status == "NO_CALL" and r.diplotypes == [] and r.phenotype_resolution == "NONE"
+    assert r.competing_outcomes == [] and r.resolving_positions == []
+    assert r.no_call_detail.hypothetical_diplotype == "*1/*1"
+
+
+def test_hypothetical_is_absent_when_assuming_reference_still_explains_nothing():
+    r = match_gene(DEFN, _targets("AA", "TT", None), max_missing_fraction=0.1)
+    assert r.no_call_detail is not None and r.no_call_detail.hypothetical_diplotype is None
+
+
+def test_other_no_calls_carry_no_policy_detail():
+    """A novel allele is not a policy choice about missing data."""
+    r = match_gene(DEFN, _targets("AA", "TT", "GG"))
+    assert r.status == "NO_CALL" and r.no_call_detail is None
