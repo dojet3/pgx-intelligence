@@ -229,3 +229,46 @@ def test_cli_summary_lines_for_an_open_and_a_declined_gene():
     assert uncertainty_lines(declined) == [
         "no call by policy: 2/3 positions uncalled, limit 50%; "
         "if assumed reference: *1/*2 (hypothetical, not a result)"]
+
+
+def test_next_steps_match_the_evidence_that_is_actually_missing():
+    """A record that failed QC has been assessed; a BED would not change it."""
+    t = _targets("AT", None, None)
+    t.calls[1].source = "FAILED_QC"
+    r = match_gene(DEFN, t, max_missing_fraction=0.5)
+    steps = r.no_call_detail.next_steps
+    assert r.no_call_detail.missing_by_source == {"FAILED_QC": 1, "MISSING": 1}
+    assert len(steps) == 2
+    assert any("failed QC" in s and "will not change" in s for s in steps)
+    assert any("callable-regions BED" in s for s in steps)
+
+
+def test_only_missing_records_are_told_to_supply_a_bed():
+    t = _targets("AT", None, None)
+    for c in t.calls:
+        if c.source == "MISSING":
+            c.source = "AMBIGUOUS"
+    r = match_gene(DEFN, t, max_missing_fraction=0.5)
+    steps = r.no_call_detail.next_steps
+    assert steps and not any("BED" in s or "gVCF" in s for s in steps)
+    assert all("records conflict" in s for s in steps)
+
+
+def test_an_unfinished_hypothetical_search_is_not_reported_as_no_match():
+    """Hitting the phase limit says nothing about whether a diplotype exists."""
+    import pgx.interpretation.matcher as m
+    r_ok = match_gene(DEFN, _targets("AT", None, None), max_missing_fraction=0.5)
+    assert r_ok.no_call_detail.hypothetical_status == "resolved"
+    m_hets = m.MAX_HETS
+    try:
+        m.MAX_HETS = 0
+        r = match_gene(DEFN, _targets("AT", None, None), max_missing_fraction=0.5)
+    finally:
+        m.MAX_HETS = m_hets
+    assert r.no_call_detail.hypothetical_status == "incomplete"
+    assert r.no_call_detail.hypothetical_diplotype is None
+
+
+def test_a_genuinely_unexplainable_hypothetical_is_reported_as_no_match():
+    r = match_gene(DEFN, _targets("AA", "TT", None), max_missing_fraction=0.1)
+    assert r.no_call_detail.hypothetical_status == "no_match"

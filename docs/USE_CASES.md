@@ -81,8 +81,8 @@ Measuring uncertainty is only half of it; these three fields say what to do abou
 
 | Gene | State | What the report adds |
 |---|---|---|
-| SLCO1B1 | `PARTIAL` (Decreased or Poor Function) | rs71581941 is the single uncalled defining position that separates them — `C/C` → Decreased, `T/T` → Poor, heterozygote → still open. All seven dependent statin recommendations are graded *different advice*, each with CPIC's wording for the Poor Function alternative. |
-| CYP2C9, TPMT, NUDT15 (NA12878 raw calls, no BED) | `NO_CALL` by policy | the counts, the 50% threshold and the breakdown by evidence source, plus the assume-reference call as an explicitly labelled hypothetical that no guidance uses. |
+| SLCO1B1 | `PARTIAL` (Decreased or Poor Function) | rs71581941 is the single uncalled defining position that separates them — `C/C` → Decreased, `T/T` → Poor, heterozygote → still open, so the row is marked *settles it*. All seven dependent statin recommendations are graded *different advice*, each with CPIC's wording for the Poor Function alternative. |
+| CYP2C9, TPMT, NUDT15 (NA12878 raw calls, no BED) | `NO_CALL` by policy | the counts, the 50% threshold, the breakdown by evidence source and the next step for *each* kind of missing evidence (a BED answers `MISSING`, not a record that failed QC), plus the assume-reference call as an explicitly labelled hypothetical that no guidance uses. |
 
 The grading is what makes the distinction actionable. A flag that reads the same for every drug tells
 a reader nothing about which advice is actually in question; resolving each competing outcome against

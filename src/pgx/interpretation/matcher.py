@@ -68,6 +68,20 @@ class ResolvingPosition(BaseModel):
 
 HypotheticalStatus = Literal["resolved", "no_match", "incomplete"]
 
+# What actually resolves each kind of uncalled position. BED or gVCF evidence only answers the
+# first: a position whose record failed QC, or whose evidence conflicts, has been assessed already,
+# and more callability information would not change it.
+NEXT_STEPS = {
+    "MISSING": "no record at all: supply a callable-regions BED (pgx callable, then analyze -b) or "
+               "a gVCF, so a position the reads cover becomes evidence instead of a gap",
+    "FAILED_QC": "a record exists but failed QC: review the QC thresholds for this run, or "
+                 "re-sequence - callability information will not change these",
+    "UNVERIFIED": "a record exists but the metrics needed to judge it are absent: re-call with "
+                  "those fields populated, or accept it deliberately with a looser QC profile",
+    "AMBIGUOUS": "the records conflict, or carry an allele the definition does not know here: "
+                 "inspect the source records; phasing or a definition update may be needed",
+}
+
 
 class NoCallDetail(BaseModel):
     """Why a gene was declined under the missing-data policy, and what assuming reference would give.
@@ -80,6 +94,7 @@ class NoCallDetail(BaseModel):
     total: int
     threshold: float                              # max_missing_fraction in force
     missing_by_source: dict[str, int]             # MISSING, FAILED_QC, AMBIGUOUS, ...
+    next_steps: list[str] = Field(default_factory=list)   # one per source kind actually present
     hypothetical_diplotype: str | None = None     # " or "-joined when several tie
     hypothetical_phenotype: str | None = None     # only when every tied candidate agrees
     # resolved: a diplotype was found. no_match: the search finished and nothing known fits.
@@ -321,6 +336,7 @@ def match_gene(defn: GeneDefinition, targets: GeneTargets,
             res.no_call_detail = NoCallDetail(
                 missing=len(res.missing_positions), total=len(defn.positions),
                 threshold=max_missing_fraction, missing_by_source=dict(sorted(Counter(uncalled).items())),
+                next_steps=[NEXT_STEPS[k] for k in sorted(set(uncalled)) if k in NEXT_STEPS],
                 hypothetical_diplotype=diplotype, hypothetical_phenotype=phenotype,
                 hypothetical_status=status)
         return res

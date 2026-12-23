@@ -135,3 +135,20 @@ def test_the_assume_reference_hypothetical_never_reaches_a_result(run):
                    for m in data["drug_guidance"]["matched"])
     html = render_html(f, out / "report_nocall.html").read_text()
     assert "Hypothetical &mdash; not a result." in html or "Hypothetical — not a result." in html
+
+
+def test_the_report_explains_a_no_call_by_the_evidence_that_is_missing(run):
+    """A FAILED_QC position must not be told to supply a BED, and an unfinished hypothetical
+    search must not be reported as "no known diplotype"."""
+    out, targets, results = run
+    defn = GeneDefinition(json.loads((KB / "alleles" / "SLCO1B1_translation.json").read_text()),
+                          json.loads((KB / "phenotypes" / "SLCO1B1.json").read_text()))
+    forced = {**results, "SLCO1B1": match_gene(defn, targets.genes["SLCO1B1"], max_missing_fraction=0.0)}
+    f = integrate("HG001", targets, forced, {}, None, lookup(KB / "cpic_guidance.json", forced), {}, {})
+    detail = next(g for g in f.genes if g.gene == "SLCO1B1").no_call_detail
+    assert detail.next_steps and detail.hypothetical_status == "resolved"
+    html = render_html(f, out / "report_steps.html").read_text()
+    assert "What would resolve it" in html
+    for step in detail.next_steps:
+        assert step[:40] in html
+    assert "no known diplotype explains" not in html      # the search did resolve here

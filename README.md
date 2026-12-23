@@ -65,8 +65,10 @@ same data implies a different outcome. The report then answers two questions dir
    it. In HG001, all seven provisional statin recommendations are *different advice*; a CYP2C19
    intermediate-versus-poor split would leave the four PPI recommendations untouched.
 2. *What would close it?* The **What would resolve this** table lists each uncalled defining position
-   that would rule something out, with its rsID, its current evidence source, and what each possible
-   genotype would leave. For HG001's SLCO1B1 that is one position, rs71581941: `C/C` gives Decreased
+   that would rule something out, with its rsID, its current evidence source, whether a genotype there
+   settles the question or only narrows it, and what each possible genotype would leave. Each row is
+   what the matcher returns when that genotype is supplied, so the table cannot promise more than the
+   matcher would deliver. For HG001's SLCO1B1 that is one position, rs71581941: `C/C` gives Decreased
    Function, `T/T` gives Poor Function, and a heterozygote leaves both open. A targeted assay of that
    one position settles the gene.
 
@@ -75,10 +77,20 @@ had no usable evidence, so the pipeline declined to call the gene rather than re
 reference. This is a policy, not a sequencing failure. The report gives the counts, the threshold and
 the breakdown by evidence source, and states what the call *would* have been if every uncalled
 position were assumed reference — labelled a hypothetical, kept out of `diplotypes`, `phenotype` and
-`status`, and never used for drug guidance. Two routes resolve it: supply a callable-regions BED
-(`pgx callable` on a BAM or CRAM, then `analyze -b`) or a gVCF, so absence becomes evidence where the
-reads support it; or raise `--max-missing` deliberately, accepting that the result then rests on an
-assumption the data does not support. The first is a measurement, the second is a choice.
+`status`, and never used for drug guidance.
+
+What resolves it depends on *why* each position is uncalled, and the report says so per kind rather
+than recommending one remedy for all of them:
+
+| Evidence | What it means | What would resolve it |
+|---|---|---|
+| `MISSING` | no record at all | a callable-regions BED (`pgx callable`, then `analyze -b`) or a gVCF |
+| `FAILED_QC` | a record exists and failed QC | review this run's QC thresholds, or re-sequence — callability information will not change it |
+| `UNVERIFIED` | a record exists but the metrics needed to judge it are absent | re-call with those fields populated, or accept it deliberately with a looser QC profile |
+| `AMBIGUOUS` | records conflict, or carry an allele the definition does not know | inspect the source records; phasing or a definition update may be needed |
+
+Raising `--max-missing` also produces a call, but it rests on an assumption the data does not
+support. The first column is a measurement, that is a choice.
 
 A `NO_CALL` can also come from a novel allele or a phasing search too large to enumerate. Those carry
 no missing-data arithmetic, because more evidence at the same positions would not change them.
