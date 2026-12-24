@@ -153,6 +153,12 @@ def extract_regions(vcf_url: str, regions: dict, out_vcf: Path, sample: str | No
             src.close()
     template.close()
     pysam.tabix_compress(str(tmp), str(out_vcf), force=True)
+    # Drop any index left by an earlier fetch first. htslib prefers an existing .csi over the .tbi
+    # written below, and a stale one for a file whose regions have since widened fails with
+    # "truncated file" - which is what re-fetching after adding a gene used to do.
+    for stale in (out_vcf.with_suffix(out_vcf.suffix + ".csi"),
+                  out_vcf.with_suffix(out_vcf.suffix + ".tbi")):
+        stale.unlink(missing_ok=True)
     pysam.tabix_index(str(out_vcf), preset="vcf", force=True)
     tmp.unlink()
     return out_vcf

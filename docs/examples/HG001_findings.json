@@ -1,14 +1,14 @@
 {
   "sample": "HG001",
   "storage_id": "HG001",
-  "generated_at": "2026-12-23T22:06:54+00:00",
+  "generated_at": "2026-12-24T11:04:59+00:00",
   "pipeline_version": "0.1.0",
   "research_only": true,
   "provenance": {
     "genome_build": "GRCh38",
     "reference_fasta": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa",
-    "input_vcf": "HG001_pgx.vcf.gz",
-    "run_id": "20261223T220449Z-e0377a",
+    "input_vcf": "HG001_giab_pgx.vcf.gz",
+    "run_id": "20261224T110423Z-d9bb7e",
     "callable_bed": "HG001_GRCh38_v4.2.1_benchmark.bed",
     "pharmcat_knowledge": "v3.4.0 (41f21b7188)",
     "pharmcat_data_version": "2026-07-13-11-40",
@@ -77,48 +77,48 @@
         "alleleimbalance",
         "overlappingcall"
       ],
-      "records_scanned": 764,
+      "records_scanned": 1751,
       "scan_complete": true,
       "variant_types": {
-        "SNV": 679,
-        "indel": 92
+        "SNV": 1536,
+        "indel": 229
       },
       "filter_counts": {
-        "PASS": 764
+        "PASS": 1751
       },
       "genotype_counts": {
-        "het": 593,
-        "hom_alt": 171
+        "hom_alt": 679,
+        "het": 1072
       },
       "phased_genotypes": 0,
       "validation_status": "WARN"
     },
     "normalization": {
       "tool_version": "1.24 (pysam)+htslib-1.24",
-      "records_in": 764,
-      "records_out": 771,
-      "multiallelic_sites": 7,
-      "split_records": 14,
+      "records_in": 1751,
+      "records_out": 1765,
+      "multiallelic_sites": 14,
+      "split_records": 28,
       "realigned_records": 0,
-      "het_alt_sites": 7,
+      "het_alt_sites": 14,
       "ref_mismatches": 0,
       "ref_mismatch_examples": [],
       "validation_status": "WARN"
     },
     "qc": {
-      "records": 771,
+      "records": 1765,
       "ref_blocks": 0,
       "status_counts": {
-        "PASS": 771
+        "PASS": 1765
       },
       "reason_counts": {},
-      "pass_variant_genotypes": 771,
-      "snv_transitions": 446,
-      "snv_transversions": 233,
-      "ti_tv": 1.914,
-      "het": 586,
-      "hom_alt": 171,
-      "het_hom_ratio": 3.427,
+      "pass_variant_genotypes": 1765,
+      "snv_transitions": 991,
+      "snv_transversions": 545,
+      "ti_tv": 1.818,
+      "het": 1058,
+      "hom_alt": 679,
+      "het_hom_ratio": 1.558,
       "call_rate": 1.0,
       "qc_pass_rate": 1.0,
       "notes": [
@@ -517,6 +517,226 @@
       "pharmcat_activity_scores": [],
       "concordant_with_pharmcat": true,
       "phenotype_concordant_with_pharmcat": true
+    },
+    {
+      "gene": "CYP2B6",
+      "status": "CALLED",
+      "diplotypes": [
+        "*1/*1"
+      ],
+      "phenotype": "Normal Metabolizer",
+      "activity_score": null,
+      "activity_scores": [],
+      "competing_outcomes": [],
+      "compatible_diplotypes": 1,
+      "allele_functions": {
+        "*1": "Normal function"
+      },
+      "alternatives": [],
+      "evidence_variants": [],
+      "positions_total": 48,
+      "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 48,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+      },
+      "alleles_not_excluded": [],
+      "resolving_positions": [],
+      "no_call_detail": null,
+      "messages": [],
+      "diplotype_resolution": "UNIQUE",
+      "phenotype_resolution": "UNIQUE",
+      "pharmcat_diplotypes": [
+        "*1/*1"
+      ],
+      "pharmcat_phenotypes": [
+        "Normal Metabolizer"
+      ],
+      "pharmcat_activity_scores": [],
+      "concordant_with_pharmcat": true,
+      "phenotype_concordant_with_pharmcat": true
+    },
+    {
+      "gene": "CYP3A5",
+      "status": "CALLED_WITH_MISSING",
+      "diplotypes": [
+        "*3/*3"
+      ],
+      "phenotype": "Poor Metabolizer",
+      "activity_score": null,
+      "activity_scores": [],
+      "competing_outcomes": [],
+      "compatible_diplotypes": 1,
+      "allele_functions": {
+        "*3": "No function"
+      },
+      "alternatives": [],
+      "evidence_variants": [
+        {
+          "position": 99672916,
+          "rsid": "rs776746",
+          "genotype": [
+            "C",
+            "C"
+          ],
+          "alt": "C",
+          "source": "OBSERVED",
+          "consequence": "intron_variant",
+          "hgvsp": null,
+          "gnomad_af": 0.7286,
+          "clinvar": "C:drug_response;C:risk_factor;C:association"
+        }
+      ],
+      "positions_total": 7,
+      "position_sources": {
+        "OBSERVED": 1,
+        "REF_CALL": 0,
+        "INFERRED_REF": 4,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 2
+      },
+      "alleles_not_excluded": [
+        "*10",
+        "*8"
+      ],
+      "resolving_positions": [],
+      "no_call_detail": null,
+      "messages": [
+        "2 definition positions not called; 2 alleles could not be excluded"
+      ],
+      "diplotype_resolution": "UNIQUE",
+      "phenotype_resolution": "UNIQUE",
+      "pharmcat_diplotypes": [
+        "*3/*3"
+      ],
+      "pharmcat_phenotypes": [
+        "Poor Metabolizer"
+      ],
+      "pharmcat_activity_scores": [],
+      "concordant_with_pharmcat": true,
+      "phenotype_concordant_with_pharmcat": true
+    },
+    {
+      "gene": "CYP4F2",
+      "status": "CALLED",
+      "diplotypes": [
+        "*1/*1"
+      ],
+      "phenotype": "*1/*1",
+      "activity_score": null,
+      "activity_scores": [],
+      "competing_outcomes": [],
+      "compatible_diplotypes": 1,
+      "allele_functions": {
+        "*1": null
+      },
+      "alternatives": [],
+      "evidence_variants": [],
+      "positions_total": 20,
+      "position_sources": {
+        "OBSERVED": 0,
+        "REF_CALL": 0,
+        "INFERRED_REF": 20,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+      },
+      "alleles_not_excluded": [],
+      "resolving_positions": [],
+      "no_call_detail": null,
+      "messages": [],
+      "diplotype_resolution": "UNIQUE",
+      "phenotype_resolution": "UNIQUE",
+      "pharmcat_diplotypes": [
+        "*1/*1"
+      ],
+      "pharmcat_phenotypes": [],
+      "pharmcat_activity_scores": [],
+      "concordant_with_pharmcat": true,
+      "phenotype_concordant_with_pharmcat": null
+    },
+    {
+      "gene": "DPYD",
+      "status": "CALLED",
+      "diplotypes": [
+        "c.1601G>A (*4)/c.1627A>G (*5)"
+      ],
+      "phenotype": "Normal Metabolizer",
+      "activity_score": "2.0",
+      "activity_scores": [
+        "2.0"
+      ],
+      "competing_outcomes": [],
+      "compatible_diplotypes": 1,
+      "allele_functions": {
+        "c.1601G>A (*4)": "1.0",
+        "c.1627A>G (*5)": "1.0"
+      },
+      "alternatives": [],
+      "evidence_variants": [
+        {
+          "position": 97515839,
+          "rsid": "rs1801159",
+          "genotype": [
+            "T",
+            "C"
+          ],
+          "alt": "C",
+          "source": "OBSERVED",
+          "consequence": "missense_variant",
+          "hgvsp": "ENSP00000359211.3:p.Ile543Val",
+          "gnomad_af": 0.1861,
+          "clinvar": "C:benign;C:drug_response"
+        },
+        {
+          "position": 97515865,
+          "rsid": "rs1801158",
+          "genotype": [
+            "C",
+            "T"
+          ],
+          "alt": "T",
+          "source": "OBSERVED",
+          "consequence": "missense_variant",
+          "hgvsp": "ENSP00000359211.3:p.Ser534Asn",
+          "gnomad_af": 0.01372,
+          "clinvar": "T:benign;T:benign/likely_benign;T:conflicting_classifications_of_pathogenicity;T:drug_response"
+        }
+      ],
+      "positions_total": 83,
+      "position_sources": {
+        "OBSERVED": 2,
+        "REF_CALL": 0,
+        "INFERRED_REF": 81,
+        "FAILED_QC": 0,
+        "UNVERIFIED": 0,
+        "AMBIGUOUS": 0,
+        "MISSING": 0
+      },
+      "alleles_not_excluded": [],
+      "resolving_positions": [],
+      "no_call_detail": null,
+      "messages": [],
+      "diplotype_resolution": "UNIQUE",
+      "phenotype_resolution": "UNIQUE",
+      "pharmcat_diplotypes": [
+        "c.1601G>A (*4)/c.1627A>G (*5)"
+      ],
+      "pharmcat_phenotypes": [
+        "Normal Metabolizer"
+      ],
+      "pharmcat_activity_scores": [
+        "2.0"
+      ],
+      "concordant_with_pharmcat": true,
+      "phenotype_concordant_with_pharmcat": true
     }
   ],
   "drug_guidance": {
@@ -615,6 +835,40 @@
           {
             "pmid": "23422873",
             "title": "Clinical pharmacogenetics implementation consortium guidelines for thiopurine methyltransferase genotype and thiopurine dosing: 2013 update.",
+            "year": 2013
+          }
+        ],
+        "provisional": false,
+        "provisional_reason": null,
+        "provisional_impact": "unknown",
+        "alternative_text": null,
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
+      },
+      {
+        "drug": "capecitabine",
+        "guideline": "CPIC Guideline for capecitabine and DPYD",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166109594",
+        "genes": {
+          "DPYD": "2.0"
+        },
+        "population": "general",
+        "strength": "Strong",
+        "implications": [
+          "DPYD: Normal DPD activity and \"normal\" risk for fluoropyrimidine toxicity"
+        ],
+        "text": "Based on genotype, there is no indication to change dose or therapy. Use label-recommended dosage and administration.",
+        "citations": [
+          {
+            "pmid": "29152729",
+            "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for Dihydropyrimidine Dehydrogenase Genotype and Fluoropyrimidine Dosing: 2017 Update.",
+            "year": 2018
+          },
+          {
+            "pmid": "23988873",
+            "title": "Clinical Pharmacogenetics Implementation Consortium guidelines for dihydropyrimidine dehydrogenase genotype and fluoropyrimidine dosing.",
             "year": 2013
           }
         ],
@@ -1017,6 +1271,69 @@
           {
             "pmid": "23486447",
             "title": "Clinical Pharmacogenetics Implementation Consortium guideline for CYP2D6 and CYP2C19 genotypes and dosing of tricyclic antidepressants.",
+            "year": 2013
+          }
+        ],
+        "provisional": false,
+        "provisional_reason": null,
+        "provisional_impact": "unknown",
+        "alternative_text": null,
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
+      },
+      {
+        "drug": "efavirenz",
+        "guideline": "CPIC Guideline for efavirenz and CYP2B6",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166182603",
+        "genes": {
+          "CYP2B6": "Normal Metabolizer"
+        },
+        "population": "child >40kg_adult",
+        "strength": "Strong",
+        "implications": [
+          "CYP2B6: Normal efavirenz metabolism"
+        ],
+        "text": "Initiate efavirenz with standard dosing (600 mg/day)",
+        "citations": [
+          {
+            "pmid": "31006110",
+            "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2B6 and Efavirenz-Containing Antiretroviral Therapy.",
+            "year": 2019
+          }
+        ],
+        "provisional": false,
+        "provisional_reason": null,
+        "provisional_impact": "unknown",
+        "alternative_text": null,
+        "alternative_outcome": null,
+        "alternative_strength": null,
+        "strength_differs": false,
+        "more_alternatives": false
+      },
+      {
+        "drug": "fluorouracil",
+        "guideline": "CPIC Guideline for fluorouracil and DPYD",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166122686",
+        "genes": {
+          "DPYD": "2.0"
+        },
+        "population": "general",
+        "strength": "Strong",
+        "implications": [
+          "DPYD: Normal DPD activity and \"normal\" risk for fluoropyrimidine toxicity"
+        ],
+        "text": "Based on genotype, there is no indication to change dose or therapy. Use label-recommended dosage and administration.",
+        "citations": [
+          {
+            "pmid": "29152729",
+            "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for Dihydropyrimidine Dehydrogenase Genotype and Fluoropyrimidine Dosing: 2017 Update.",
+            "year": 2018
+          },
+          {
+            "pmid": "23988873",
+            "title": "Clinical Pharmacogenetics Implementation Consortium guidelines for dihydropyrimidine dehydrogenase genotype and fluoropyrimidine dosing.",
             "year": 2013
           }
         ],
@@ -1549,16 +1866,16 @@
         "guideline": "CPIC Guideline for sertraline and CYP2B6, CYP2C19",
         "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166127639",
         "genes": {
-          "CYP2B6": "No Result",
+          "CYP2B6": "Normal Metabolizer",
           "CYP2C19": "Intermediate Metabolizer"
         },
         "population": "general",
         "strength": "Moderate",
         "implications": [
-          "CYP2B6: n/a",
+          "CYP2B6: Normal metabolism of sertraline to less active compounds.",
           "CYP2C19: Reduced metabolism of sertraline to less active compounds when compared to CYP2C19 normal metabolizers."
         ],
-        "text": "Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose than CYP2C19 normal metabolizers.",
+        "text": "Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose.",
         "citations": [
           {
             "pmid": "37032427",
@@ -1616,6 +1933,35 @@
         "alternative_text": "Prescribe an alternative statin depending on the desired potency (see Figure 1 of PMID: 35152405 for recommendations for alternative statins).",
         "alternative_outcome": "SLCO1B1: Poor Function",
         "alternative_strength": "Strong",
+        "strength_differs": false,
+        "more_alternatives": false
+      },
+      {
+        "drug": "tacrolimus",
+        "guideline": "CPIC Guideline for tacrolimus and CYP3A5",
+        "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166124619",
+        "genes": {
+          "CYP3A5": "Poor Metabolizer"
+        },
+        "population": "general",
+        "strength": "Strong",
+        "implications": [
+          "CYP3A5: Higher (\"normal\") dose-adjusted trough concentrations of tacrolimus and increased chance of achieving target tacrolimus concentrations."
+        ],
+        "text": "Initiate therapy with standard recommended dose. Use therapeutic drug monitoring to guide dose adjustments.",
+        "citations": [
+          {
+            "pmid": "25801146",
+            "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guidelines for CYP3A5 Genotype and Tacrolimus Dosing.",
+            "year": 2015
+          }
+        ],
+        "provisional": false,
+        "provisional_reason": null,
+        "provisional_impact": "unknown",
+        "alternative_text": null,
+        "alternative_outcome": null,
+        "alternative_strength": null,
         "strength_differs": false,
         "more_alternatives": false
       },
@@ -1789,7 +2135,7 @@
         "guideline_url": "https://www.clinpgx.org/guidelineAnnotation/PA166104949",
         "genes": {
           "CYP2C9": "Any Result",
-          "CYP4F2": "No Result",
+          "CYP4F2": "Any Result",
           "VKORC1": "Any Result",
           "rs12777823": "No Result"
         },
@@ -1834,8 +2180,8 @@
     },
     "reference_fasta": "grch38_pgx_masked.fa.bgz",
     "absent_to_ref": false,
-    "seconds": 6.3,
-    "peak_child_rss_mb": 810.2,
+    "seconds": 3.4,
+    "peak_child_rss_mb": 789.6,
     "genes": [
       {
         "gene": "CYP2C19",
@@ -1963,11 +2309,86 @@
           "21 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
           "our pipeline inferred reference at 20 position(s) inside the callable BED"
         ]
+      },
+      {
+        "gene": "CYP2B6",
+        "ours": [
+          "*1/*1"
+        ],
+        "native": [],
+        "native_count": 0,
+        "diplotype_verdict": "NATIVE_NO_CALL",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 49,
+        "possible_factors": [
+          "49 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+          "our pipeline inferred reference at 48 position(s) inside the callable BED"
+        ]
+      },
+      {
+        "gene": "CYP3A5",
+        "ours": [
+          "*3/*3"
+        ],
+        "native": [
+          "*3/*3"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Poor Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [
+          "Poor Metabolizer"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 6,
+        "possible_factors": []
+      },
+      {
+        "gene": "CYP4F2",
+        "ours": [
+          "*1/*1"
+        ],
+        "native": [],
+        "native_count": 0,
+        "diplotype_verdict": "NATIVE_NO_CALL",
+        "ours_phenotype": "*1/*1",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [],
+        "phenotype_agreement": "NOT_COMPARABLE",
+        "native_missing_positions": 20,
+        "possible_factors": [
+          "20 defining position(s) absent from the input VCF; PharmCAT treats them as missing",
+          "our pipeline inferred reference at 20 position(s) inside the callable BED"
+        ]
+      },
+      {
+        "gene": "DPYD",
+        "ours": [
+          "c.1601G>A (*4)/c.1627A>G (*5)"
+        ],
+        "native": [
+          "c.1601G>A (*4)/c.1627A>G (*5)"
+        ],
+        "native_count": 1,
+        "diplotype_verdict": "MATCH",
+        "ours_phenotype": "Normal Metabolizer",
+        "ours_phenotype_resolution": "UNIQUE",
+        "native_phenotypes": [
+          "Normal Metabolizer"
+        ],
+        "phenotype_agreement": "AGREE",
+        "native_missing_positions": 81,
+        "possible_factors": []
       }
     ],
     "drug_lists_identical": false,
     "drugs_ours_only": [
       "azathioprine",
+      "efavirenz",
       "mercaptopurine",
       "thioguanine"
     ],
@@ -1976,7 +2397,7 @@
   "guidance_comparison": {
     "pipeline_only": [],
     "pharmcat_only": [],
-    "both": 34,
+    "both": 38,
     "concordant": true,
     "genes_not_resolved_by_pipeline": [],
     "note": "a difference may be explained by unresolved genes; causality is not established"
@@ -2017,6 +2438,26 @@
     },
     "NUDT15": {
       "summary": "The sample's NUDT15 diplotype is *1/*1 (*1 = Normal function). CPIC classifies this as: Normal Metabolizer.",
+      "uncertainty": "All defining positions were called; no phase ambiguity affects the result.",
+      "source": "template"
+    },
+    "CYP2B6": {
+      "summary": "The sample's CYP2B6 diplotype is *1/*1 (*1 = Normal function). CPIC classifies this as: Normal Metabolizer.",
+      "uncertainty": "All defining positions were called; no phase ambiguity affects the result.",
+      "source": "template"
+    },
+    "CYP3A5": {
+      "summary": "The sample's CYP3A5 diplotype is *3/*3 (*3 = No function). CPIC classifies this as: Poor Metabolizer.",
+      "uncertainty": "2 alleles could not be excluded because some defining positions were not called.",
+      "source": "template"
+    },
+    "CYP4F2": {
+      "summary": "The sample's CYP4F2 diplotype is *1/*1 (*1 = function not assigned). CPIC classifies this as: *1/*1.",
+      "uncertainty": "All defining positions were called; no phase ambiguity affects the result.",
+      "source": "template"
+    },
+    "DPYD": {
+      "summary": "The sample's DPYD diplotype is c.1601G>A (*4)/c.1627A>G (*5) (c.1601G>A (*4) = 1.0, c.1627A>G (*5) = 1.0). CPIC classifies this as: Normal Metabolizer.",
       "uncertainty": "All defining positions were called; no phase ambiguity affects the result.",
       "source": "template"
     }

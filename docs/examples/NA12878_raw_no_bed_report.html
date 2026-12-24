@@ -42,7 +42,7 @@
 <body>
 <header>
   <h1>PGx Intelligence - pharmacogenomic research report</h1>
-  <p>Sample <b>NA12878</b> &middot; GRCh38 &middot; generated 2026-12-23T22:11:11+00:00 &middot; pipeline v0.1.0</p>
+  <p>Sample <b>NA12878</b> &middot; GRCh38 &middot; generated 2026-12-24T11:07:06+00:00 &middot; pipeline v0.1.0</p>
 </header>
 <main>
   <div class="banner">RESEARCH USE ONLY - this report is not clinically validated and must not be used to make treatment decisions.</div>
@@ -50,10 +50,10 @@
   
   
   <div class="tiles">
-    <div class="tile"><div class="k">Genes analysed</div><div class="v">6</div></div>
-    <div class="tile"><div class="k">Genes called</div><div class="v">3</div></div>
-    <div class="tile"><div class="k">Concordant with PharmCAT</div><div class="v">3 / 6</div></div>
-    <div class="tile"><div class="k">CPIC recommendations matched</div><div class="v">25</div></div>
+    <div class="tile"><div class="k">Genes analysed</div><div class="v">10</div></div>
+    <div class="tile"><div class="k">Genes called</div><div class="v">6</div></div>
+    <div class="tile"><div class="k">Concordant with PharmCAT</div><div class="v">6 / 10</div></div>
+    <div class="tile"><div class="k">CPIC recommendations matched</div><div class="v">28</div></div>
   </div>
 
   <h2>Pharmacogenomic findings</h2>
@@ -120,17 +120,57 @@
       <td class="small">6 / 20</td>
     </tr>
     
+    <tr>
+      <td><b>CYP2B6</b></td>
+      <td>*1/*1</td>
+      <td>Normal Metabolizer</td>
+      <td><span class="pill CALLED_WITH_MISSING">CALLED_WITH_MISSING</span><br><span class="small muted">diplotype unique · phenotype partial</span></td>
+      <td><span class="pill yes">agrees</span> <span class="small muted">phenotype agrees</span> <span class="small muted">*1/*1</span></td>
+      
+      <td class="small">28 / 48</td>
+    </tr>
+    
+    <tr>
+      <td><b>CYP3A5</b></td>
+      <td>-</td>
+      <td>-</td>
+      <td><span class="pill NO_CALL">NO_CALL</span><br><span class="small muted">diplotype none · phenotype none</span></td>
+      <td><span class="pill no">differs</span> <span class="small muted">*3/*3</span></td>
+      
+      <td class="small">3 / 7</td>
+    </tr>
+    
+    <tr>
+      <td><b>CYP4F2</b></td>
+      <td>*1/*1</td>
+      <td>*1/*1</td>
+      <td><span class="pill CALLED_WITH_MISSING">CALLED_WITH_MISSING</span><br><span class="small muted">diplotype unique · phenotype partial</span></td>
+      <td><span class="pill yes">agrees</span> <span class="small muted">*1/*1</span></td>
+      
+      <td class="small">18 / 20</td>
+    </tr>
+    
+    <tr>
+      <td><b>DPYD</b></td>
+      <td>c.1601G&gt;A (*4)/c.1627A&gt;G (*5)</td>
+      <td>Normal Metabolizer <span class="muted small">(AS 2.0)</span></td>
+      <td><span class="pill CALLED_WITH_MISSING">CALLED_WITH_MISSING</span><br><span class="small muted">diplotype unique · phenotype unique</span></td>
+      <td><span class="pill yes">agrees</span> <span class="small muted">phenotype agrees</span> <span class="small muted">c.1601G&gt;A (*4)/c.1627A&gt;G (*5)</span></td>
+      
+      <td class="small">46 / 83</td>
+    </tr>
+    
   </table>
-  <div class="card" style="margin-top:12px;border-color:#f0c4c4"><h3>Conflicts with PharmCAT (kept, not resolved)</h3><ul><li>CYP2C9: pipeline=no call vs PharmCAT=[&#39;*1/*2&#39;, &#39;*1/*92&#39;] (NO_CALL)</li><li>TPMT: pipeline=no call vs PharmCAT=[&#39;*1/*1&#39;] (NO_CALL)</li><li>NUDT15: pipeline=no call vs PharmCAT=[&#39;*1/*1&#39;] (NO_CALL)</li><li>CPIC drug guidance differs from PharmCAT: pipeline only [], PharmCAT only [&#39;azathioprine&#39;, &#39;celecoxib&#39;, &#39;flurbiprofen&#39;, &#39;fosphenytoin&#39;, &#39;ibuprofen&#39;, &#39;lornoxicam&#39;, &#39;meloxicam&#39;, &#39;mercaptopurine&#39;, &#39;phenytoin&#39;, &#39;piroxicam&#39;, &#39;tenoxicam&#39;, &#39;thioguanine&#39;] - possibly related to genes the pipeline did not resolve (CYP2C9, TPMT, NUDT15); it gives no guidance for unresolved genes</li></ul></div>
+  <div class="card" style="margin-top:12px;border-color:#f0c4c4"><h3>Conflicts with PharmCAT (kept, not resolved)</h3><ul><li>CYP2C9: pipeline=no call vs PharmCAT=[&#39;*1/*2&#39;, &#39;*1/*92&#39;] (NO_CALL)</li><li>TPMT: pipeline=no call vs PharmCAT=[&#39;*1/*1&#39;] (NO_CALL)</li><li>NUDT15: pipeline=no call vs PharmCAT=[&#39;*1/*1&#39;] (NO_CALL)</li><li>CYP3A5: pipeline=no call vs PharmCAT=[&#39;*3/*3&#39;] (NO_CALL)</li><li>CPIC drug guidance differs from PharmCAT: pipeline only [], PharmCAT only [&#39;azathioprine&#39;, &#39;celecoxib&#39;, &#39;flurbiprofen&#39;, &#39;fosphenytoin&#39;, &#39;ibuprofen&#39;, &#39;lornoxicam&#39;, &#39;meloxicam&#39;, &#39;mercaptopurine&#39;, &#39;phenytoin&#39;, &#39;piroxicam&#39;, &#39;tacrolimus&#39;, &#39;tenoxicam&#39;, &#39;thioguanine&#39;] - possibly related to genes the pipeline did not resolve (CYP2C9, TPMT, NUDT15, CYP3A5); it gives no guidance for unresolved genes</li></ul></div>
 
   
   <div class="card" style="margin-top:12px"><h3>Optional cross-check: PharmCAT's own pipeline on the original VCF</h3>
   
   <p class="small muted">PharmCAT 3.4.0 preprocessor + matcher, with PharmCAT defaults (no callable BED, absent positions = missing). Agreement is a consistency check between tools, not a measure of accuracy. Factors are derived from the data and may contribute to a difference; they are not demonstrated causes.</p>
   <table><tr><th>Gene</th><th>This pipeline</th><th>Native PharmCAT</th><th>Diplotypes</th><th>Preferred phenotype</th><th>Possible contributing factors</th></tr>
-  <tr><td><b>CYP2C19</b></td><td>*1/*2 <span class="muted small">(partial)</span></td><td>*1/*2</td><td><span class="pill yes">match</span></td><td class="small">agree</td><td class="small"></td></tr><tr><td><b>CYP2C9</b></td><td>no call <span class="muted small">(none)</span></td><td>*1/*2 or *1/*92</td><td><span class="pill no">ours no call</span></td><td class="small">not comparable</td><td class="small">65 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our pipeline no-calls a gene above max_missing_fraction instead of assuming reference</td></tr><tr><td><b>VKORC1</b></td><td>rs9923231 C/T</td><td>rs9923231 C/T</td><td><span class="pill yes">match</span></td><td class="small">not comparable</td><td class="small"></td></tr><tr><td><b>SLCO1B1</b></td><td>*1/*15 <span class="muted small">(partial)</span></td><td>*1/*15</td><td><span class="pill yes">match</span></td><td class="small">agree</td><td class="small"></td></tr><tr><td><b>TPMT</b></td><td>no call <span class="muted small">(none)</span></td><td>*1/*1</td><td><span class="pill no">ours no call</span></td><td class="small">not comparable</td><td class="small">35 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our pipeline no-calls a gene above max_missing_fraction instead of assuming reference</td></tr><tr><td><b>NUDT15</b></td><td>no call <span class="muted small">(none)</span></td><td>*1/*1</td><td><span class="pill no">ours no call</span></td><td class="small">not comparable</td><td class="small">13 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our QC rejected 2 call(s); PharmCAT applies no equivalent filter; our pipeline no-calls a gene above max_missing_fraction instead of assuming reference</td></tr>
+  <tr><td><b>CYP2C19</b></td><td>*1/*2 <span class="muted small">(partial)</span></td><td>*1/*2</td><td><span class="pill yes">match</span></td><td class="small">agree</td><td class="small"></td></tr><tr><td><b>CYP2C9</b></td><td>no call <span class="muted small">(none)</span></td><td>*1/*2 or *1/*92</td><td><span class="pill no">ours no call</span></td><td class="small">not comparable</td><td class="small">65 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our pipeline no-calls a gene above max_missing_fraction instead of assuming reference</td></tr><tr><td><b>VKORC1</b></td><td>rs9923231 C/T</td><td>rs9923231 C/T</td><td><span class="pill yes">match</span></td><td class="small">not comparable</td><td class="small"></td></tr><tr><td><b>SLCO1B1</b></td><td>*1/*15 <span class="muted small">(partial)</span></td><td>*1/*15</td><td><span class="pill yes">match</span></td><td class="small">agree</td><td class="small"></td></tr><tr><td><b>TPMT</b></td><td>no call <span class="muted small">(none)</span></td><td>*1/*1</td><td><span class="pill no">ours no call</span></td><td class="small">not comparable</td><td class="small">35 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our pipeline no-calls a gene above max_missing_fraction instead of assuming reference</td></tr><tr><td><b>NUDT15</b></td><td>no call <span class="muted small">(none)</span></td><td>*1/*1</td><td><span class="pill no">ours no call</span></td><td class="small">not comparable</td><td class="small">13 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our QC rejected 2 call(s); PharmCAT applies no equivalent filter; our pipeline no-calls a gene above max_missing_fraction instead of assuming reference</td></tr><tr><td><b>CYP2B6</b></td><td>*1/*1 <span class="muted small">(partial)</span></td><td>*1/*1</td><td><span class="pill yes">match</span></td><td class="small">agree</td><td class="small"></td></tr><tr><td><b>CYP3A5</b></td><td>no call <span class="muted small">(none)</span></td><td>*3/*3</td><td><span class="pill no">ours no call</span></td><td class="small">not comparable</td><td class="small">4 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our pipeline no-calls a gene above max_missing_fraction instead of assuming reference</td></tr><tr><td><b>CYP4F2</b></td><td>*1/*1 <span class="muted small">(partial)</span></td><td>*1/*17</td><td><span class="pill no">different</span></td><td class="small">not comparable</td><td class="small">1 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our QC rejected 1 call(s); PharmCAT applies no equivalent filter</td></tr><tr><td><b>DPYD</b></td><td>c.1601G&gt;A (*4)/c.1627A&gt;G (*5)</td><td>c.1601G&gt;A (*4)/c.1627A&gt;G (*5)</td><td><span class="pill yes">match</span></td><td class="small">agree</td><td class="small"></td></tr>
   </table>
-  <p class="small muted">CPIC drug lists differ: only here none; only in native PharmCAT azathioprine, celecoxib, flurbiprofen, fosphenytoin, ibuprofen, lornoxicam, meloxicam, mercaptopurine, phenytoin, piroxicam, tenoxicam, thioguanine.</p>
+  <p class="small muted">CPIC drug lists differ: only here none; only in native PharmCAT azathioprine, celecoxib, flurbiprofen, fosphenytoin, ibuprofen, lornoxicam, meloxicam, mercaptopurine, phenytoin, piroxicam, tacrolimus, tenoxicam, thioguanine.</p>
   </div>
 
   <h2>Gene details</h2>
@@ -616,6 +656,369 @@
     
   </div>
   
+  <div class="card">
+    <h3>CYP2B6 <span class="pill CALLED_WITH_MISSING">CALLED_WITH_MISSING</span></h3>
+    
+    <div class="explain"><div>The sample&#39;s CYP2B6 diplotype is *1/*1 (*1 = Normal function). CPIC classifies this as: Normal Metabolizer.</div><div class="small muted">29 alleles could not be excluded because some defining positions were not called.</div><div class="small muted">Explanation source: template</div></div>
+    <div class="grid2">
+      <div class="small">
+        <b>Allele functions:</b> <code>*1</code> Normal function<br>
+        <b>Position evidence:</b> REF_CALL 28 &middot; FAILED_QC 5 &middot; MISSING 15<br>
+        
+        <b>Alleles not excluded (missing data):</b> *12, *13, *17, *18, *19, *20, *21, *25, *26, *28, *31, *32 ...<br>
+      </div>
+      <div class="small"><div class="muted">&bull; Phenotype only partially resolved: 5 compatible lower-ranked diplotype(s) imply a different outcome: *1/*4 -&gt; Rapid Metabolizer; *1/*12 -&gt; Intermediate Metabolizer; *1/*21 -&gt; Indeterminate; *4/*4 -&gt; Ultrarapid Metabolizer</div><div class="muted">&bull; 20 definition positions not called; 29 alleles could not be excluded</div></div>
+    </div>
+    
+    <div class="resolve small">
+      <b>What would resolve this:</b> genotyping 20 positions that are currently uncalled. Each row is what the matcher returns when that genotype is supplied: a single result settles the question, more than one narrows it, and "may settle it" means at least one genotype here would settle it &mdash; not that every genotype would.
+      <table style="margin-top:6px">
+        <tr><th>Position</th><th>rsID</th><th>Current evidence</th><th></th><th>If the genotype is</th><th>The result would be</th></tr>
+        
+        <tr><td rowspan="3">40991388</td><td rowspan="3">rs33980385</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">narrows only</td>
+            <td><code>A/A</code></td><td>Indeterminate or Intermediate Metabolizer or Normal Metabolizer or Poor Metabolizer or Rapid Metabolizer or Ultrarapid Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>A/G</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr>
+            <td><code>G/G</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr><td rowspan="3">40991390</td><td rowspan="3">rs33926104</td><td rowspan="3">FAILED_QC</td><td rowspan="3" class="muted">narrows only</td>
+            <td><code>A/A</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr>
+            <td><code>A/C</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr>
+            <td><code>C/C</code></td><td>Indeterminate or Intermediate Metabolizer or Normal Metabolizer or Poor Metabolizer or Rapid Metabolizer or Ultrarapid Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="3">40991391</td><td rowspan="3">rs34284776</td><td rowspan="3">FAILED_QC</td><td rowspan="3" class="muted">narrows only</td>
+            <td><code>C/C</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr>
+            <td><code>C/G</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr>
+            <td><code>G/G</code></td><td>Indeterminate or Intermediate Metabolizer or Normal Metabolizer or Poor Metabolizer or Rapid Metabolizer or Ultrarapid Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="3">41004015</td><td rowspan="3">rs281864907</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">narrows only</td>
+            <td><code>A/A</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr>
+            <td><code>A/T</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr>
+            <td><code>T/T</code></td><td>Indeterminate or Intermediate Metabolizer or Normal Metabolizer or Poor Metabolizer or Rapid Metabolizer or Ultrarapid Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="3">41004125</td><td rowspan="3">rs36060847</td><td rowspan="3">FAILED_QC</td><td rowspan="3" class="muted">may settle it</td>
+            <td><code>A/A</code></td><td>Poor Metabolizer <span class="muted">(settled)</span></td></tr>
+        
+        <tr>
+            <td><code>A/G</code></td><td>Indeterminate or Intermediate Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>G/G</code></td><td>Indeterminate or Normal Metabolizer or Rapid Metabolizer or Ultrarapid Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="3">41004133</td><td rowspan="3">rs148009906</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">may settle it</td>
+            <td><code>A/A</code></td><td>Indeterminate <span class="muted">(settled)</span></td></tr>
+        
+        <tr>
+            <td><code>A/G</code></td><td>Indeterminate <span class="muted">(settled)</span></td></tr>
+        
+        <tr>
+            <td><code>G/G</code></td><td>Indeterminate or Intermediate Metabolizer or Normal Metabolizer or Poor Metabolizer or Rapid Metabolizer or Ultrarapid Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="3">41004158</td><td rowspan="3">rs186335453</td><td rowspan="3">FAILED_QC</td><td rowspan="3" class="muted">narrows only</td>
+            <td><code>G/G</code></td><td>Indeterminate or Intermediate Metabolizer or Normal Metabolizer or Poor Metabolizer or Rapid Metabolizer or Ultrarapid Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>G/T</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr>
+            <td><code>T/T</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr><td rowspan="3">41006968</td><td rowspan="3">rs373489637</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">narrows only</td>
+            <td><code>G/G</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr>
+            <td><code>G/T</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr>
+            <td><code>T/T</code></td><td>Indeterminate or Intermediate Metabolizer or Normal Metabolizer or Poor Metabolizer or Rapid Metabolizer or Ultrarapid Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="3">41009313</td><td rowspan="3">-</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">may settle it</td>
+            <td><code>A/A</code></td><td>Indeterminate or Intermediate Metabolizer or Normal Metabolizer or Poor Metabolizer or Rapid Metabolizer or Ultrarapid Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>A/C</code></td><td>Indeterminate <span class="muted">(settled)</span></td></tr>
+        
+        <tr>
+            <td><code>C/C</code></td><td>Indeterminate <span class="muted">(settled)</span></td></tr>
+        
+        <tr><td rowspan="3">41009358</td><td rowspan="3">rs2279343</td><td rowspan="3">FAILED_QC</td><td rowspan="3" class="muted">may settle it</td>
+            <td><code>A/A</code></td><td>Indeterminate or Intermediate Metabolizer or Normal Metabolizer or Poor Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>A/G</code></td><td>Indeterminate or Intermediate Metabolizer or Rapid Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>G/G</code></td><td>Ultrarapid Metabolizer <span class="muted">(settled)</span></td></tr>
+        
+        <tr><td rowspan="3">41010108</td><td rowspan="3">rs193922917</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">may settle it</td>
+            <td><code>A/A</code></td><td>Normal Metabolizer <span class="muted">(settled)</span></td></tr>
+        
+        <tr>
+            <td><code>A/C</code></td><td>Indeterminate or Intermediate Metabolizer or Normal Metabolizer or Rapid Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>C/C</code></td><td>Indeterminate or Intermediate Metabolizer or Normal Metabolizer or Poor Metabolizer or Rapid Metabolizer or Ultrarapid Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="3">41012393</td><td rowspan="3">rs754621576</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">may settle it</td>
+            <td><code>C/C</code></td><td>Indeterminate <span class="muted">(settled)</span></td></tr>
+        
+        <tr>
+            <td><code>C/T</code></td><td>Indeterminate <span class="muted">(settled)</span></td></tr>
+        
+        <tr>
+            <td><code>T/T</code></td><td>Indeterminate or Intermediate Metabolizer or Normal Metabolizer or Poor Metabolizer or Rapid Metabolizer or Ultrarapid Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="3">41012394</td><td rowspan="3">rs780991919</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">may settle it</td>
+            <td><code>A/A</code></td><td>Indeterminate or Intermediate Metabolizer or Normal Metabolizer or Poor Metabolizer or Rapid Metabolizer or Ultrarapid Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>A/G</code></td><td>Indeterminate <span class="muted">(settled)</span></td></tr>
+        
+        <tr>
+            <td><code>G/G</code></td><td>Indeterminate <span class="muted">(settled)</span></td></tr>
+        
+        <tr><td rowspan="3">41012465</td><td rowspan="3">rs34097093</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">narrows only</td>
+            <td><code>C/C</code></td><td>Indeterminate or Intermediate Metabolizer or Normal Metabolizer or Poor Metabolizer or Rapid Metabolizer or Ultrarapid Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>C/T</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr>
+            <td><code>T/T</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr><td rowspan="3">41012466</td><td rowspan="3">rs200458614</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">narrows only</td>
+            <td><code>A/A</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr>
+            <td><code>A/G</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr>
+            <td><code>G/G</code></td><td>Indeterminate or Intermediate Metabolizer or Normal Metabolizer or Poor Metabolizer or Rapid Metabolizer or Ultrarapid Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="3">41012740</td><td rowspan="3">rs193922918</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">may settle it</td>
+            <td><code>A/A</code></td><td>Normal Metabolizer <span class="muted">(settled)</span></td></tr>
+        
+        <tr>
+            <td><code>A/G</code></td><td>Indeterminate or Intermediate Metabolizer or Normal Metabolizer or Rapid Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>G/G</code></td><td>Indeterminate or Intermediate Metabolizer or Normal Metabolizer or Poor Metabolizer or Rapid Metabolizer or Ultrarapid Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="3">41012803</td><td rowspan="3">rs35010098</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">may settle it</td>
+            <td><code>A/A</code></td><td>Indeterminate <span class="muted">(settled)</span></td></tr>
+        
+        <tr>
+            <td><code>A/C</code></td><td>Indeterminate <span class="muted">(settled)</span></td></tr>
+        
+        <tr>
+            <td><code>C/C</code></td><td>Indeterminate or Intermediate Metabolizer or Normal Metabolizer or Poor Metabolizer or Rapid Metabolizer or Ultrarapid Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="3">41016652</td><td rowspan="3">rs764288403</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">may settle it</td>
+            <td><code>A/A</code></td><td>Indeterminate <span class="muted">(settled)</span></td></tr>
+        
+        <tr>
+            <td><code>A/G</code></td><td>Indeterminate <span class="muted">(settled)</span></td></tr>
+        
+        <tr>
+            <td><code>G/G</code></td><td>Indeterminate or Intermediate Metabolizer or Normal Metabolizer or Poor Metabolizer or Rapid Metabolizer or Ultrarapid Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="3">41016679</td><td rowspan="3">rs374099483</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">narrows only</td>
+            <td><code>A/A</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr>
+            <td><code>A/G</code></td><td>no known diplotype fits</td></tr>
+        
+        <tr>
+            <td><code>G/G</code></td><td>Indeterminate or Intermediate Metabolizer or Normal Metabolizer or Poor Metabolizer or Rapid Metabolizer or Ultrarapid Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="3">41016805</td><td rowspan="3">rs2516199080</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">may settle it</td>
+            <td><code>A/A</code></td><td>Indeterminate or Intermediate Metabolizer or Normal Metabolizer or Poor Metabolizer or Rapid Metabolizer or Ultrarapid Metabolizer <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>A/T</code></td><td>Indeterminate <span class="muted">(settled)</span></td></tr>
+        
+        <tr>
+            <td><code>T/T</code></td><td>Indeterminate <span class="muted">(settled)</span></td></tr>
+        
+      </table>
+    </div>
+    
+    
+    
+    <table style="margin-top:10px">
+      <tr><th>Position</th><th>rsID</th><th>Genotype</th><th>Evidence</th><th>VEP consequence</th><th>Protein</th><th>gnomAD AF</th><th>ClinVar</th></tr>
+      
+      <tr><td>40991390</td><td>rs33926104</td><td>-</td><td class="small">FAILED_QC</td>
+          <td class="small">-</td><td class="small">-</td>
+          <td>-</td><td class="small">-</td></tr>
+      
+      <tr><td>40991391</td><td>rs34284776</td><td>-</td><td class="small">FAILED_QC</td>
+          <td class="small">-</td><td class="small">-</td>
+          <td>-</td><td class="small">-</td></tr>
+      
+      <tr><td>41004125</td><td>rs36060847</td><td>-</td><td class="small">FAILED_QC</td>
+          <td class="small">-</td><td class="small">-</td>
+          <td>-</td><td class="small">-</td></tr>
+      
+      <tr><td>41004158</td><td>rs186335453</td><td>-</td><td class="small">FAILED_QC</td>
+          <td class="small">-</td><td class="small">-</td>
+          <td>-</td><td class="small">-</td></tr>
+      
+      <tr><td>41009358</td><td>rs2279343</td><td>-</td><td class="small">FAILED_QC</td>
+          <td class="small">-</td><td class="small">-</td>
+          <td>-</td><td class="small">-</td></tr>
+      
+    </table>
+    <p class="small muted">VEP consequence describes the molecular effect only; allele function comes from PharmVar/CPIC definitions (e.g. CYP2C19*2 is "synonymous" in VEP but a no-function splice allele).</p>
+    
+  </div>
+  
+  <div class="card">
+    <h3>CYP3A5 <span class="pill NO_CALL">NO_CALL</span></h3>
+    
+    <div class="explain"><div>CYP3A5 could not be called from this data: 4/7 positions missing - too little data to call this gene.</div><div class="small muted">No genotype-based interpretation is possible for this gene.</div><div class="small muted">Explanation source: template</div></div>
+    <div class="grid2">
+      <div class="small">
+        <b>Allele functions:</b> -<br>
+        <b>Position evidence:</b> OBSERVED 1 &middot; REF_CALL 2 &middot; MISSING 4<br>
+        
+        
+      </div>
+      <div class="small"><div class="muted">&bull; 4/7 positions missing - too little data to call this gene</div></div>
+    </div>
+    
+    
+    <div class="resolve small">
+      <b>Why there is no call:</b> 4 of 7 defining positions are uncalled
+      (MISSING 4),
+      above the limit of 50%. The pipeline does not read a position the VCF does not report as a reference genotype, so a gene this incompletely covered is declined rather than called on the assumption that absence means reference. Whether the sequencing itself covered these positions is a separate question, which this VCF alone cannot answer &mdash; the breakdown below says what is known about each.
+      <div style="margin-top:6px"><b>What would resolve it</b>, by the evidence actually missing:
+        <ul style="margin:4px 0"><li>no record at all: supply a callable-regions BED (pgx callable, then analyze -b) or a gVCF, so a position the reads cover becomes evidence instead of a gap</li></ul>
+        Raising <code>--max-missing</code> relaxes this threshold: it lets the matcher proceed on the evidence that is present, which may or may not identify a diplotype, and it does <em>not</em> turn a missing genotype into a reference one. The assume-reference reading is the separate, labelled hypothetical below.</div>
+      <div class="hypothetical"><b>Hypothetical &mdash; not a result.</b>
+        If every uncalled position were reference, the call would be <code>*3/*3</code> (Poor Metabolizer). It is shown for context only and is not used for any drug guidance.
+        
+      </div>
+    </div>
+    
+    
+    <table style="margin-top:10px">
+      <tr><th>Position</th><th>rsID</th><th>Genotype</th><th>Evidence</th><th>VEP consequence</th><th>Protein</th><th>gnomAD AF</th><th>ClinVar</th></tr>
+      
+      <tr><td>99672916</td><td>rs776746</td><td>C/C</td><td class="small">OBSERVED</td>
+          <td class="small">intron_variant</td><td class="small">-</td>
+          <td>0.729</td><td class="small">C:drug_response;C:risk_factor;C:association</td></tr>
+      
+    </table>
+    <p class="small muted">VEP consequence describes the molecular effect only; allele function comes from PharmVar/CPIC definitions (e.g. CYP2C19*2 is "synonymous" in VEP but a no-function splice allele).</p>
+    
+  </div>
+  
+  <div class="card">
+    <h3>CYP4F2 <span class="pill CALLED_WITH_MISSING">CALLED_WITH_MISSING</span></h3>
+    
+    <div class="explain"><div>The sample&#39;s CYP4F2 diplotype is *1/*1 (*1 = function not assigned). CPIC classifies this as: *1/*1.</div><div class="small muted">2 alleles could not be excluded because some defining positions were not called.</div><div class="small muted">Explanation source: template</div></div>
+    <div class="grid2">
+      <div class="small">
+        <b>Allele functions:</b> <code>*1</code> n/a<br>
+        <b>Position evidence:</b> REF_CALL 18 &middot; FAILED_QC 1 &middot; MISSING 1<br>
+        
+        <b>Alleles not excluded (missing data):</b> *17, *20<br>
+      </div>
+      <div class="small"><div class="muted">&bull; Phenotype only partially resolved: 5 compatible lower-ranked diplotype(s) imply a different outcome: *1/*17 -&gt; *1/*17; *1/*20 -&gt; *1/*20; *17/*17 -&gt; *17/*17; *17/*20 -&gt; *17/*20</div><div class="muted">&bull; 2 definition positions not called; 2 alleles could not be excluded</div></div>
+    </div>
+    
+    <div class="resolve small">
+      <b>What would resolve this:</b> genotyping 2 positions that are currently uncalled. Each row is what the matcher returns when that genotype is supplied: a single result settles the question, more than one narrows it, and "may settle it" means at least one genotype here would settle it &mdash; not that every genotype would.
+      <table style="margin-top:6px">
+        <tr><th>Position</th><th>rsID</th><th>Current evidence</th><th></th><th>If the genotype is</th><th>The result would be</th></tr>
+        
+        <tr><td rowspan="3">15878920</td><td rowspan="3">rs4020346</td><td rowspan="3">FAILED_QC</td><td rowspan="3" class="muted">may settle it</td>
+            <td><code>C/C</code></td><td>*17/*17 <span class="muted">(settled)</span></td></tr>
+        
+        <tr>
+            <td><code>C/T</code></td><td>*1/*17 or *17/*20 <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>T/T</code></td><td>*1/*1 or *1/*20 or *20/*20 <span class="muted">(still open)</span></td></tr>
+        
+        <tr><td rowspan="3">15892379</td><td rowspan="3">rs200629062</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">may settle it</td>
+            <td><code>A/A</code></td><td>*20/*20 <span class="muted">(settled)</span></td></tr>
+        
+        <tr>
+            <td><code>A/G</code></td><td>*1/*20 or *17/*20 <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>G/G</code></td><td>*1/*1 or *1/*17 or *17/*17 <span class="muted">(still open)</span></td></tr>
+        
+      </table>
+    </div>
+    
+    
+    
+    <table style="margin-top:10px">
+      <tr><th>Position</th><th>rsID</th><th>Genotype</th><th>Evidence</th><th>VEP consequence</th><th>Protein</th><th>gnomAD AF</th><th>ClinVar</th></tr>
+      
+      <tr><td>15878920</td><td>rs4020346</td><td>-</td><td class="small">FAILED_QC</td>
+          <td class="small">-</td><td class="small">-</td>
+          <td>-</td><td class="small">-</td></tr>
+      
+    </table>
+    <p class="small muted">VEP consequence describes the molecular effect only; allele function comes from PharmVar/CPIC definitions (e.g. CYP2C19*2 is "synonymous" in VEP but a no-function splice allele).</p>
+    
+  </div>
+  
+  <div class="card">
+    <h3>DPYD <span class="pill CALLED_WITH_MISSING">CALLED_WITH_MISSING</span></h3>
+    
+    <div class="explain"><div>The sample&#39;s DPYD diplotype is c.1601G&gt;A (*4)/c.1627A&gt;G (*5) (c.1601G&gt;A (*4) = 1.0, c.1627A&gt;G (*5) = 1.0). CPIC classifies this as: Normal Metabolizer.</div><div class="small muted">37 alleles could not be excluded because some defining positions were not called.</div><div class="small muted">Explanation source: template</div></div>
+    <div class="grid2">
+      <div class="small">
+        <b>Allele functions:</b> <code>c.1601G&gt;A (*4)</code> 1.0, <code>c.1627A&gt;G (*5)</code> 1.0<br>
+        <b>Position evidence:</b> OBSERVED 2 &middot; REF_CALL 44 &middot; FAILED_QC 1 &middot; MISSING 36<br>
+        
+        <b>Alleles not excluded (missing data):</b> c.1003G&gt;T (*11), c.1057C&gt;T, c.1156G&gt;T (*12), c.1180C&gt;T, c.1278G&gt;T, c.1294G&gt;A, c.1475C&gt;T, c.1484A&gt;G, c.1519G&gt;A, c.1543G&gt;A, c.1775G&gt;A, c.1777G&gt;A ...<br>
+      </div>
+      <div class="small"><div class="muted">&bull; 37 definition positions not called; 37 alleles could not be excluded</div></div>
+    </div>
+    
+    
+    
+    <table style="margin-top:10px">
+      <tr><th>Position</th><th>rsID</th><th>Genotype</th><th>Evidence</th><th>VEP consequence</th><th>Protein</th><th>gnomAD AF</th><th>ClinVar</th></tr>
+      
+      <tr><td>97515839</td><td>rs1801159</td><td>T/C</td><td class="small">OBSERVED</td>
+          <td class="small">missense_variant</td><td class="small">p.Ile543Val</td>
+          <td>0.186</td><td class="small">C:benign;C:drug_response</td></tr>
+      
+      <tr><td>97515865</td><td>rs1801158</td><td>C/T</td><td class="small">OBSERVED</td>
+          <td class="small">missense_variant</td><td class="small">p.Ser534Asn</td>
+          <td>0.014</td><td class="small">T:benign;T:benign/likely_benign;T:conflicting_classification</td></tr>
+      
+      <tr><td>97740410</td><td>rs72549309</td><td>-</td><td class="small">FAILED_QC</td>
+          <td class="small">-</td><td class="small">-</td>
+          <td>-</td><td class="small">-</td></tr>
+      
+    </table>
+    <p class="small muted">VEP consequence describes the molecular effect only; allele function comes from PharmVar/CPIC definitions (e.g. CYP2C19*2 is "synonymous" in VEP but a no-function splice allele).</p>
+    
+  </div>
+  
 
   <h2>CPIC drug guidance</h2>
   <p class="small muted"><span class="pill AMBIGUOUS">provisional</span> marks recommendations that rely on a partially resolved phenotype (an allele that missing data could not exclude would change the function); hover for the reason. Each one is checked against the competing result: <span class="pill CALLED">same advice</span> means CPIC says the same thing either way, so the open question does not change this recommendation; <span class="pill AMBIGUOUS">different advice</span> means it does, and the alternative is shown beneath. Text is quoted from CPIC guideline annotations (via PharmCAT data 2026-07-13-11-40). Matched on gene phenotype / activity score.</p>
@@ -640,6 +1043,12 @@
         <td class="small">Prescribe ≤40mg as a starting dose and adjust doses of atorvastatin based on disease-specific guidelines. Prescriber should be aware of possible increased risk for myopathy especially for 40mg dose. If dose &gt;40mg needed for desired efficacy, consider combination therapy (i.e., atorvastatin plus non-statin guideline directed medical therapy) (PMID: 30423391).
           <div class="alt"><b>If SLCO1B1: Poor Function instead (one example):</b>
             Prescribe ≤20mg as a starting dose and adjust doses of atorvastatin based on disease-specific guidelines. If dose &gt;20mg is needed for desired efficacy, consider rosuvastatin or combination therapy (i.e., atorvastatin plus non-statin guideline directed medical therapy) (PMID: 30423391).</div>
+          </td></tr>
+    
+    <tr><td><b>capecitabine</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166109594">guideline</a></td>
+        <td class="small">DPYD: 2.0<br></td>
+        <td class="small">general</td><td class="small">Strong</td>
+        <td class="small">Based on genotype, there is no indication to change dose or therapy. Use label-recommended dosage and administration.
           </td></tr>
     
     <tr><td><b>citalopram</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166127638">guideline</a></td>
@@ -712,6 +1121,16 @@
             Avoid tertiary amine use due to potential for sub-optimal response. Consider alternative drug not metabolized by CYP2C19. TCAs without major CYP2C19 metabolism include the secondary amines nortriptyline and desipramine. For tertiary amines, consider a 50% reduction of the recommended starting dose. Utilize therapeutic drug monitoring to guide dose adjustments. Titrate dose to observed clinical response with symptom improvement and minimal (if any) side effects.</div>
           </td></tr>
     
+    <tr><td><b>efavirenz</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166182603">guideline</a></td>
+        <td class="small">CYP2B6: Normal Metabolizer<br></td>
+        <td class="small">child &gt;40kg_adult</td><td class="small">Strong<br><span class="pill AMBIGUOUS" title="CYP2B6: Phenotype only partially resolved: 5 compatible lower-ranked diplotype(s) imply a different outcome: *1/*4 -&gt; Rapid Metabolizer; *1/*12 -&gt; Intermediate Metabolizer; *1/*21 -&gt; Indeterminate; *4/*4 -&gt; Ultrarapid Metabolizer">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Initiate efavirenz with standard dosing (600 mg/day)
+          <div class="alt"><b>If CYP2B6: Intermediate Metabolizer instead (one example):</b>
+            Consider initiating efavirenz with decreased dose of 400 mg/day <span class="muted">(evidence: Moderate)</span></div>
+          </td></tr>
+    
     <tr><td><b>escitalopram</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166127638">guideline</a></td>
         <td class="small">CYP2C19: Intermediate Metabolizer<br></td>
         <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span>
@@ -720,6 +1139,12 @@
         <td class="small">Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose than normal metabolizers.
           <div class="alt"><b>If CYP2C19: Poor Metabolizer instead (one example):</b>
             Consider a clinically appropriate antidepressant not predominantly metabolized by CYP2C19. If citalopram or escitalopram are clinically appropriate, consider a lower starting dose, slower titration schedule and 50% reduction of the standard maintenance dose as compared to normal metabolizers. <span class="muted">(evidence: Strong)</span></div>
+          </td></tr>
+    
+    <tr><td><b>fluorouracil</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166122686">guideline</a></td>
+        <td class="small">DPYD: 2.0<br></td>
+        <td class="small">general</td><td class="small">Strong</td>
+        <td class="small">Based on genotype, there is no indication to change dose or therapy. Use label-recommended dosage and administration.
           </td></tr>
     
     <tr><td><b>fluvastatin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166262341">guideline</a></td>
@@ -813,11 +1238,11 @@
           </td></tr>
     
     <tr><td><b>sertraline</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166127639">guideline</a></td>
-        <td class="small">CYP2B6: No Result<br>CYP2C19: Intermediate Metabolizer<br></td>
-        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span>
+        <td class="small">CYP2B6: Normal Metabolizer<br>CYP2C19: Intermediate Metabolizer<br></td>
+        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="CYP2B6: Phenotype only partially resolved: 5 compatible lower-ranked diplotype(s) imply a different outcome: *1/*4 -&gt; Rapid Metabolizer; *1/*12 -&gt; Intermediate Metabolizer; *1/*21 -&gt; Indeterminate; *4/*4 -&gt; Ultrarapid Metabolizer; CYP2C19: Phenotype only partially resolved: 4 compatible lower-ranked diplotype(s) imply a different outcome: *2/*5 -&gt; Poor Metabolizer; *2/*12 -&gt; Indeterminate; *2/*19 -&gt; Likely Poor Metabolizer; *2/*41 -&gt; no CPIC phenotype">provisional</span>
           <br><span class="pill AMBIGUOUS">different advice</span>
           </td>
-        <td class="small">Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose than CYP2C19 normal metabolizers.
+        <td class="small">Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose.
           <div class="alt"><b>If CYP2C19: Poor Metabolizer instead (one example):</b>
             Consider a lower starting dose, slower titration schedule and 50% reduction of standard maintenance dose as compared to CYP2C19 normal metabolizers or select a clinically appropriate alternative antidepressant not predominantly metabolized by CYP2C19.</div>
           </td></tr>
@@ -863,14 +1288,16 @@
           </td></tr>
     
     <tr><td><b>warfarin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104949">guideline</a></td>
-        <td class="small">CYP2C9: No Result<br>CYP4F2: No Result<br>VKORC1: Any Result<br>rs12777823: No Result<br></td>
-        <td class="small">-</td><td class="small">-</td>
+        <td class="small">CYP2C9: No Result<br>CYP4F2: Any Result<br>VKORC1: Any Result<br>rs12777823: No Result<br></td>
+        <td class="small">-</td><td class="small">-<br><span class="pill AMBIGUOUS" title="CYP4F2: Phenotype only partially resolved: 5 compatible lower-ranked diplotype(s) imply a different outcome: *1/*17 -&gt; *1/*17; *1/*20 -&gt; *1/*20; *17/*17 -&gt; *17/*17; *17/*20 -&gt; *17/*20">provisional</span>
+          <br><span class="pill CALLED" title="the competing result gives the same CPIC text">same advice</span>
+          </td>
         <td class="small">CPIC Guideline for Pharmacogenetics-Guided Warfarin Dosing: 2017 Update [Article: 28198005 ] recommends that pharmacogenetic warfarin dosing be accomplished through the use of one of the pharmacogenetic dosing algorithms, as summarized in Figure 2. See CPIC guideline annotation for details.
           </td></tr>
     
   </table>
-  <p class="small muted">Compared with PharmCAT's CPIC annotations: 22 drugs in both; pipeline only: none; PharmCAT only: azathioprine, celecoxib, flurbiprofen, fosphenytoin, ibuprofen, lornoxicam, meloxicam, mercaptopurine, phenytoin, piroxicam, tenoxicam, thioguanine.</p>
-  <p class="small muted">Not evaluable: CPIC Guideline for azathioprine and NUDT15, TPMT (no result for NUDT15, TPMT); CPIC Guideline for celecoxib, flurbiprofen, ibuprofen, lornoxicam and CYP2C9 (no result for CYP2C9); CPIC Guideline for fosphenytoin, phenytoin and CYP2C9, HLA-B (no result for CYP2C9, HLA-B); CPIC Guideline for meloxicam and CYP2C9 (no result for CYP2C9); CPIC Guideline for mercaptopurine and NUDT15, TPMT (no result for NUDT15, TPMT); CPIC Guideline for piroxicam and CYP2C9 (no result for CYP2C9); CPIC Guideline for tenoxicam and CYP2C9 (no result for CYP2C9); CPIC Guideline for thioguanine and NUDT15, TPMT (no result for NUDT15, TPMT)</p>
+  <p class="small muted">Compared with PharmCAT's CPIC annotations: 25 drugs in both; pipeline only: none; PharmCAT only: azathioprine, celecoxib, flurbiprofen, fosphenytoin, ibuprofen, lornoxicam, meloxicam, mercaptopurine, phenytoin, piroxicam, tacrolimus, tenoxicam, thioguanine.</p>
+  <p class="small muted">Not evaluable: CPIC Guideline for azathioprine and NUDT15, TPMT (no result for NUDT15, TPMT); CPIC Guideline for celecoxib, flurbiprofen, ibuprofen, lornoxicam and CYP2C9 (no result for CYP2C9); CPIC Guideline for fosphenytoin, phenytoin and CYP2C9, HLA-B (no result for CYP2C9, HLA-B); CPIC Guideline for meloxicam and CYP2C9 (no result for CYP2C9); CPIC Guideline for mercaptopurine and NUDT15, TPMT (no result for NUDT15, TPMT); CPIC Guideline for piroxicam and CYP2C9 (no result for CYP2C9); CPIC Guideline for tacrolimus and CYP3A5 (no result for CYP3A5); CPIC Guideline for tenoxicam and CYP2C9 (no result for CYP2C9); CPIC Guideline for thioguanine and NUDT15, TPMT (no result for NUDT15, TPMT)</p>
 
   <h2>Data quality</h2>
   
@@ -879,13 +1306,13 @@
       <h3>Input</h3>
       Build: <b>GRCh38</b> <span class="muted">(contig chr1 length = 248,956,422)</span><br>
       gVCF: True &middot; indexed: True &middot; phased genotypes: 0<br>
-      Records: 22082 &middot; variant types: {&#39;SNV&#39;: 20470, &#39;indel&#39;: 2579, &#39;MNV&#39;: 126, &#39;spanning_deletion&#39;: 455}<br>
-      Normalisation: 22082 &rarr; 23630 records, 2709 from multiallelic splits, 0 realigned, 14 het-alt sites, 0 REF mismatches
+      Records: 63704 &middot; variant types: {&#39;indel&#39;: 8293, &#39;SNV&#39;: 58417, &#39;MNV&#39;: 452, &#39;spanning_deletion&#39;: 1809}<br>
+      Normalisation: 63704 &rarr; 68971 records, 8967 from multiallelic splits, 0 realigned, 30 het-alt sites, 0 REF mismatches
     </div>
     <div class="card small">
       <h3>Quality control</h3>
-      Status counts: PASS 21682 &middot; FILTERED 1202 &middot; UNSUPPORTED 455 &middot; LOW_GQ 217 &middot; INSUFFICIENT_DEPTH 39 &middot; ALLELE_IMBALANCE 23 &middot; NO_CALL 12<br>
-      PASS variant genotypes: 789 &middot; Ti/Tv 1.893 &middot; het/hom 3.397 &middot; call rate 0.9802<br>
+      Status counts: PASS 62303 &middot; FILTERED 3628 &middot; UNSUPPORTED 1809 &middot; ALLELE_IMBALANCE 53 &middot; LOW_GQ 927 &middot; NO_CALL 107 &middot; INSUFFICIENT_DEPTH 144<br>
+      PASS variant genotypes: 1806 &middot; Ti/Tv 1.808 &middot; het/hom 1.544 &middot; call rate 0.9722<br>
       <span class="muted">Ti/Tv and het/hom are computed on a few hundred kb of targeted genes; genome-wide expectations (Ti/Tv ~2.0-2.1 for WGS) do not apply directly.</span>
     </div>
   </div>
@@ -894,7 +1321,7 @@
   <ul><li>Research use only. Not clinically validated; must not be used for treatment decisions.</li><li>CYP2D6 is not analysed: its structural variants, copy-number changes and CYP2D7 hybrids cannot be called from a SNV/indel VCF.</li><li>Only star alleles in the PharmVar/CPIC definitions (via PharmCAT) can be identified; novel alleles appear as no-call or ambiguous.</li><li>Guidance that also depends on genes outside this panel (e.g. CYP2D6, CYP4F2, HLA-B, ABCG2, CYP2B6) is evaluated with those genes as &#39;No Result&#39;, as CPIC specifies.</li><li>Input is a gVCF: passing reference blocks were used as evidence for reference genotypes; positions not covered by a block or variant record were inferred only where a callable-region BED was supplied.</li><li>Genotypes are unphased: when several heterozygous variants occur in a gene, the reported diplotype is the highest-scoring phasing.</li></ul>
 
   <h2>Provenance</h2>
-  <table><tr><th style="width:240px">genome_build</th><td class="small"><code>GRCh38</code></td></tr><tr><th style="width:240px">reference_fasta</th><td class="small"><code>https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa</code></td></tr><tr><th style="width:240px">input_vcf</th><td class="small"><code>NA12878_1kgp_raw_pgx.vcf.gz</code></td></tr><tr><th style="width:240px">run_id</th><td class="small"><code>20261223T221039Z-d1218c</code></td></tr><tr><th style="width:240px">callable_bed</th><td class="small"><code>none</code></td></tr><tr><th style="width:240px">pharmcat_knowledge</th><td class="small"><code>v3.4.0 (41f21b7188)</code></td></tr><tr><th style="width:240px">pharmcat_data_version</th><td class="small"><code>2026-07-13-11-40</code></td></tr><tr><th style="width:240px">pharmcat_jar</th><td class="small"><code>3.4.0</code></td></tr><tr><th style="width:240px">ensembl_release</th><td class="small"><code>[116]</code></td></tr><tr><th style="width:240px">bcftools</th><td class="small"><code>1.24 (pysam)+htslib-1.24</code></td></tr><tr><th style="width:240px">qc_config</th><td class="small"><code>{&#39;profile&#39;: &#39;default&#39;, &#39;require_pass_filter&#39;: True, &#39;min_qual&#39;: 30.0, &#39;min_depth&#39;: 10, &#39;min_genotype_quality&#39;: 20, &#39;ab_min&#39;: 0.25, &#39;ab_max&#39;: 0.75, &#39;required_metrics&#39;: [&#39;DP&#39;, &#39;GQ&#39;], &#39;require_qual&#39;: True, &#39;missing_filter_is_unknown&#39;: True}</code></td></tr></table>
+  <table><tr><th style="width:240px">genome_build</th><td class="small"><code>GRCh38</code></td></tr><tr><th style="width:240px">reference_fasta</th><td class="small"><code>https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa</code></td></tr><tr><th style="width:240px">input_vcf</th><td class="small"><code>NA12878_1kgp_raw_pgx.vcf.gz</code></td></tr><tr><th style="width:240px">run_id</th><td class="small"><code>20261224T110625Z-c066c4</code></td></tr><tr><th style="width:240px">callable_bed</th><td class="small"><code>none</code></td></tr><tr><th style="width:240px">pharmcat_knowledge</th><td class="small"><code>v3.4.0 (41f21b7188)</code></td></tr><tr><th style="width:240px">pharmcat_data_version</th><td class="small"><code>2026-07-13-11-40</code></td></tr><tr><th style="width:240px">pharmcat_jar</th><td class="small"><code>3.4.0</code></td></tr><tr><th style="width:240px">ensembl_release</th><td class="small"><code>[116]</code></td></tr><tr><th style="width:240px">bcftools</th><td class="small"><code>1.24 (pysam)+htslib-1.24</code></td></tr><tr><th style="width:240px">qc_config</th><td class="small"><code>{&#39;profile&#39;: &#39;default&#39;, &#39;require_pass_filter&#39;: True, &#39;min_qual&#39;: 30.0, &#39;min_depth&#39;: 10, &#39;min_genotype_quality&#39;: 20, &#39;ab_min&#39;: 0.25, &#39;ab_max&#39;: 0.75, &#39;required_metrics&#39;: [&#39;DP&#39;, &#39;GQ&#39;], &#39;require_qual&#39;: True, &#39;missing_filter_is_unknown&#39;: True}</code></td></tr></table>
   <footer>Generated by PGx Intelligence. Allele definitions, phenotypes and guideline text: PharmCAT / ClinPGx (PharmGKB, CPIC, PharmVar). Annotation: Ensembl VEP.</footer>
 </main>
 </body>

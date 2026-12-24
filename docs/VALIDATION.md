@@ -18,7 +18,9 @@ The machine-readable record is [`validation/results-v0.1.0.json`](validation/res
 No genomic files are committed. The samples and modes are defined in [`config/validation.yaml`](../config/validation.yaml).
 
 > **Scope of every statement below.** The validation set is five public genomes (four individuals; HG001 and
-> NA12878 are the same person), six genes, GRCh38 and PharmCAT 3.4.0. Agreement between two tools is a
+> NA12878 are the same person), the six genes of that release, GRCh38 and PharmCAT 3.4.0. The panel
+> grew to ten genes in v0.2.0 (CYP2B6, CYP3A5, CYP4F2, DPYD); the figures below are the recorded
+> v0.1.0 run and are not restated for the wider panel until the v0.2.0 validation re-run. Agreement between two tools is a
 > **consistency** check. It is not a measure of accuracy. Accuracy against independently characterised PGx genotypes
 > (CDC GeT-RM) is **planned for v0.2.0** and has not been done.
 

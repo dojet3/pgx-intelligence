@@ -2,6 +2,12 @@
 
 ## Unreleased (v0.2.0 in progress)
 
+**Four more pharmacogenes**
+- CYP2B6, CYP3A5, CYP4F2 and DPYD, vendored from the same pinned PharmCAT v3.4.0 commit. Ten genes, 31 CPIC guidelines, and efavirenz, tacrolimus, fluorouracil, capecitabine and tegafur added to the guidance. UGT1A1 is deferred: its principal allele `*28` is a promoter TA repeat, not callable from an SNV VCF.
+- DPYD needed no change to the matcher - its activity-score model has the same shape as CYP2C9's. It did need a fix to the cross-check: PharmCAT reports DPYD's matcher output as component haplotypes and the diplotype CPIC keys on separately, so comparing the former reported a disagreement where PharmCAT's own recommendation diplotype matches ours exactly.
+- Gene regions are now the union of the Ensembl bounds and the gene's defining positions, so a promoter or 3' variant cannot fall outside the targets whatever the flank is; the flank is a margin, not what makes the targets correct. `pgx setup --ensembl-release N` pins the release.
+- Fixed: `pgx fetch` left an index from an earlier fetch in place, so re-fetching after adding a gene failed with "truncated file".
+
 **Callable regions from an alignment**
 - `pgx callable` derives a callable-regions BED from a BAM or CRAM, with a JSON summary of the thresholds, per-gene coverage and any region that returned no reads. It refuses to write a BED whose regions include one that returned nothing, since a BED missing a gene silently removes the evidence for it.
 

@@ -89,3 +89,30 @@ def test_a_matching_pin_is_accepted(config, tmp_path):
                                alleles=ALLELES, release=pinned)
     assert out["requested_release"] == pinned
     assert out["genes"]["VKORC1"] == actual["genes"]["VKORC1"]
+
+
+def test_fetching_over_a_path_removes_an_index_left_by_an_earlier_fetch(tmp_path, monkeypatch):
+    """htslib prefers an existing .csi over a freshly written .tbi; a stale one for a file whose
+    regions have widened fails with "truncated file", which is what re-fetching used to do."""
+    import pysam
+
+    import pgx.references as refs
+    src = tmp_path / "src.vcf"
+    src.write_text("##fileformat=VCFv4.2\n##contig=<ID=chr16,length=90338345>\n"
+                   '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\n'
+                   "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS\n"
+                   "chr16\t31096368\t.\tC\tT\t50\tPASS\t.\tGT\t0/1\n")
+    pysam.tabix_index(str(src), preset="vcf", force=True)
+    handle = pysam.VariantFile(str(src) + ".gz")      # one handle: records keep their own header
+    monkeypatch.setattr(refs, "_remote", lambda url: handle)
+
+    out = tmp_path / "sample.vcf.gz"
+    stale = tmp_path / "sample.vcf.gz.csi"
+    stale.write_bytes(b"not an index")
+    regions = {"genes": {"VKORC1": {"chrom": "chr16", "padded_start": 31096000,
+                                    "padded_end": 31097000}}}
+    refs.extract_regions("https://example.invalid/x.vcf.gz", regions, out, sample=None)
+
+    assert not stale.exists(), "a stale .csi would be preferred over the .tbi just written"
+    assert (tmp_path / "sample.vcf.gz.tbi").exists()
+    assert sum(1 for _ in pysam.VariantFile(out)) == 1
