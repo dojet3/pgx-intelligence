@@ -102,7 +102,13 @@ def parse_report(report_json: Path, genes: list[str], html: Path | None = None) 
         if gene not in genes:
             continue
         call = PharmcatCall(gene=gene)
-        for d in g.get("sourceDiplotypes") or []:
+        # PharmCAT reports some genes' matcher output as component haplotypes rather than as a
+        # diplotype - DPYD, whose CPIC model scores the two lowest-activity variants - and then
+        # builds the diplotype CPIC keys on in `recommendationDiplotypes`. That is the value
+        # comparable with ours, and for every other gene the two lists are identical, so it is
+        # preferred when present rather than special-cased by gene name.
+        entries = g.get("recommendationDiplotypes") or g.get("sourceDiplotypes") or []
+        for d in entries:
             call.diplotypes.append(d.get("label"))
             call.phenotypes.extend(d.get("phenotypes") or [])
             if d.get("activityScore"):

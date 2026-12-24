@@ -257,7 +257,8 @@ def run_native(input_vcf: Path, out_dir: Path, reference: Path, genes: list[str]
 def validate_report_structure(report_json: Path, genes: list[str]) -> None:
     """Check that the PharmCAT report has the expected shape *before* an absent result is read as a
     biological no-call: a JSON object with a 'genes' object that contains every requested gene, each
-    with a 'sourceDiplotypes' list. Raises NativeError('missing_output' | 'malformed_output')."""
+    with a diplotype list ('recommendationDiplotypes', or 'sourceDiplotypes' for a report that
+    predates it). Raises NativeError('missing_output' | 'malformed_output')."""
     if not report_json.exists():
         raise NativeError("missing_output", f"{report_json.name} not found")
     try:
@@ -270,7 +271,8 @@ def validate_report_structure(report_json: Path, genes: list[str]) -> None:
     if absent:
         raise NativeError("malformed_output", f"{report_json.name} lacks requested gene(s): {', '.join(absent)}")
     bad = [g for g in genes if not isinstance(data["genes"][g], dict)
-           or not isinstance(data["genes"][g].get("sourceDiplotypes", []), list)]
+           or not isinstance(data["genes"][g].get("recommendationDiplotypes",
+                                                  data["genes"][g].get("sourceDiplotypes", [])), list)]
     if bad:
         raise NativeError("malformed_output", f"unexpected structure for gene(s): {', '.join(bad)}")
 

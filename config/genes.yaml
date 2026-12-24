@@ -20,6 +20,16 @@ genes:
     drugs: [azathioprine, mercaptopurine, thioguanine]
   - symbol: NUDT15          # CPIC thiopurine guideline covers TPMT + NUDT15 together
     drugs: [azathioprine, mercaptopurine, thioguanine]
+  - symbol: CYP2B6
+    drugs: [efavirenz, sertraline]
+  - symbol: CYP3A5
+    drugs: [tacrolimus]
+  - symbol: CYP4F2          # already in the CPIC warfarin guideline alongside CYP2C9 and VKORC1
+    drugs: [warfarin]
+  - symbol: DPYD
+    drugs: [fluorouracil, capecitabine, tegafur]
 deferred:
   - symbol: CYP2D6
     reason: Structural variants / CNVs / CYP2D7 hybrids are not callable from a SNV VCF
+  - symbol: UGT1A1
+    reason: Principal allele *28 is a promoter TA repeat, not callable from an SNV VCF

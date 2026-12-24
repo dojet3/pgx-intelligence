@@ -8522,6 +8522,612 @@
   },
   {
    "guideline": {
+    "id": "PA166109594",
+    "name": "Annotation of CPIC Guideline for capecitabine and DPYD",
+    "objCls": "Guideline Annotation",
+    "source": "CPIC",
+    "version": 63,
+    "url": null,
+    "relatedChemicals": [
+     {
+      "id": "PA448771",
+      "name": "capecitabine",
+      "symbol": null
+     }
+    ],
+    "relatedGenes": [
+     {
+      "id": "PA145",
+      "name": "dihydropyrimidine dehydrogenase",
+      "symbol": "DPYD"
+     }
+    ],
+    "relatedAlleles": [
+     {
+      "id": "PA166153916",
+      "name": "rs111858276",
+      "symbol": "rs111858276"
+     },
+     {
+      "id": "PA166153917",
+      "name": "rs112766203",
+      "symbol": "rs112766203"
+     },
+     {
+      "id": "PA166153918",
+      "name": "rs114096998",
+      "symbol": "rs114096998"
+     },
+     {
+      "id": "PA166153919",
+      "name": "rs115232898",
+      "symbol": "rs115232898"
+     },
+     {
+      "id": "PA166153921",
+      "name": "rs137999090",
+      "symbol": "rs137999090"
+     },
+     {
+      "id": "PA166159783",
+      "name": "rs138391898",
+      "symbol": "rs138391898"
+     },
+     {
+      "id": "PA166159790",
+      "name": "rs138545885",
+      "symbol": "rs138545885"
+     },
+     {
+      "id": "PA166153922",
+      "name": "rs138616379",
+      "symbol": "rs138616379"
+     },
+     {
+      "id": "PA166159799",
+      "name": "rs139459586",
+      "symbol": "rs139459586"
+     },
+     {
+      "id": "PA166159771",
+      "name": "rs139834141",
+      "symbol": "rs139834141"
+     },
+     {
+      "id": "PA166159801",
+      "name": "rs140114515",
+      "symbol": "rs140114515"
+     },
+     {
+      "id": "PA166159777",
+      "name": "rs140602333",
+      "symbol": "rs140602333"
+     },
+     {
+      "id": "PA166153923",
+      "name": "rs141044036",
+      "symbol": "rs141044036"
+     },
+     {
+      "id": "PA166159769",
+      "name": "rs141462178",
+      "symbol": "rs141462178"
+     },
+     {
+      "id": "PA166159779",
+      "name": "rs142512579",
+      "symbol": "rs142512579"
+     },
+     {
+      "id": "PA166159786",
+      "name": "rs142619737",
+      "symbol": "rs142619737"
+     },
+     {
+      "id": "PA166153925",
+      "name": "rs143154602",
+      "symbol": "rs143154602"
+     },
+     {
+      "id": "PA166159776",
+      "name": "rs143815742",
+      "symbol": "rs143815742"
+     },
+     {
+      "id": "PA166159781",
+      "name": "rs144395748",
+      "symbol": "rs144395748"
+     },
+     {
+      "id": "PA166159773",
+      "name": "rs145112791",
+      "symbol": "rs145112791"
+     },
+     {
+      "id": "PA166159797",
+      "name": "rs145529148",
+      "symbol": "rs145529148"
+     },
+     {
+      "id": "PA166159791",
+      "name": "rs145548112",
+      "symbol": "rs145548112"
+     },
+     {
+      "id": "PA166153927",
+      "name": "rs145773863",
+      "symbol": "rs145773863"
+     },
+     {
+      "id": "PA166153928",
+      "name": "rs146356975",
+      "symbol": "rs146356975"
+     },
+     {
+      "id": "PA166159792",
+      "name": "rs146529561",
+      "symbol": "rs146529561"
+     },
+     {
+      "id": "PA166153929",
+      "name": "rs147545709",
+      "symbol": "rs147545709"
+     },
+     {
+      "id": "PA166153930",
+      "name": "rs147601618",
+      "symbol": "rs147601618"
+     },
+     {
+      "id": "PA166159802",
+      "name": "rs148799944",
+      "symbol": "rs148799944"
+     },
+     {
+      "id": "PA166159784",
+      "name": "rs148994843",
+      "symbol": "rs148994843"
+     },
+     {
+      "id": "PA166159767",
+      "name": "rs150036960",
+      "symbol": "rs150036960"
+     },
+     {
+      "id": "PA166159768",
+      "name": "rs150385342",
+      "symbol": "rs150385342"
+     },
+     {
+      "id": "PA166159772",
+      "name": "rs150437414",
+      "symbol": "rs150437414"
+     },
+     {
+      "id": "PA166153874",
+      "name": "rs17376848",
+      "symbol": "rs17376848"
+     },
+     {
+      "id": "PA166153645",
+      "name": "rs1801158",
+      "symbol": "rs1801158"
+     },
+     {
+      "id": "PA166153646",
+      "name": "rs1801159",
+      "symbol": "rs1801159"
+     },
+     {
+      "id": "PA166153647",
+      "name": "rs1801160",
+      "symbol": "rs1801160"
+     },
+     {
+      "id": "PA166153648",
+      "name": "rs1801265",
+      "symbol": "rs1801265"
+     },
+     {
+      "id": "PA166153649",
+      "name": "rs1801266",
+      "symbol": "rs1801266"
+     },
+     {
+      "id": "PA166153650",
+      "name": "rs1801267",
+      "symbol": "rs1801267"
+     },
+     {
+      "id": "PA166153651",
+      "name": "rs1801268",
+      "symbol": "rs1801268"
+     },
+     {
+      "id": "PA166153932",
+      "name": "rs183385770",
+      "symbol": "rs183385770"
+     },
+     {
+      "id": "PA166153933",
+      "name": "rs186169810",
+      "symbol": "rs186169810"
+     },
+     {
+      "id": "PA166159785",
+      "name": "rs190951787",
+      "symbol": "rs190951787"
+     },
+     {
+      "id": "PA166159782",
+      "name": "rs199549923",
+      "symbol": "rs199549923"
+     },
+     {
+      "id": "PA166159794",
+      "name": "rs199634007",
+      "symbol": "rs199634007"
+     },
+     {
+      "id": "PA166159778",
+      "name": "rs200064537",
+      "symbol": "rs200064537"
+     },
+     {
+      "id": "PA166159770",
+      "name": "rs200562975",
+      "symbol": "rs200562975"
+     },
+     {
+      "id": "PA166153936",
+      "name": "rs200687447",
+      "symbol": "rs200687447"
+     },
+     {
+      "id": "PA166159774",
+      "name": "rs201018345",
+      "symbol": "rs201018345"
+     },
+     {
+      "id": "PA166159796",
+      "name": "rs201035051",
+      "symbol": "rs201035051"
+     },
+     {
+      "id": "PA166159787",
+      "name": "rs201615754",
+      "symbol": "rs201615754"
+     },
+     {
+      "id": "PA166159800",
+      "name": "rs202144771",
+      "symbol": "rs202144771"
+     },
+     {
+      "id": "PA166153696",
+      "name": "rs2297595",
+      "symbol": "rs2297595"
+     },
+     {
+      "id": "PA166159788",
+      "name": "rs3918289",
+      "symbol": "rs3918289"
+     },
+     {
+      "id": "PA166153760",
+      "name": "rs3918290",
+      "symbol": "rs3918290"
+     },
+     {
+      "id": "PA166153885",
+      "name": "rs45589337",
+      "symbol": "rs45589337"
+     },
+     {
+      "id": "PA166153886",
+      "name": "rs55674432",
+      "symbol": "rs55674432"
+     },
+     {
+      "id": "PA166153888",
+      "name": "rs55886062",
+      "symbol": "rs55886062"
+     },
+     {
+      "id": "PA166159789",
+      "name": "rs55971861",
+      "symbol": "rs55971861"
+     },
+     {
+      "id": "PA166179517",
+      "name": "rs56005131",
+      "symbol": "rs56005131"
+     },
+     {
+      "id": "PA166192823",
+      "name": "rs57918000",
+      "symbol": "rs57918000"
+     },
+     {
+      "id": "PA166153891",
+      "name": "rs59086055",
+      "symbol": "rs59086055"
+     },
+     {
+      "id": "PA166153892",
+      "name": "rs60139309",
+      "symbol": "rs60139309"
+     },
+     {
+      "id": "PA166159793",
+      "name": "rs60511679",
+      "symbol": "rs60511679"
+     },
+     {
+      "id": "PA166159638",
+      "name": "rs61622928",
+      "symbol": "rs61622928"
+     },
+     {
+      "id": "PA166192821",
+      "name": "rs6670886",
+      "symbol": "rs6670886"
+     },
+     {
+      "id": "PA166153895",
+      "name": "rs67376798",
+      "symbol": "rs67376798"
+     },
+     {
+      "id": "PA166153896",
+      "name": "rs72547601",
+      "symbol": "rs72547601"
+     },
+     {
+      "id": "PA166159798",
+      "name": "rs72547602",
+      "symbol": "rs72547602"
+     },
+     {
+      "id": "PA166153897",
+      "name": "rs72549303",
+      "symbol": "rs72549303"
+     },
+     {
+      "id": "PA166153898",
+      "name": "rs72549304",
+      "symbol": "rs72549304"
+     },
+     {
+      "id": "PA166159775",
+      "name": "rs72549305",
+      "symbol": "rs72549305"
+     },
+     {
+      "id": "PA166153899",
+      "name": "rs72549306",
+      "symbol": "rs72549306"
+     },
+     {
+      "id": "PA166153900",
+      "name": "rs72549307",
+      "symbol": "rs72549307"
+     },
+     {
+      "id": "PA166153901",
+      "name": "rs72549308",
+      "symbol": "rs72549308"
+     },
+     {
+      "id": "PA166153902",
+      "name": "rs72549309",
+      "symbol": "rs72549309"
+     },
+     {
+      "id": "PA166159712",
+      "name": "rs72549310",
+      "symbol": "rs72549310"
+     },
+     {
+      "id": "PA166159780",
+      "name": "rs72975710",
+      "symbol": "rs72975710"
+     },
+     {
+      "id": "PA166192822",
+      "name": "rs764666241",
+      "symbol": "rs764666241"
+     },
+     {
+      "id": "PA166153913",
+      "name": "rs78060119",
+      "symbol": "rs78060119"
+     },
+     {
+      "id": "PA166153914",
+      "name": "rs80081766",
+      "symbol": "rs80081766"
+     }
+    ],
+    "recommendation": true
+   },
+   "recommendations": [
+    {
+     "id": "PA166297852",
+     "name": "Recommendation PA166297852",
+     "population": "general",
+     "classification": {
+      "term": "Moderate",
+      "termId": "guidelineStrength:981501931"
+     },
+     "relatedChemicals": [
+      {
+       "id": "PA448771",
+       "name": "capecitabine",
+       "symbol": null
+      }
+     ],
+     "text": {
+      "id": 1454566472,
+      "html": "<p>Reduce starting dose by 50% followed by titration of dose based on toxicity or therapeutic drug monitoring (if available).</p>\n"
+     },
+     "implications": [
+      "DPYD: Decreased DPD activity (leukocyte DPD activity at 30% to 70% that of the normal population) and increased risk for severe or even fatal drug toxicity when treated with fluoropyrimidine drugs"
+     ],
+     "lookupKey": [
+      {
+       "DPYD": "1.5"
+      }
+     ],
+     "dosingInformation": true,
+     "alternateDrugAvailable": false,
+     "otherPrescribingGuidance": false
+    },
+    {
+     "id": "PA166297901",
+     "name": "Recommendation PA166297901",
+     "population": "general",
+     "classification": {
+      "term": "Strong",
+      "termId": "guidelineStrength:981501930"
+     },
+     "relatedChemicals": [
+      {
+       "id": "PA448771",
+       "name": "capecitabine",
+       "symbol": null
+      }
+     ],
+     "text": {
+      "id": 1454566474,
+      "html": "<p>Reduce starting dose by 50% followed by titration of dose based on toxicity or therapeutic drug monitoring (if available). Patients with the c.2846A&gt;T/c.2846A&gt;T genotype may require &gt;50% reduction in starting dose.</p>\n"
+     },
+     "implications": [
+      "DPYD: Decreased DPD activity (leukocyte DPD activity at 30% to 70% that of the normal population) and increased risk for severe or even fatal drug toxicity when treated with fluoropyrimidine drugs"
+     ],
+     "lookupKey": [
+      {
+       "DPYD": "1.0"
+      }
+     ],
+     "dosingInformation": true,
+     "alternateDrugAvailable": false,
+     "otherPrescribingGuidance": false
+    },
+    {
+     "id": "PA166297902",
+     "name": "Recommendation PA166297902",
+     "population": "general",
+     "classification": {
+      "term": "Strong",
+      "termId": "guidelineStrength:981501930"
+     },
+     "relatedChemicals": [
+      {
+       "id": "PA448771",
+       "name": "capecitabine",
+       "symbol": null
+      }
+     ],
+     "text": {
+      "id": 1454565706,
+      "html": "<p>Avoid use of 5-fluorouracil or 5-fluorouracil prodrug-based regimens. In the event, based on clinical advice, alternative agents are not considered a suitable therapeutic option, 5-fluorouracil should be administered at a strongly reduced dose with early therapeutic drug monitoring.</p>\n"
+     },
+     "implications": [
+      "DPYD: Complete DPD deficiency and increased risk for severe or even fatal drug toxicity when treated with fluoropyrimidine drugs."
+     ],
+     "lookupKey": [
+      {
+       "DPYD": "0.5"
+      }
+     ],
+     "dosingInformation": true,
+     "alternateDrugAvailable": true,
+     "otherPrescribingGuidance": false
+    },
+    {
+     "id": "PA166297770",
+     "name": "Recommendation PA166297770",
+     "population": "general",
+     "classification": {
+      "term": "Strong",
+      "termId": "guidelineStrength:981501930"
+     },
+     "relatedChemicals": [
+      {
+       "id": "PA448771",
+       "name": "capecitabine",
+       "symbol": null
+      }
+     ],
+     "text": {
+      "id": 1452060372,
+      "html": "<p>Based on genotype, there is no indication to change dose or therapy. Use label-recommended dosage and administration.</p>\n"
+     },
+     "implications": [
+      "DPYD: Normal DPD activity and \"normal\" risk for fluoropyrimidine toxicity"
+     ],
+     "lookupKey": [
+      {
+       "DPYD": "2.0"
+      }
+     ],
+     "dosingInformation": false,
+     "alternateDrugAvailable": false,
+     "otherPrescribingGuidance": false
+    },
+    {
+     "id": "PA166297903",
+     "name": "Recommendation PA166297903",
+     "population": "general",
+     "classification": {
+      "term": "Strong",
+      "termId": "guidelineStrength:981501930"
+     },
+     "relatedChemicals": [
+      {
+       "id": "PA448771",
+       "name": "capecitabine",
+       "symbol": null
+      }
+     ],
+     "text": {
+      "id": 1452060505,
+      "html": "<p>Avoid use of 5-fluorouracil or 5-fluorouracil prodrug-based regimens.</p>\n"
+     },
+     "implications": [
+      "DPYD: Complete DPD deficiency and increased risk for severe or even fatal drug toxicity when treated with fluoropyrimidine drugs."
+     ],
+     "lookupKey": [
+      {
+       "DPYD": "0.0"
+      }
+     ],
+     "dosingInformation": false,
+     "alternateDrugAvailable": true,
+     "otherPrescribingGuidance": false
+    }
+   ],
+   "citations": [
+    {
+     "pmid": "29152729",
+     "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for Dihydropyrimidine Dehydrogenase Genotype and Fluoropyrimidine Dosing: 2017 Update.",
+     "journal": "Clinical pharmacology and therapeutics",
+     "year": 2018,
+     "_sameAs": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5760397"
+    },
+    {
+     "pmid": "23988873",
+     "title": "Clinical Pharmacogenetics Implementation Consortium guidelines for dihydropyrimidine dehydrogenase genotype and fluoropyrimidine dosing.",
+     "journal": "Clinical pharmacology and therapeutics",
+     "year": 2013,
+     "_sameAs": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3831181"
+    }
+   ],
+   "url": "https://www.clinpgx.org/guidelineAnnotation/PA166109594"
+  },
+  {
+   "guideline": {
     "id": "PA166191841",
     "name": "Annotation of CPIC Guideline for celecoxib, flurbiprofen, ibuprofen, lornoxicam and CYP2C9",
     "objCls": "Guideline Annotation",
@@ -25126,6 +25732,430 @@
     }
    ],
    "url": "https://www.clinpgx.org/guidelineAnnotation/PA166105000"
+  },
+  {
+   "guideline": {
+    "id": "PA166182603",
+    "name": "Annotation of CPIC Guideline for efavirenz and CYP2B6",
+    "objCls": "Guideline Annotation",
+    "source": "CPIC",
+    "version": 14,
+    "url": null,
+    "relatedChemicals": [
+     {
+      "id": "PA449441",
+      "name": "efavirenz",
+      "symbol": null
+     }
+    ],
+    "relatedGenes": [
+     {
+      "id": "PA123",
+      "name": "cytochrome P450 family 2 subfamily B member 6",
+      "symbol": "CYP2B6"
+     }
+    ],
+    "relatedAlleles": [],
+    "recommendation": true
+   },
+   "recommendations": [
+    {
+     "id": "PA166297892",
+     "name": "Recommendation PA166297892",
+     "population": "child >40kg_adult",
+     "classification": {
+      "term": "Strong",
+      "termId": "guidelineStrength:981501930"
+     },
+     "relatedChemicals": [
+      {
+       "id": "PA449441",
+       "name": "efavirenz",
+       "symbol": null
+      }
+     ],
+     "text": {
+      "id": 1454566470,
+      "html": "<p>Initiate efavirenz with standard dosing (600 mg/day)</p>\n"
+     },
+     "implications": [
+      "CYP2B6: Normal efavirenz metabolism"
+     ],
+     "lookupKey": [
+      {
+       "CYP2B6": "Normal Metabolizer"
+      }
+     ],
+     "dosingInformation": false,
+     "alternateDrugAvailable": false,
+     "otherPrescribingGuidance": false
+    },
+    {
+     "id": "PA166297893",
+     "name": "Recommendation PA166297893",
+     "population": "child >40kg_adult",
+     "classification": {
+      "term": "Moderate",
+      "termId": "guidelineStrength:981501931"
+     },
+     "relatedChemicals": [
+      {
+       "id": "PA449441",
+       "name": "efavirenz",
+       "symbol": null
+      }
+     ],
+     "text": {
+      "id": 1454566442,
+      "html": "<p>Consider initiating efavirenz with decreased dose of 400 mg/day</p>\n"
+     },
+     "implications": [
+      "CYP2B6: Higher dose-adjusted trough concentrations of efavirenz compared with normal metabolizers; increased risk of CNS adverse events"
+     ],
+     "lookupKey": [
+      {
+       "CYP2B6": "Intermediate Metabolizer"
+      }
+     ],
+     "dosingInformation": true,
+     "alternateDrugAvailable": false,
+     "otherPrescribingGuidance": false
+    },
+    {
+     "id": "PA166297894",
+     "name": "Recommendation PA166297894",
+     "population": "child >40kg_adult",
+     "classification": {
+      "term": "Moderate",
+      "termId": "guidelineStrength:981501931"
+     },
+     "relatedChemicals": [
+      {
+       "id": "PA449441",
+       "name": "efavirenz",
+       "symbol": null
+      }
+     ],
+     "text": {
+      "id": 1454566444,
+      "html": "<p>Consider initiating efavirenz with decreased dose of 400 or 200 mg/day</p>\n"
+     },
+     "implications": [
+      "CYP2B6: Higher dose-adjusted trough concentrations of efavirenz compared with normal metabolizers; significantly increased risk of CNS adverse events and treatment discontinuation"
+     ],
+     "lookupKey": [
+      {
+       "CYP2B6": "Poor Metabolizer"
+      }
+     ],
+     "dosingInformation": true,
+     "alternateDrugAvailable": false,
+     "otherPrescribingGuidance": false
+    },
+    {
+     "id": "PA166297890",
+     "name": "Recommendation PA166297890",
+     "population": "child >40kg_adult",
+     "classification": {
+      "term": "Strong",
+      "termId": "guidelineStrength:981501930"
+     },
+     "relatedChemicals": [
+      {
+       "id": "PA449441",
+       "name": "efavirenz",
+       "symbol": null
+      }
+     ],
+     "text": {
+      "id": 1452060492,
+      "html": "<p>Initiate efavirenz with standard dosing (600 mg/day)</p>\n"
+     },
+     "implications": [
+      "CYP2B6: Slightly lower dose-adjusted trough concentrations of efavirenz compared with normal metabolizers"
+     ],
+     "lookupKey": [
+      {
+       "CYP2B6": "Ultrarapid Metabolizer"
+      }
+     ],
+     "dosingInformation": false,
+     "alternateDrugAvailable": false,
+     "otherPrescribingGuidance": false
+    },
+    {
+     "id": "PA166297895",
+     "name": "Recommendation PA166297895",
+     "population": "child >40kg_adult",
+     "classification": {
+      "term": "No recommendation",
+      "termId": "guidelineStrength:1448526251"
+     },
+     "relatedChemicals": [
+      {
+       "id": "PA449441",
+       "name": "efavirenz",
+       "symbol": null
+      }
+     ],
+     "text": {
+      "id": 1452060497,
+      "html": "<p>No recommendation</p>\n"
+     },
+     "implications": [
+      "CYP2B6: n/a"
+     ],
+     "lookupKey": [
+      {
+       "CYP2B6": "Indeterminate"
+      }
+     ],
+     "dosingInformation": false,
+     "alternateDrugAvailable": false,
+     "otherPrescribingGuidance": false
+    },
+    {
+     "id": "PA166297891",
+     "name": "Recommendation PA166297891",
+     "population": "child >40kg_adult",
+     "classification": {
+      "term": "Strong",
+      "termId": "guidelineStrength:981501930"
+     },
+     "relatedChemicals": [
+      {
+       "id": "PA449441",
+       "name": "efavirenz",
+       "symbol": null
+      }
+     ],
+     "text": {
+      "id": 1452060493,
+      "html": "<p>Initiate efavirenz with standard dosing (600 mg/day)</p>\n"
+     },
+     "implications": [
+      "CYP2B6: Slightly lower dose-adjusted trough concentrations of efavirenz compared with normal metabolizers"
+     ],
+     "lookupKey": [
+      {
+       "CYP2B6": "Rapid Metabolizer"
+      }
+     ],
+     "dosingInformation": false,
+     "alternateDrugAvailable": false,
+     "otherPrescribingGuidance": false
+    }
+   ],
+   "citations": [
+    {
+     "pmid": "31006110",
+     "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for CYP2B6 and Efavirenz-Containing Antiretroviral Therapy.",
+     "journal": "Clinical pharmacology and therapeutics",
+     "year": 2019,
+     "_sameAs": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6739160"
+    }
+   ],
+   "url": "https://www.clinpgx.org/guidelineAnnotation/PA166182603"
+  },
+  {
+   "guideline": {
+    "id": "PA166122686",
+    "name": "Annotation of CPIC Guideline for fluorouracil and DPYD",
+    "objCls": "Guideline Annotation",
+    "source": "CPIC",
+    "version": 53,
+    "url": null,
+    "relatedChemicals": [
+     {
+      "id": "PA128406956",
+      "name": "fluorouracil",
+      "symbol": null
+     }
+    ],
+    "relatedGenes": [
+     {
+      "id": "PA145",
+      "name": "dihydropyrimidine dehydrogenase",
+      "symbol": "DPYD"
+     }
+    ],
+    "relatedAlleles": [],
+    "recommendation": true
+   },
+   "recommendations": [
+    {
+     "id": "PA166297898",
+     "name": "Recommendation PA166297898",
+     "population": "general",
+     "classification": {
+      "term": "Strong",
+      "termId": "guidelineStrength:981501930"
+     },
+     "relatedChemicals": [
+      {
+       "id": "PA128406956",
+       "name": "fluorouracil",
+       "symbol": null
+      }
+     ],
+     "text": {
+      "id": 1454566478,
+      "html": "<p>Reduce starting dose by 50% followed by titration of dose based on toxicity or therapeutic drug monitoring (if available). Patients with the c.2846A&gt;T/c.2846A&gt;T genotype may require &gt;50% reduction in starting dose.</p>\n"
+     },
+     "implications": [
+      "DPYD: Decreased DPD activity (leukocyte DPD activity at 30% to 70% that of the normal population) and increased risk for severe or even fatal drug toxicity when treated with fluoropyrimidine drugs"
+     ],
+     "lookupKey": [
+      {
+       "DPYD": "1.0"
+      }
+     ],
+     "dosingInformation": true,
+     "alternateDrugAvailable": false,
+     "otherPrescribingGuidance": false
+    },
+    {
+     "id": "PA166297896",
+     "name": "Recommendation PA166297896",
+     "population": "general",
+     "classification": {
+      "term": "Strong",
+      "termId": "guidelineStrength:981501930"
+     },
+     "relatedChemicals": [
+      {
+       "id": "PA128406956",
+       "name": "fluorouracil",
+       "symbol": null
+      }
+     ],
+     "text": {
+      "id": 1452060498,
+      "html": "<p>Based on genotype, there is no indication to change dose or therapy. Use label-recommended dosage and administration.</p>\n"
+     },
+     "implications": [
+      "DPYD: Normal DPD activity and \"normal\" risk for fluoropyrimidine toxicity"
+     ],
+     "lookupKey": [
+      {
+       "DPYD": "2.0"
+      }
+     ],
+     "dosingInformation": false,
+     "alternateDrugAvailable": false,
+     "otherPrescribingGuidance": false
+    },
+    {
+     "id": "PA166297897",
+     "name": "Recommendation PA166297897",
+     "population": "general",
+     "classification": {
+      "term": "Moderate",
+      "termId": "guidelineStrength:981501931"
+     },
+     "relatedChemicals": [
+      {
+       "id": "PA128406956",
+       "name": "fluorouracil",
+       "symbol": null
+      }
+     ],
+     "text": {
+      "id": 1454566476,
+      "html": "<p>Reduce starting dose by 50% followed by titration of dose based on toxicity or therapeutic drug monitoring (if available).</p>\n"
+     },
+     "implications": [
+      "DPYD: Decreased DPD activity (leukocyte DPD activity at 30% to 70% that of the normal population) and increased risk for severe or even fatal drug toxicity when treated with fluoropyrimidine drugs"
+     ],
+     "lookupKey": [
+      {
+       "DPYD": "1.5"
+      }
+     ],
+     "dosingInformation": true,
+     "alternateDrugAvailable": false,
+     "otherPrescribingGuidance": false
+    },
+    {
+     "id": "PA166297900",
+     "name": "Recommendation PA166297900",
+     "population": "general",
+     "classification": {
+      "term": "Strong",
+      "termId": "guidelineStrength:981501930"
+     },
+     "relatedChemicals": [
+      {
+       "id": "PA128406956",
+       "name": "fluorouracil",
+       "symbol": null
+      }
+     ],
+     "text": {
+      "id": 1452060502,
+      "html": "<p>Avoid use of 5-fluorouracil or 5-fluorouracil prodrug-based regimens.</p>\n"
+     },
+     "implications": [
+      "DPYD: Complete DPD deficiency and increased risk for severe or even fatal drug toxicity when treated with fluoropyrimidine drugs."
+     ],
+     "lookupKey": [
+      {
+       "DPYD": "0.0"
+      }
+     ],
+     "dosingInformation": false,
+     "alternateDrugAvailable": true,
+     "otherPrescribingGuidance": false
+    },
+    {
+     "id": "PA166297899",
+     "name": "Recommendation PA166297899",
+     "population": "general",
+     "classification": {
+      "term": "Strong",
+      "termId": "guidelineStrength:981501930"
+     },
+     "relatedChemicals": [
+      {
+       "id": "PA128406956",
+       "name": "fluorouracil",
+       "symbol": null
+      }
+     ],
+     "text": {
+      "id": 1454566446,
+      "html": "<p>Avoid use of 5-fluorouracil or 5-fluorouracil prodrug-based regimens. In the event, based on clinical advice, alternative agents are not considered a suitable therapeutic option, 5-fluorouracil should be administered at a strongly reduced dose with early therapeutic drug monitoring.</p>\n"
+     },
+     "implications": [
+      "DPYD: Complete DPD deficiency and increased risk for severe or even fatal drug toxicity when treated with fluoropyrimidine drugs."
+     ],
+     "lookupKey": [
+      {
+       "DPYD": "0.5"
+      }
+     ],
+     "dosingInformation": true,
+     "alternateDrugAvailable": true,
+     "otherPrescribingGuidance": false
+    }
+   ],
+   "citations": [
+    {
+     "pmid": "29152729",
+     "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guideline for Dihydropyrimidine Dehydrogenase Genotype and Fluoropyrimidine Dosing: 2017 Update.",
+     "journal": "Clinical pharmacology and therapeutics",
+     "year": 2018,
+     "_sameAs": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5760397"
+    },
+    {
+     "pmid": "23988873",
+     "title": "Clinical Pharmacogenetics Implementation Consortium guidelines for dihydropyrimidine dehydrogenase genotype and fluoropyrimidine dosing.",
+     "journal": "Clinical pharmacology and therapeutics",
+     "year": 2013,
+     "_sameAs": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3831181"
+    }
+   ],
+   "url": "https://www.clinpgx.org/guidelineAnnotation/PA166122686"
   },
   {
    "guideline": {
@@ -42964,6 +43994,199 @@
     }
    ],
    "url": "https://www.clinpgx.org/guidelineAnnotation/PA166105005"
+  },
+  {
+   "guideline": {
+    "id": "PA166124619",
+    "name": "Annotation of CPIC Guideline for tacrolimus and CYP3A5",
+    "objCls": "Guideline Annotation",
+    "source": "CPIC",
+    "version": 41,
+    "url": null,
+    "relatedChemicals": [
+     {
+      "id": "PA451578",
+      "name": "tacrolimus",
+      "symbol": null
+     }
+    ],
+    "relatedGenes": [
+     {
+      "id": "PA131",
+      "name": "cytochrome P450 family 3 subfamily A member 5",
+      "symbol": "CYP3A5"
+     }
+    ],
+    "relatedAlleles": [],
+    "recommendation": true
+   },
+   "recommendations": [
+    {
+     "id": "PA166298510",
+     "name": "Recommendation PA166298510",
+     "population": "general",
+     "classification": {
+      "term": "Strong",
+      "termId": "guidelineStrength:981501930"
+     },
+     "relatedChemicals": [
+      {
+       "id": "PA451578",
+       "name": "tacrolimus",
+       "symbol": null
+      }
+     ],
+     "text": {
+      "id": 1454564552,
+      "html": "<p>Increase starting dose 1.5 to 2 times recommended starting dose. Total starting dose should not exceed 0.3 mg/kg/day. Use therapeutic drug monitoring to guide dose adjustments.</p>\n"
+     },
+     "implications": [
+      "CYP3A5: Lower dose-adjusted trough concentrations of tacrolimus and decreased chance of achieving target tacrolimus concentrations."
+     ],
+     "lookupKey": [
+      {
+       "CYP3A5": "Normal Metabolizer"
+      }
+     ],
+     "dosingInformation": true,
+     "alternateDrugAvailable": false,
+     "otherPrescribingGuidance": false
+    },
+    {
+     "id": "PA166298511",
+     "name": "Recommendation PA166298511",
+     "population": "general",
+     "classification": {
+      "term": "Strong",
+      "termId": "guidelineStrength:981501930"
+     },
+     "relatedChemicals": [
+      {
+       "id": "PA451578",
+       "name": "tacrolimus",
+       "symbol": null
+      }
+     ],
+     "text": {
+      "id": 1454564496,
+      "html": "<p>Increase starting dose 1.5 to 2 times recommended starting dose. Total starting dose should not exceed 0.3 mg/kg/day. Use therapeutic drug monitoring to guide dose adjustments.</p>\n"
+     },
+     "implications": [
+      "CYP3A5: Lower dose-adjusted trough concentrations of tacrolimus and decreased chance of achieving target tacrolimus concentrations."
+     ],
+     "lookupKey": [
+      {
+       "CYP3A5": "Possible Intermediate Metabolizer"
+      }
+     ],
+     "dosingInformation": true,
+     "alternateDrugAvailable": false,
+     "otherPrescribingGuidance": false
+    },
+    {
+     "id": "PA166298512",
+     "name": "Recommendation PA166298512",
+     "population": "general",
+     "classification": {
+      "term": "Strong",
+      "termId": "guidelineStrength:981501930"
+     },
+     "relatedChemicals": [
+      {
+       "id": "PA451578",
+       "name": "tacrolimus",
+       "symbol": null
+      }
+     ],
+     "text": {
+      "id": 1454564504,
+      "html": "<p>Increase starting dose 1.5 to 2 times recommended starting dose. Total starting dose should not exceed 0.3 mg/kg/day. Use therapeutic drug monitoring to guide dose adjustments.</p>\n"
+     },
+     "implications": [
+      "CYP3A5: Lower dose-adjusted trough concentrations of tacrolimus and decreased chance of achieving target tacrolimus concentrations."
+     ],
+     "lookupKey": [
+      {
+       "CYP3A5": "Intermediate Metabolizer"
+      }
+     ],
+     "dosingInformation": true,
+     "alternateDrugAvailable": false,
+     "otherPrescribingGuidance": false
+    },
+    {
+     "id": "PA166298513",
+     "name": "Recommendation PA166298513",
+     "population": "general",
+     "classification": {
+      "term": "Strong",
+      "termId": "guidelineStrength:981501930"
+     },
+     "relatedChemicals": [
+      {
+       "id": "PA451578",
+       "name": "tacrolimus",
+       "symbol": null
+      }
+     ],
+     "text": {
+      "id": 1454564510,
+      "html": "<p>Initiate therapy with standard recommended dose. Use therapeutic drug monitoring to guide dose adjustments.</p>\n"
+     },
+     "implications": [
+      "CYP3A5: Higher (\"normal\") dose-adjusted trough concentrations of tacrolimus and increased chance of achieving target tacrolimus concentrations."
+     ],
+     "lookupKey": [
+      {
+       "CYP3A5": "Poor Metabolizer"
+      }
+     ],
+     "dosingInformation": false,
+     "alternateDrugAvailable": false,
+     "otherPrescribingGuidance": false
+    },
+    {
+     "id": "PA166298514",
+     "name": "Recommendation PA166298514",
+     "population": "general",
+     "classification": {
+      "term": "No recommendation",
+      "termId": "guidelineStrength:1448526251"
+     },
+     "relatedChemicals": [
+      {
+       "id": "PA451578",
+       "name": "tacrolimus",
+       "symbol": null
+      }
+     ],
+     "text": {
+      "id": 1452061116,
+      "html": "<p>No recommendation</p>\n"
+     },
+     "implications": [
+      "CYP3A5: n/a"
+     ],
+     "lookupKey": [
+      {
+       "CYP3A5": "Indeterminate"
+      }
+     ],
+     "dosingInformation": false,
+     "alternateDrugAvailable": false,
+     "otherPrescribingGuidance": false
+    }
+   ],
+   "citations": [
+    {
+     "pmid": "25801146",
+     "title": "Clinical Pharmacogenetics Implementation Consortium (CPIC) Guidelines for CYP3A5 Genotype and Tacrolimus Dosing.",
+     "journal": "Clinical pharmacology and therapeutics",
+     "year": 2015,
+     "_sameAs": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4481158"
+    }
+   ],
+   "url": "https://www.clinpgx.org/guidelineAnnotation/PA166124619"
   },
   {
    "guideline": {

@@ -40,6 +40,20 @@ def positions_by_chrom(vcf: Path) -> dict[str, list[int]]:
     return out
 
 
+def add_bed(wanted: dict[str, list[int]], bed: Path) -> None:
+    """Also keep real sequence across whole target regions, not only near defining positions.
+
+    A VCF fetched over a gene region carries every variant in it, including ones far from any
+    defining position; normalization checks each REF against the reference, so a masked base there
+    is a spurious mismatch. DPYD spans 918 kb, well beyond the +/-100 kb pad around its positions.
+    """
+    for line in bed.read_text().splitlines():
+        if not line.strip() or line.startswith(("#", "track", "browser")):
+            continue
+        chrom, start, end = line.split("\t")[:3]
+        wanted.setdefault(chrom, []).extend((int(start) + 1, int(end)))
+
+
 def merged_windows(positions: list[int], pad: int, length: int) -> list[tuple[int, int]]:
     merged: list[list[int]] = []
     for s, e in sorted((max(0, p - pad), min(length, p + pad)) for p in positions):
@@ -56,10 +70,14 @@ def main() -> None:
     ap.add_argument("output", type=Path, help="output .fa.bgz (indexed with .fai/.gzi)")
     ap.add_argument("--source", default=DEFAULT_SOURCE, help="GRCh38 FASTA (local or URL with .fai)")
     ap.add_argument("--pad", type=int, default=100_000)
+    ap.add_argument("--regions-bed", type=Path, default=None,
+                    help="also keep whole regions from this BED (e.g. data/references/pgx_targets.bed)")
     args = ap.parse_args()
 
     source = pysam.FastaFile(args.source)
     wanted = positions_by_chrom(args.positions_vcf)
+    if args.regions_bed:
+        add_bed(wanted, args.regions_bed)
     tmp = args.output.with_suffix(args.output.suffix + ".part")
     with pysam.BGZFile(str(tmp), "wb") as out:
         for chrom in sorted(wanted, key=lambda c: (len(c), c)):

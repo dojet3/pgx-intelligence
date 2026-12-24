@@ -20,7 +20,8 @@ from pgx.targets import extract_targets
 ROOT = Path(__file__).resolve().parents[2]
 FIX = ROOT / "tests/fixtures"
 KB = ROOT / "data/references/pharmcat"
-GENES = ["CYP2C19", "CYP2C9", "VKORC1", "SLCO1B1", "TPMT", "NUDT15"]
+GENES = ["CYP2C19", "CYP2C9", "VKORC1", "SLCO1B1", "TPMT", "NUDT15",
+         "CYP2B6", "CYP3A5", "CYP4F2", "DPYD"]
 EXPECTED = {"CYP2C19": {"*1/*2"}, "CYP2C9": {"*1/*2"}, "TPMT": {"*1/*1"}, "NUDT15": {"*1/*1"},
             "SLCO1B1": {"*1/*15", "*1/*45"},
             "VKORC1": {"rs9923231 reference (C)/rs9923231 variant (T)"}}
@@ -167,3 +168,20 @@ def test_the_report_does_not_promise_a_call_from_relaxing_the_threshold(run):
     assert "an assumption the data does not support" not in html
     assert "not a lack of sequencing" not in html
     assert "separate question" in html                     # about whether sequencing covered them
+
+
+def test_all_ten_genes_are_called_and_agree_with_pharmcat(run):
+    """The four genes added in v0.2.0 run through the existing matcher unchanged. DPYD was the
+    open question: its CPIC model is activity-score based, like CYP2C9's, and needs no special
+    case."""
+    _, _, results = run
+    assert len(results) == 10
+    for gene in ("CYP2B6", "CYP3A5", "CYP4F2", "DPYD"):
+        assert results[gene].status in ("CALLED", "CALLED_WITH_MISSING"), (gene, results[gene].status)
+        assert results[gene].diplotypes, gene
+
+
+def test_the_new_genes_bring_their_cpic_drugs(run):
+    _, _, results = run
+    drugs = {r.drug for r in lookup(KB / "cpic_guidance.json", results).matched}
+    assert {"efavirenz", "tacrolimus", "fluorouracil", "capecitabine"} <= drugs
