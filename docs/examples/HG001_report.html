@@ -31,6 +31,9 @@
   code { background:#eef0f4; padding:1px 5px; border-radius:4px; font-size:13px; }
   .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
   .explain { border-left:3px solid var(--accent); padding:6px 12px; margin:10px 0; background:#f3f5fc; }
+  .resolve { border-left:3px solid var(--warn); padding:6px 12px; margin:10px 0; background:var(--warnbg); }
+  .hypothetical { border:1px dashed var(--muted); border-radius:8px; padding:6px 12px; margin:8px 0; color:var(--muted); }
+  .alt { margin-top:6px; padding-top:6px; border-top:1px dashed var(--line); }
   ul { margin:6px 0; padding-left:20px; }
   footer { color:var(--muted); font-size:12px; margin-top:40px; }
   @media (max-width:800px) { .tiles,.grid2 { grid-template-columns:1fr 1fr; } main,header{padding:18px;} }
@@ -39,7 +42,7 @@
 <body>
 <header>
   <h1>PGx Intelligence - pharmacogenomic research report</h1>
-  <p>Sample <b>HG001</b> &middot; GRCh38 &middot; generated 2026-12-12T19:19:55+00:00 &middot; pipeline v0.1.0</p>
+  <p>Sample <b>HG001</b> &middot; GRCh38 &middot; generated 2026-12-23T22:06:54+00:00 &middot; pipeline v0.1.0</p>
 </header>
 <main>
   <div class="banner">RESEARCH USE ONLY - this report is not clinically validated and must not be used to make treatment decisions.</div>
@@ -124,7 +127,7 @@
   <div class="card" style="margin-top:12px"><h3>Optional cross-check: PharmCAT's own pipeline on the original VCF</h3>
   
   <p class="small muted">PharmCAT 3.4.0 preprocessor + matcher, with PharmCAT defaults (no callable BED, absent positions = missing). Agreement is a consistency check between tools, not a measure of accuracy. Factors are derived from the data and may contribute to a difference; they are not demonstrated causes.</p>
-  <table><tr><th>Gene</th><th>This pipeline</th><th>Native PharmCAT</th><th>Diplotypes</th><th>Phenotype</th><th>Possible contributing factors</th></tr>
+  <table><tr><th>Gene</th><th>This pipeline</th><th>Native PharmCAT</th><th>Diplotypes</th><th>Preferred phenotype</th><th>Possible contributing factors</th></tr>
   <tr><td><b>CYP2C19</b></td><td>*1/*2</td><td>*1/*2</td><td><span class="pill yes">match</span></td><td class="small">agree</td><td class="small"></td></tr><tr><td><b>CYP2C9</b></td><td>*1/*2</td><td>*1/*2 or *1/*35 or *1/*61 or *1/*92</td><td><span class="pill no">ours more specific</span></td><td class="small">overlap</td><td class="small">91 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our pipeline inferred reference at 87 position(s) inside the callable BED</td></tr><tr><td><b>VKORC1</b></td><td>rs9923231 C/T</td><td>rs9923231 C/T</td><td><span class="pill yes">match</span></td><td class="small">not comparable</td><td class="small"></td></tr><tr><td><b>SLCO1B1</b></td><td>*1/*15 or *1/*45 <span class="muted small">(partial)</span></td><td>*1/*15 or *1/*45 or *1/*47 or *15/*45 or *45/*45 or *45/*47</td><td><span class="pill no">ours more specific</span></td><td class="small">overlap</td><td class="small">33 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our pipeline inferred reference at 32 position(s) inside the callable BED</td></tr><tr><td><b>TPMT</b></td><td>*1/*1</td><td>no call</td><td><span class="pill no">native no call</span></td><td class="small">not comparable</td><td class="small">47 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our pipeline inferred reference at 45 position(s) inside the callable BED</td></tr><tr><td><b>NUDT15</b></td><td>*1/*1</td><td>no call</td><td><span class="pill no">native no call</span></td><td class="small">not comparable</td><td class="small">21 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our pipeline inferred reference at 20 position(s) inside the callable BED</td></tr>
   </table>
   <p class="small muted">CPIC drug lists differ: only here azathioprine, mercaptopurine, thioguanine; only in native PharmCAT none.</p>
@@ -145,6 +148,8 @@
       </div>
       <div class="small"></div>
     </div>
+    
+    
     
     <table style="margin-top:10px">
       <tr><th>Position</th><th>rsID</th><th>Genotype</th><th>Evidence</th><th>VEP consequence</th><th>Protein</th><th>gnomAD AF</th><th>ClinVar</th></tr>
@@ -180,6 +185,8 @@
       <div class="small"></div>
     </div>
     
+    
+    
     <table style="margin-top:10px">
       <tr><th>Position</th><th>rsID</th><th>Genotype</th><th>Evidence</th><th>VEP consequence</th><th>Protein</th><th>gnomAD AF</th><th>ClinVar</th></tr>
       
@@ -206,6 +213,8 @@
       <div class="small"></div>
     </div>
     
+    
+    
     <table style="margin-top:10px">
       <tr><th>Position</th><th>rsID</th><th>Genotype</th><th>Evidence</th><th>VEP consequence</th><th>Protein</th><th>gnomAD AF</th><th>ClinVar</th></tr>
       
@@ -231,6 +240,25 @@
       </div>
       <div class="small"><div class="muted">&bull; Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -&gt; Poor Function</div><div class="muted">&bull; 1 definition positions not called; 0 alleles could not be excluded</div><div class="muted">&bull; Phase not fully known: other orientations give lower-scoring diplotypes (listed as alternatives)</div></div>
     </div>
+    
+    <div class="resolve small">
+      <b>What would resolve this:</b> genotyping 1 position that is currently uncalled. Each row is what the matcher returns when that genotype is supplied: a single result settles the question, more than one narrows it, and "may settle it" means at least one genotype here would settle it &mdash; not that every genotype would.
+      <table style="margin-top:6px">
+        <tr><th>Position</th><th>rsID</th><th>Current evidence</th><th></th><th>If the genotype is</th><th>The result would be</th></tr>
+        
+        <tr><td rowspan="3">21222355</td><td rowspan="3">rs71581941</td><td rowspan="3">MISSING</td><td rowspan="3" class="muted">may settle it</td>
+            <td><code>C/C</code></td><td>Decreased Function <span class="muted">(settled)</span></td></tr>
+        
+        <tr>
+            <td><code>C/T</code></td><td>Decreased Function or Poor Function <span class="muted">(still open)</span></td></tr>
+        
+        <tr>
+            <td><code>T/T</code></td><td>Poor Function <span class="muted">(settled)</span></td></tr>
+        
+      </table>
+    </div>
+    
+    
     
     <table style="margin-top:10px">
       <tr><th>Position</th><th>rsID</th><th>Genotype</th><th>Evidence</th><th>VEP consequence</th><th>Protein</th><th>gnomAD AF</th><th>ClinVar</th></tr>
@@ -262,6 +290,8 @@
       <div class="small"></div>
     </div>
     
+    
+    
   </div>
   
   <div class="card">
@@ -278,208 +308,277 @@
       <div class="small"></div>
     </div>
     
+    
+    
   </div>
   
 
   <h2>CPIC drug guidance</h2>
-  <p class="small muted"><span class="pill AMBIGUOUS">provisional</span> marks recommendations that rely on a partially resolved phenotype (an allele that missing data could not exclude would change the function); hover for the reason. Text is quoted from CPIC guideline annotations (via PharmCAT data 2026-07-13-11-40). Matched on gene phenotype / activity score.</p>
+  <p class="small muted"><span class="pill AMBIGUOUS">provisional</span> marks recommendations that rely on a partially resolved phenotype (an allele that missing data could not exclude would change the function); hover for the reason. Each one is checked against the competing result: <span class="pill CALLED">same advice</span> means CPIC says the same thing either way, so the open question does not change this recommendation; <span class="pill AMBIGUOUS">different advice</span> means it does, and the alternative is shown beneath. Text is quoted from CPIC guideline annotations (via PharmCAT data 2026-07-13-11-40). Matched on gene phenotype / activity score.</p>
   <table>
     <tr><th>Drug</th><th>Genes (lookup)</th><th>Population</th><th>Strength</th><th>Recommendation</th></tr>
     
     <tr><td><b>amitriptyline</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166105006">guideline</a></td>
         <td class="small">CYP2D6: No Result<br>CYP2C19: Intermediate Metabolizer<br></td>
         <td class="small">general</td><td class="small">Strong</td>
-        <td class="small">Initiate therapy with recommended starting dose.</td></tr>
+        <td class="small">Initiate therapy with recommended starting dose.
+          </td></tr>
     
     <tr><td><b>atorvastatin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166262221">guideline</a></td>
         <td class="small">SLCO1B1: Decreased Function<br></td>
-        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -&gt; Poor Function">provisional</span></td>
-        <td class="small">Prescribe ≤40mg as a starting dose and adjust doses of atorvastatin based on disease-specific guidelines. Prescriber should be aware of possible increased risk for myopathy especially for 40mg dose. If dose &gt;40mg needed for desired efficacy, consider combination therapy (i.e., atorvastatin plus non-statin guideline directed medical therapy) (PMID: 30423391).</td></tr>
+        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -&gt; Poor Function">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Prescribe ≤40mg as a starting dose and adjust doses of atorvastatin based on disease-specific guidelines. Prescriber should be aware of possible increased risk for myopathy especially for 40mg dose. If dose &gt;40mg needed for desired efficacy, consider combination therapy (i.e., atorvastatin plus non-statin guideline directed medical therapy) (PMID: 30423391).
+          <div class="alt"><b>If SLCO1B1: Poor Function instead:</b>
+            Prescribe ≤20mg as a starting dose and adjust doses of atorvastatin based on disease-specific guidelines. If dose &gt;20mg is needed for desired efficacy, consider rosuvastatin or combination therapy (i.e., atorvastatin plus non-statin guideline directed medical therapy) (PMID: 30423391).</div>
+          </td></tr>
     
     <tr><td><b>azathioprine</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104933">guideline</a></td>
         <td class="small">TPMT: Normal Metabolizer<br>NUDT15: Normal Metabolizer<br></td>
         <td class="small">general</td><td class="small">Strong</td>
-        <td class="small">Initiate therapy with standard starting dose (e.g., 2 mg/kg/day for autoimmune diseases). During therapy, adjust doses of azathioprine based on disease-specific guidelines. It usually takes at least 2 weeks to reach steady state after each dose adjustment.</td></tr>
+        <td class="small">Initiate therapy with standard starting dose (e.g., 2 mg/kg/day for autoimmune diseases). During therapy, adjust doses of azathioprine based on disease-specific guidelines. It usually takes at least 2 weeks to reach steady state after each dose adjustment.
+          </td></tr>
     
     <tr><td><b>celecoxib</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166191841">guideline</a></td>
         <td class="small">CYP2C9: 1.5<br></td>
         <td class="small">general</td><td class="small">Moderate</td>
-        <td class="small">Initiate therapy with recommended starting dose. In accordance with the prescribing information, use the lowest effective dosage for shortest duration consistent with individual patient treatment goals.</td></tr>
+        <td class="small">Initiate therapy with recommended starting dose. In accordance with the prescribing information, use the lowest effective dosage for shortest duration consistent with individual patient treatment goals.
+          </td></tr>
     
     <tr><td><b>citalopram</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166127638">guideline</a></td>
         <td class="small">CYP2C19: Intermediate Metabolizer<br></td>
         <td class="small">general</td><td class="small">Moderate</td>
-        <td class="small">Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose than normal metabolizers.</td></tr>
+        <td class="small">Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose than normal metabolizers.
+          </td></tr>
     
     <tr><td><b>clomipramine</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166105007">guideline</a></td>
         <td class="small">CYP2D6: No Result<br>CYP2C19: Intermediate Metabolizer<br></td>
         <td class="small">general</td><td class="small">Optional</td>
-        <td class="small">Initiate therapy with recommended starting dose.</td></tr>
+        <td class="small">Initiate therapy with recommended starting dose.
+          </td></tr>
     
     <tr><td><b>clopidogrel</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104948">guideline</a></td>
         <td class="small">CYP2C19: Intermediate Metabolizer<br></td>
         <td class="small">CVI ACS PCI</td><td class="small">Strong</td>
-        <td class="small">Avoid standard dose (75 mg) clopidogrel if possible. Use prasugrel or ticagrelor at standard dose if no contraindication.</td></tr>
+        <td class="small">Avoid standard dose (75 mg) clopidogrel if possible. Use prasugrel or ticagrelor at standard dose if no contraindication.
+          </td></tr>
     
     <tr><td><b>clopidogrel</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104948">guideline</a></td>
         <td class="small">CYP2C19: Intermediate Metabolizer<br></td>
         <td class="small">CVI non-ACS non-PCI</td><td class="small">No recommendation</td>
-        <td class="small">No recommendation</td></tr>
+        <td class="small">No recommendation
+          </td></tr>
     
     <tr><td><b>clopidogrel</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104948">guideline</a></td>
         <td class="small">CYP2C19: Intermediate Metabolizer<br></td>
         <td class="small">NVI</td><td class="small">Moderate</td>
-        <td class="small">Consider an alternative P2Y12 inhibitor at standard dose if clinically indicated and no contraindication.</td></tr>
+        <td class="small">Consider an alternative P2Y12 inhibitor at standard dose if clinically indicated and no contraindication.
+          </td></tr>
     
     <tr><td><b>dexlansoprazole</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166219301">guideline</a></td>
         <td class="small">CYP2C19: Intermediate Metabolizer<br></td>
         <td class="small">general</td><td class="small">Optional</td>
-        <td class="small">Initiate standard starting daily dose. For chronic therapy (&gt;12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.</td></tr>
+        <td class="small">Initiate standard starting daily dose. For chronic therapy (&gt;12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.
+          </td></tr>
     
     <tr><td><b>doxepin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166105000">guideline</a></td>
         <td class="small">CYP2D6: No Result<br>CYP2C19: Intermediate Metabolizer<br></td>
         <td class="small">general</td><td class="small">Optional</td>
-        <td class="small">Initiate therapy with recommended starting dose.</td></tr>
+        <td class="small">Initiate therapy with recommended starting dose.
+          </td></tr>
     
     <tr><td><b>escitalopram</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166127638">guideline</a></td>
         <td class="small">CYP2C19: Intermediate Metabolizer<br></td>
         <td class="small">general</td><td class="small">Moderate</td>
-        <td class="small">Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose than normal metabolizers.</td></tr>
+        <td class="small">Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose than normal metabolizers.
+          </td></tr>
     
     <tr><td><b>flurbiprofen</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166191841">guideline</a></td>
         <td class="small">CYP2C9: 1.5<br></td>
         <td class="small">general</td><td class="small">Moderate</td>
-        <td class="small">Initiate therapy with recommended starting dose. In accordance with the prescribing information, use the lowest effective dosage for shortest duration consistent with individual patient treatment goals.</td></tr>
+        <td class="small">Initiate therapy with recommended starting dose. In accordance with the prescribing information, use the lowest effective dosage for shortest duration consistent with individual patient treatment goals.
+          </td></tr>
     
     <tr><td><b>fluvastatin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166262341">guideline</a></td>
         <td class="small">CYP2C9: 1.5<br>SLCO1B1: Decreased Function<br></td>
-        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -&gt; Poor Function">provisional</span></td>
-        <td class="small">Prescribe ≤20mg per day as a starting dose and adjust doses of fluvastatin based on disease-specific guidelines. If dose &gt;20mg needed for desired efficacy, consider an alternative statin or combination therapy (i.e., fluvastatin plus non-statin guideline directed medical therapy) (PMID: 30423391).</td></tr>
+        <td class="small">general</td><td class="small">Optional<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -&gt; Poor Function">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Prescribe ≤20mg per day as a starting dose and adjust doses of fluvastatin based on disease-specific guidelines. If dose &gt;20mg needed for desired efficacy, consider an alternative statin or combination therapy (i.e., fluvastatin plus non-statin guideline directed medical therapy) (PMID: 30423391).
+          <div class="alt"><b>If SLCO1B1: Poor Function instead:</b>
+            Prescribe an alternative statin depending on the desired potency. (see Table 2 and Figure 1 of PMID: 35152405 for recommendations for alternative statins).</div>
+          </td></tr>
     
     <tr><td><b>fosphenytoin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166122806">guideline</a></td>
         <td class="small">HLA-B: No Result<br>CYP2C9: 1.5<br></td>
         <td class="small">PHT use &gt;3mos</td><td class="small">Moderate</td>
-        <td class="small">No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted according to therapeutic drug monitoring, response and side effects. An HLA-B*15:02 negative test does not eliminate the risk of phenytoin-induced SJS/TEN and patients should be carefully monitored according to a usual standard.</td></tr>
+        <td class="small">No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted according to therapeutic drug monitoring, response and side effects. An HLA-B*15:02 negative test does not eliminate the risk of phenytoin-induced SJS/TEN and patients should be carefully monitored according to a usual standard.
+          </td></tr>
     
     <tr><td><b>fosphenytoin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166122806">guideline</a></td>
         <td class="small">HLA-B: No Result<br>CYP2C9: 1.5<br></td>
         <td class="small">PHT naive</td><td class="small">Moderate</td>
-        <td class="small">No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted according to therapeutic drug monitoring, response and side effects. An HLA-B*15:02 negative test does not eliminate the risk of phenytoin-induced SJS/TEN and patients should be carefully monitored according to a usual standard.</td></tr>
+        <td class="small">No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted according to therapeutic drug monitoring, response and side effects. An HLA-B*15:02 negative test does not eliminate the risk of phenytoin-induced SJS/TEN and patients should be carefully monitored according to a usual standard.
+          </td></tr>
     
     <tr><td><b>ibuprofen</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166191841">guideline</a></td>
         <td class="small">CYP2C9: 1.5<br></td>
         <td class="small">general</td><td class="small">Moderate</td>
-        <td class="small">Initiate therapy with recommended starting dose. In accordance with the prescribing information, use the lowest effective dosage for shortest duration consistent with individual patient treatment goals.</td></tr>
+        <td class="small">Initiate therapy with recommended starting dose. In accordance with the prescribing information, use the lowest effective dosage for shortest duration consistent with individual patient treatment goals.
+          </td></tr>
     
     <tr><td><b>imipramine</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104999">guideline</a></td>
         <td class="small">CYP2D6: No Result<br>CYP2C19: Intermediate Metabolizer<br></td>
         <td class="small">general</td><td class="small">Optional</td>
-        <td class="small">Initiate therapy with recommended starting dose.</td></tr>
+        <td class="small">Initiate therapy with recommended starting dose.
+          </td></tr>
     
     <tr><td><b>lansoprazole</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166219103">guideline</a></td>
         <td class="small">CYP2C19: Intermediate Metabolizer<br></td>
         <td class="small">general</td><td class="small">Optional</td>
-        <td class="small">Initiate standard starting daily dose. For chronic therapy (&gt;12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.</td></tr>
+        <td class="small">Initiate standard starting daily dose. For chronic therapy (&gt;12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.
+          </td></tr>
     
     <tr><td><b>lornoxicam</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166191841">guideline</a></td>
         <td class="small">CYP2C9: 1.5<br></td>
         <td class="small">general</td><td class="small">Moderate</td>
-        <td class="small">Initiate therapy with recommended starting dose. In accordance with the prescribing information, use the lowest effective dosage for shortest duration consistent with individual patient treatment goals.</td></tr>
+        <td class="small">Initiate therapy with recommended starting dose. In accordance with the prescribing information, use the lowest effective dosage for shortest duration consistent with individual patient treatment goals.
+          </td></tr>
     
     <tr><td><b>lovastatin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166262241">guideline</a></td>
         <td class="small">SLCO1B1: Decreased Function<br></td>
-        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -&gt; Poor Function">provisional</span></td>
-        <td class="small">Prescribe an alternative statin depending on the desired potency (see Figure 1 of PMID: 35152405 for recommendations for alternative statins). If lovastatin therapy is warranted, limit dose to ≤20mg/day.</td></tr>
+        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -&gt; Poor Function">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Prescribe an alternative statin depending on the desired potency (see Figure 1 of PMID: 35152405 for recommendations for alternative statins). If lovastatin therapy is warranted, limit dose to ≤20mg/day.
+          <div class="alt"><b>If SLCO1B1: Poor Function instead:</b>
+            Prescribe an alternative statin depending on the desired potency (see Figure 1 of PMID: 35152405 for recommendations for alternative statins).</div>
+          </td></tr>
     
     <tr><td><b>meloxicam</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166192301">guideline</a></td>
         <td class="small">CYP2C9: 1.5<br></td>
         <td class="small">general</td><td class="small">Moderate</td>
-        <td class="small">Initiate therapy with recommended starting dose. In accordance with the meloxicam prescribing information, use the lowest effective dosage for shortest duration consistent with individual patient treatment goals.</td></tr>
+        <td class="small">Initiate therapy with recommended starting dose. In accordance with the meloxicam prescribing information, use the lowest effective dosage for shortest duration consistent with individual patient treatment goals.
+          </td></tr>
     
     <tr><td><b>mercaptopurine</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104945">guideline</a></td>
         <td class="small">TPMT: Normal Metabolizer<br>NUDT15: Normal Metabolizer<br></td>
         <td class="small">general</td><td class="small">Strong</td>
-        <td class="small">Initiate therapy with standard starting dose of mecaptopurine (e.g., 75 mg/m2/day for malignancy or 1.5 mg/kg/day for nonmalignancy). During therapy, adjust the doses of myelosuppressive agents, as per standard clinical practice. It usually takes at least 2 weeks of stable dosing to reach steady state after each dose adjustment.</td></tr>
+        <td class="small">Initiate therapy with standard starting dose of mecaptopurine (e.g., 75 mg/m2/day for malignancy or 1.5 mg/kg/day for nonmalignancy). During therapy, adjust the doses of myelosuppressive agents, as per standard clinical practice. It usually takes at least 2 weeks of stable dosing to reach steady state after each dose adjustment.
+          </td></tr>
     
     <tr><td><b>omeprazole</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166219103">guideline</a></td>
         <td class="small">CYP2C19: Intermediate Metabolizer<br></td>
         <td class="small">general</td><td class="small">Optional</td>
-        <td class="small">Initiate standard starting daily dose. For chronic therapy (&gt;12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.</td></tr>
+        <td class="small">Initiate standard starting daily dose. For chronic therapy (&gt;12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.
+          </td></tr>
     
     <tr><td><b>pantoprazole</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166219103">guideline</a></td>
         <td class="small">CYP2C19: Intermediate Metabolizer<br></td>
         <td class="small">general</td><td class="small">Optional</td>
-        <td class="small">Initiate standard starting daily dose. For chronic therapy (&gt;12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.</td></tr>
+        <td class="small">Initiate standard starting daily dose. For chronic therapy (&gt;12 weeks) and efficacy achieved, consider 50% reduction in daily dose and monitor for continued efficacy.
+          </td></tr>
     
     <tr><td><b>phenytoin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166122806">guideline</a></td>
         <td class="small">HLA-B: No Result<br>CYP2C9: 1.5<br></td>
         <td class="small">PHT use &gt;3mos</td><td class="small">Moderate</td>
-        <td class="small">No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted according to therapeutic drug monitoring, response and side effects. An HLA-B*15:02 negative test does not eliminate the risk of phenytoin-induced SJS/TEN and patients should be carefully monitored according to a usual standard.</td></tr>
+        <td class="small">No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted according to therapeutic drug monitoring, response and side effects. An HLA-B*15:02 negative test does not eliminate the risk of phenytoin-induced SJS/TEN and patients should be carefully monitored according to a usual standard.
+          </td></tr>
     
     <tr><td><b>phenytoin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166122806">guideline</a></td>
         <td class="small">HLA-B: No Result<br>CYP2C9: 1.5<br></td>
         <td class="small">PHT naive</td><td class="small">Moderate</td>
-        <td class="small">No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted according to therapeutic drug monitoring, response and side effects. An HLA-B*15:02 negative test does not eliminate the risk of phenytoin-induced SJS/TEN and patients should be carefully monitored according to a usual standard.</td></tr>
+        <td class="small">No adjustments needed from typical dosing strategies. Subsequent doses should be adjusted according to therapeutic drug monitoring, response and side effects. An HLA-B*15:02 negative test does not eliminate the risk of phenytoin-induced SJS/TEN and patients should be carefully monitored according to a usual standard.
+          </td></tr>
     
     <tr><td><b>piroxicam</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166192321">guideline</a></td>
         <td class="small">CYP2C9: 1.5<br></td>
         <td class="small">general</td><td class="small">Moderate</td>
-        <td class="small">Initiate therapy with recommended starting dose. In accordance with the prescribing information, use the lowest effective dosage for shortest duration consistent with individual patient treatment goals.</td></tr>
+        <td class="small">Initiate therapy with recommended starting dose. In accordance with the prescribing information, use the lowest effective dosage for shortest duration consistent with individual patient treatment goals.
+          </td></tr>
     
     <tr><td><b>pitavastatin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166262261">guideline</a></td>
         <td class="small">SLCO1B1: Decreased Function<br></td>
-        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -&gt; Poor Function">provisional</span></td>
-        <td class="small">Prescribe ≤ 2mg as a starting dose and adjust doses of pitavastatin based on disease-specific guidelines. Prescriber should be aware of possible increased risk for myopathy especially for doses &gt;1mg. If dose &gt;2mg needed for desired efficacy, consider an alternative statin (see Figure 1 of PMID: 35152405 for recommendations for alternative statins) or combination therapy (i.e. pitavastatin plus non-statin guideline di...</td></tr>
+        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -&gt; Poor Function">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Prescribe ≤ 2mg as a starting dose and adjust doses of pitavastatin based on disease-specific guidelines. Prescriber should be aware of possible increased risk for myopathy especially for doses &gt;1mg. If dose &gt;2mg needed for desired efficacy, consider an alternative statin (see Figure 1 of PMID: 35152405 for recommendations for alternative statins) or combination therapy (i.e. pitavastatin plus non-statin guideline directed medical therapy) (PMID: 30423391).
+          <div class="alt"><b>If SLCO1B1: Poor Function instead:</b>
+            Prescribe ≤1mg as a starting dose and adjust doses of pitavastatin based on disease-specific guidelines. If dose &gt;1mg needed for desired efficacy, consider an alternative statin (see Figure 1 of PMID: 35152405 for recommendations for alternative statins) or combination therapy (i.e. pitavastatin plus non-statin guideline directed medical therapy)(PMID: 30423391).</div>
+          </td></tr>
     
     <tr><td><b>pravastatin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166262281">guideline</a></td>
         <td class="small">SLCO1B1: Decreased Function<br></td>
-        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -&gt; Poor Function">provisional</span></td>
-        <td class="small">Prescribe desired starting dose and adjust doses of pravastatin based on disease-specific guidelines. Prescriber should be aware of possible increased risk for myopathy with pravastatin especially with doses &gt;40mg per day.</td></tr>
+        <td class="small">general</td><td class="small">Moderate<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -&gt; Poor Function">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Prescribe desired starting dose and adjust doses of pravastatin based on disease-specific guidelines. Prescriber should be aware of possible increased risk for myopathy with pravastatin especially with doses &gt;40mg per day.
+          <div class="alt"><b>If SLCO1B1: Poor Function instead:</b>
+            Prescribe ≤40mg as a starting dose and adjust doses of pravastatin based on disease-specific guidelines. If patient is tolerating 40mg dose but higher potency is needed, a higher dose (&gt;40mg) or an alternative statin (see Figure 1 of of PMID: 35152405 for recommendations for alternative statins) or combination therapy (i.e. pravastatin plus non-statin guideline directed medical therapy)(PMID: 30423391) could be considered. Prescriber should be aware of possible increased risk for myopathy especially with pravastatin doses &gt;40mg.</div>
+          </td></tr>
     
     <tr><td><b>rosuvastatin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166262321">guideline</a></td>
         <td class="small">ABCG2: No Result<br>SLCO1B1: Decreased Function<br></td>
-        <td class="small">general</td><td class="small">Strong<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -&gt; Poor Function">provisional</span></td>
-        <td class="small">Based on SLCO1B1 status, prescribe desired starting dose and adjust doses of rosuvastatin based on disease-specific and specific population guidelines. Prescriber should be aware of possible increased risk for myopathy especially for doses &gt;20mg. ABCG2 genotype result is not available.</td></tr>
+        <td class="small">general</td><td class="small">Strong<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -&gt; Poor Function">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Based on SLCO1B1 status, prescribe desired starting dose and adjust doses of rosuvastatin based on disease-specific and specific population guidelines. Prescriber should be aware of possible increased risk for myopathy especially for doses &gt;20mg. ABCG2 genotype result is not available.
+          <div class="alt"><b>If SLCO1B1: Poor Function instead:</b>
+            Based on SLCO1B1 status, prescribe ≤20mg as a starting dose and adjust doses of rosuvastatin based on disease-specific and specific population guidelines If dose &gt;20mg needed for desired efficacy, consider combination therapy (i.e. rosuvastatin plus non-statin guideline directed medical therapy) (PMID: 30423391). ABCG2 genotype result is not available. <span class="muted">(evidence: Moderate)</span></div>
+          </td></tr>
     
     <tr><td><b>sertraline</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166127639">guideline</a></td>
         <td class="small">CYP2B6: No Result<br>CYP2C19: Intermediate Metabolizer<br></td>
         <td class="small">general</td><td class="small">Moderate</td>
-        <td class="small">Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose than CYP2C19 normal metabolizers.</td></tr>
+        <td class="small">Initiate therapy with recommended starting dose. Consider a slower titration schedule and lower maintenance dose than CYP2C19 normal metabolizers.
+          </td></tr>
     
     <tr><td><b>simvastatin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166105005">guideline</a></td>
         <td class="small">SLCO1B1: Decreased Function<br></td>
-        <td class="small">general</td><td class="small">Strong<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -&gt; Poor Function">provisional</span></td>
-        <td class="small">Prescribe an alternative statin depending on the desired potency (see Figure 1 of PMID: 35152405 for recommendations for alternative statins). If simvastatin therapy is warranted, limit dose to &lt;20mg/day.</td></tr>
+        <td class="small">general</td><td class="small">Strong<br><span class="pill AMBIGUOUS" title="SLCO1B1: Phenotype only partially resolved: 1 compatible lower-ranked diplotype(s) imply a different outcome: *15/*45 -&gt; Poor Function">provisional</span>
+          <br><span class="pill AMBIGUOUS">different advice</span>
+          </td>
+        <td class="small">Prescribe an alternative statin depending on the desired potency (see Figure 1 of PMID: 35152405 for recommendations for alternative statins). If simvastatin therapy is warranted, limit dose to &lt;20mg/day.
+          <div class="alt"><b>If SLCO1B1: Poor Function instead:</b>
+            Prescribe an alternative statin depending on the desired potency (see Figure 1 of PMID: 35152405 for recommendations for alternative statins).</div>
+          </td></tr>
     
     <tr><td><b>tenoxicam</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166192341">guideline</a></td>
         <td class="small">CYP2C9: 1.5<br></td>
         <td class="small">general</td><td class="small">Moderate</td>
-        <td class="small">Initiate therapy with recommended starting dose. In accordance with the prescribing information, use the lowest effective dosage for shortest duration consistent with individual patient treatment goals.</td></tr>
+        <td class="small">Initiate therapy with recommended starting dose. In accordance with the prescribing information, use the lowest effective dosage for shortest duration consistent with individual patient treatment goals.
+          </td></tr>
     
     <tr><td><b>thioguanine</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104965">guideline</a></td>
         <td class="small">TPMT: Normal Metabolizer<br>NUDT15: Normal Metabolizer<br></td>
         <td class="small">general</td><td class="small">Strong</td>
-        <td class="small">Initiate therapy with standard starting dose of thioguanine (e.g., 40 mg/m2/day for malignancy). During therapy, adjust the doses of myelosuppressive agents, as per standard clinical practice. It usually takes at least 2 weeks of stable dosing to reach steady state after each dose adjustment.</td></tr>
+        <td class="small">Initiate therapy with standard starting dose of thioguanine (e.g., 40 mg/m2/day for malignancy). During therapy, adjust the doses of myelosuppressive agents, as per standard clinical practice. It usually takes at least 2 weeks of stable dosing to reach steady state after each dose adjustment.
+          </td></tr>
     
     <tr><td><b>trimipramine</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166105001">guideline</a></td>
         <td class="small">CYP2D6: No Result<br>CYP2C19: Intermediate Metabolizer<br></td>
         <td class="small">general</td><td class="small">Optional</td>
-        <td class="small">Initiate therapy with recommended starting dose.</td></tr>
+        <td class="small">Initiate therapy with recommended starting dose.
+          </td></tr>
     
     <tr><td><b>voriconazole</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166161537">guideline</a></td>
         <td class="small">CYP2C19: Intermediate Metabolizer<br></td>
         <td class="small">pediatrics</td><td class="small">Moderate</td>
-        <td class="small">Initiate therapy with recommended standard of care dosing</td></tr>
+        <td class="small">Initiate therapy with recommended standard of care dosing
+          </td></tr>
     
     <tr><td><b>voriconazole</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166161537">guideline</a></td>
         <td class="small">CYP2C19: Intermediate Metabolizer<br></td>
         <td class="small">adults</td><td class="small">Moderate</td>
-        <td class="small">Initiate therapy with recommended standard of care dosing</td></tr>
+        <td class="small">Initiate therapy with recommended standard of care dosing
+          </td></tr>
     
     <tr><td><b>warfarin</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166104949">guideline</a></td>
         <td class="small">CYP2C9: Any Result<br>CYP4F2: No Result<br>VKORC1: Any Result<br>rs12777823: No Result<br></td>
         <td class="small">-</td><td class="small">-</td>
-        <td class="small">CPIC Guideline for Pharmacogenetics-Guided Warfarin Dosing: 2017 Update [Article: 28198005 ] recommends that pharmacogenetic warfarin dosing be accomplished through the use of one of the pharmacogenetic dosing algorithms, as summarized in Figure 2. See CPIC guideline annotation for details.</td></tr>
+        <td class="small">CPIC Guideline for Pharmacogenetics-Guided Warfarin Dosing: 2017 Update [Article: 28198005 ] recommends that pharmacogenetic warfarin dosing be accomplished through the use of one of the pharmacogenetic dosing algorithms, as summarized in Figure 2. See CPIC guideline annotation for details.
+          </td></tr>
     
   </table>
   <p class="small muted">Compared with PharmCAT's CPIC annotations: 34 drugs in both - identical drug lists.</p>
@@ -507,7 +606,7 @@
   <ul><li>Research use only. Not clinically validated; must not be used for treatment decisions.</li><li>CYP2D6 is not analysed: its structural variants, copy-number changes and CYP2D7 hybrids cannot be called from a SNV/indel VCF.</li><li>Only star alleles in the PharmVar/CPIC definitions (via PharmCAT) can be identified; novel alleles appear as no-call or ambiguous.</li><li>Guidance that also depends on genes outside this panel (e.g. CYP2D6, CYP4F2, HLA-B, ABCG2, CYP2B6) is evaluated with those genes as &#39;No Result&#39;, as CPIC specifies.</li><li>Input is a variant-only VCF: reference genotypes at absent positions were inferred only where a callable-region BED was supplied.</li><li>Genotypes are unphased: when several heterozygous variants occur in a gene, the reported diplotype is the highest-scoring phasing.</li></ul>
 
   <h2>Provenance</h2>
-  <table><tr><th style="width:240px">genome_build</th><td class="small"><code>GRCh38</code></td></tr><tr><th style="width:240px">reference_fasta</th><td class="small"><code>https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa</code></td></tr><tr><th style="width:240px">input_vcf</th><td class="small"><code>HG001_pgx.vcf.gz</code></td></tr><tr><th style="width:240px">run_id</th><td class="small"><code>20261212T191941Z-455a9d</code></td></tr><tr><th style="width:240px">callable_bed</th><td class="small"><code>HG001_GRCh38_v4.2.1_benchmark.bed</code></td></tr><tr><th style="width:240px">pharmcat_knowledge</th><td class="small"><code>v3.4.0 (41f21b7188)</code></td></tr><tr><th style="width:240px">pharmcat_data_version</th><td class="small"><code>2026-07-13-11-40</code></td></tr><tr><th style="width:240px">pharmcat_jar</th><td class="small"><code>3.4.0</code></td></tr><tr><th style="width:240px">ensembl_release</th><td class="small"><code>[116]</code></td></tr><tr><th style="width:240px">bcftools</th><td class="small"><code>1.24 (pysam)+htslib-1.24</code></td></tr><tr><th style="width:240px">qc_config</th><td class="small"><code>{&#39;profile&#39;: &#39;truth_set&#39;, &#39;require_pass_filter&#39;: True, &#39;min_qual&#39;: 30.0, &#39;min_depth&#39;: 10, &#39;min_genotype_quality&#39;: 20, &#39;ab_min&#39;: 0.25, &#39;ab_max&#39;: 0.75, &#39;required_metrics&#39;: [], &#39;require_qual&#39;: False, &#39;missing_filter_is_unknown&#39;: False}</code></td></tr></table>
+  <table><tr><th style="width:240px">genome_build</th><td class="small"><code>GRCh38</code></td></tr><tr><th style="width:240px">reference_fasta</th><td class="small"><code>https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa</code></td></tr><tr><th style="width:240px">input_vcf</th><td class="small"><code>HG001_pgx.vcf.gz</code></td></tr><tr><th style="width:240px">run_id</th><td class="small"><code>20261223T220449Z-e0377a</code></td></tr><tr><th style="width:240px">callable_bed</th><td class="small"><code>HG001_GRCh38_v4.2.1_benchmark.bed</code></td></tr><tr><th style="width:240px">pharmcat_knowledge</th><td class="small"><code>v3.4.0 (41f21b7188)</code></td></tr><tr><th style="width:240px">pharmcat_data_version</th><td class="small"><code>2026-07-13-11-40</code></td></tr><tr><th style="width:240px">pharmcat_jar</th><td class="small"><code>3.4.0</code></td></tr><tr><th style="width:240px">ensembl_release</th><td class="small"><code>[116]</code></td></tr><tr><th style="width:240px">bcftools</th><td class="small"><code>1.24 (pysam)+htslib-1.24</code></td></tr><tr><th style="width:240px">qc_config</th><td class="small"><code>{&#39;profile&#39;: &#39;truth_set&#39;, &#39;require_pass_filter&#39;: True, &#39;min_qual&#39;: 30.0, &#39;min_depth&#39;: 10, &#39;min_genotype_quality&#39;: 20, &#39;ab_min&#39;: 0.25, &#39;ab_max&#39;: 0.75, &#39;required_metrics&#39;: [], &#39;require_qual&#39;: False, &#39;missing_filter_is_unknown&#39;: False}</code></td></tr></table>
   <footer>Generated by PGx Intelligence. Allele definitions, phenotypes and guideline text: PharmCAT / ClinPGx (PharmGKB, CPIC, PharmVar). Annotation: Ensembl VEP.</footer>
 </main>
 </body>

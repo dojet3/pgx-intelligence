@@ -85,3 +85,85 @@ def test_concordance_with_pharmcat(run):
     assert not f.conflicts
     assert all(g.phenotype_concordant_with_pharmcat in (True, None) for g in f.genes)
     assert f.guidance_comparison["concordant"] and f.guidance_comparison["both"] >= 30
+
+
+def test_every_provisional_statin_recommendation_depends_on_the_open_slco1b1_question(run):
+    """HG001's SLCO1B1 is Decreased or Poor Function. The full CPIC texts differ for all seven
+    statins - simvastatin and lovastatin only in their second sentence, which Decreased keeps and
+    Poor drops - so none of them is same_advice."""
+    _, _, results = run
+    gd = lookup(KB / "cpic_guidance.json", results)
+    statins = {m.drug: m for m in gd.matched if m.provisional}
+    assert set(statins) == {"atorvastatin", "fluvastatin", "lovastatin", "pitavastatin",
+                            "pravastatin", "rosuvastatin", "simvastatin"}
+    for drug, m in statins.items():
+        assert m.provisional_impact == "different_advice", drug
+        assert m.alternative_outcome == "SLCO1B1: Poor Function", drug
+    for drug in ("simvastatin", "lovastatin"):
+        assert "therapy is warranted" in statins[drug].text
+        assert "therapy is warranted" not in statins[drug].alternative_text
+
+
+def test_findings_and_report_say_what_would_resolve_slco1b1(run):
+    out, targets, results = run
+    f = integrate("HG001", targets, results, {}, None, lookup(KB / "cpic_guidance.json", results), {},
+                  {"genome_build": "GRCh38"})
+    slco = next(g for g in f.genes if g.gene == "SLCO1B1")
+    assert [(p.position, p.rsid) for p in slco.resolving_positions] == [(21222355, "rs71581941")]
+    data = json.loads(f.model_dump_json())
+    assert data["genes"][[g["gene"] for g in data["genes"]].index("SLCO1B1")]["resolving_positions"]
+    html = render_html(f, out / "report_resolve.html").read_text()
+    assert "would resolve" in html and "rs71581941" in html
+    assert "Poor Function" in html and "different advice" in html.lower()
+
+
+def test_the_assume_reference_hypothetical_never_reaches_a_result(run):
+    """Force a policy no-call on SLCO1B1 (one uncalled position, a 0% limit) and check the emitted
+    findings: the hypothetical lives in no_call_detail and nowhere a result is read from."""
+    out, targets, results = run
+    defn = GeneDefinition(json.loads((KB / "alleles" / "SLCO1B1_translation.json").read_text()),
+                          json.loads((KB / "phenotypes" / "SLCO1B1.json").read_text()))
+    forced = {**results, "SLCO1B1": match_gene(defn, targets.genes["SLCO1B1"], max_missing_fraction=0.0)}
+    f = integrate("HG001", targets, forced, {}, None, lookup(KB / "cpic_guidance.json", forced), {}, {})
+    data = json.loads(f.model_dump_json())
+    slco = next(g for g in data["genes"] if g["gene"] == "SLCO1B1")
+    hypo = slco["no_call_detail"]["hypothetical_diplotype"]
+    assert hypo and slco["no_call_detail"]["hypothetical_phenotype"]
+    assert slco["status"] == "NO_CALL" and slco["diplotypes"] == [] and slco["phenotype"] is None
+    assert slco["phenotype_resolution"] == "NONE"
+    assert not any("SLCO1B1" in m["genes"] and m["genes"]["SLCO1B1"] not in ("No Result",)
+                   for m in data["drug_guidance"]["matched"])
+    html = render_html(f, out / "report_nocall.html").read_text()
+    assert "Hypothetical &mdash; not a result." in html or "Hypothetical — not a result." in html
+
+
+def test_the_report_explains_a_no_call_by_the_evidence_that_is_missing(run):
+    """A FAILED_QC position must not be told to supply a BED, and an unfinished hypothetical
+    search must not be reported as "no known diplotype"."""
+    out, targets, results = run
+    defn = GeneDefinition(json.loads((KB / "alleles" / "SLCO1B1_translation.json").read_text()),
+                          json.loads((KB / "phenotypes" / "SLCO1B1.json").read_text()))
+    forced = {**results, "SLCO1B1": match_gene(defn, targets.genes["SLCO1B1"], max_missing_fraction=0.0)}
+    f = integrate("HG001", targets, forced, {}, None, lookup(KB / "cpic_guidance.json", forced), {}, {})
+    detail = next(g for g in f.genes if g.gene == "SLCO1B1").no_call_detail
+    assert detail.next_steps and detail.hypothetical_status == "resolved"
+    html = render_html(f, out / "report_steps.html").read_text()
+    assert "What would resolve it" in html
+    for step in detail.next_steps:
+        assert step[:40] in html
+    assert "no known diplotype explains" not in html      # the search did resolve here
+
+
+def test_the_report_does_not_promise_a_call_from_relaxing_the_threshold(run):
+    """Raising --max-missing relaxes a policy; it neither guarantees a call nor reads absence as
+    reference, and the report must not conflate the two."""
+    out, targets, results = run
+    defn = GeneDefinition(json.loads((KB / "alleles" / "SLCO1B1_translation.json").read_text()),
+                          json.loads((KB / "phenotypes" / "SLCO1B1.json").read_text()))
+    forced = {**results, "SLCO1B1": match_gene(defn, targets.genes["SLCO1B1"], max_missing_fraction=0.0)}
+    f = integrate("HG001", targets, forced, {}, None, lookup(KB / "cpic_guidance.json", forced), {}, {})
+    html = render_html(f, out / "report_threshold.html").read_text()
+    assert "relaxes this threshold" in html and "may or may not identify a diplotype" in html
+    assert "an assumption the data does not support" not in html
+    assert "not a lack of sequencing" not in html
+    assert "separate question" in html                     # about whether sequencing covered them

@@ -147,3 +147,179 @@ def test_partial_phenotype_gives_provisional_guidance(tmp_path):
     full = match_gene(DEFN, _targets("AT", "CC", "GG"))
     assert lookup(p, {"TOY": partial}).matched[0].provisional is True
     assert lookup(p, {"TOY": full}).matched[0].provisional is False
+
+
+# --- v0.2.0 Task 2.1: positions that would resolve an open result ------------------------------
+
+def test_missing_position_that_separates_outcomes_is_listed():
+    """*1/*2 (IM) and *2/*4 (no CPIC phenotype) differ only at the missing position 300."""
+    r = match_gene(DEFN, _targets("AT", "CC", None), max_missing_fraction=0.5)
+    assert [p.position for p in r.resolving_positions] == [300]
+    pos = r.resolving_positions[0]
+    assert pos.source == "MISSING"
+    assert pos.outcomes_by_genotype == {"C/C": ["no known diplotype fits"],
+                                        "C/G": ["no CPIC phenotype"],
+                                        "G/G": ["Intermediate Metabolizer"]}
+    assert pos.resolves_fully
+
+
+def test_missing_position_that_separates_only_same_outcome_diplotypes_is_not_listed():
+    """*1/*2 and *1/*3 differ at 200 but are both IM, so observing 200 resolves nothing."""
+    r = match_gene(DEFN, _targets("AT", None, "GG"), max_missing_fraction=0.5)
+    assert len(r.diplotypes) + len(r.alternatives) >= 1 and r.phenotype_resolution == "UNIQUE"
+    assert r.resolving_positions == []
+
+
+def test_fully_resolved_gene_has_no_resolving_positions():
+    r = match_gene(DEFN, _targets("AT", "CC", "GG"))
+    assert r.resolving_positions == []
+
+
+def test_truncated_search_lists_no_positions_and_says_why(monkeypatch):
+    """An incomplete candidate set cannot support a claim about what would resolve it."""
+    import pgx.interpretation.matcher as m
+    monkeypatch.setattr(m, "MAX_PAIRS", 0)
+    r = match_gene(DEFN, _targets("AT", "CC", None), max_missing_fraction=0.5)
+    assert r.candidates_truncated and r.resolving_positions == []
+    assert any("could not be listed" in msg for msg in r.messages)
+
+
+# --- v0.2.0 Task 2.3: a policy no-call carries its arithmetic ----------------------------------
+
+def test_policy_no_call_records_counts_and_threshold():
+    r = match_gene(DEFN, _targets("AT", None, None), max_missing_fraction=0.5)
+    d = r.no_call_detail
+    assert r.status == "NO_CALL" and d is not None
+    assert (d.missing, d.total, d.threshold) == (2, 3, 0.5)
+    assert d.missing_by_source == {"MISSING": 2}
+
+
+def test_policy_no_call_reports_the_assume_reference_result_as_hypothetical():
+    """With 200 and 300 assumed reference, AT/CC/GG is *1/*2, an Intermediate Metabolizer."""
+    r = match_gene(DEFN, _targets("AT", None, None), max_missing_fraction=0.5)
+    assert r.no_call_detail.hypothetical_diplotype == "*1/*2"
+    assert r.no_call_detail.hypothetical_phenotype == "Intermediate Metabolizer"
+
+
+def test_hypothetical_does_not_appear_in_diplotypes_or_phenotype():
+    r = match_gene(DEFN, _targets(None, None, None), max_missing_fraction=0.1)
+    assert r.status == "NO_CALL" and r.diplotypes == [] and r.phenotype_resolution == "NONE"
+    assert r.competing_outcomes == [] and r.resolving_positions == []
+    assert r.no_call_detail.hypothetical_diplotype == "*1/*1"
+
+
+def test_hypothetical_is_absent_when_assuming_reference_still_explains_nothing():
+    r = match_gene(DEFN, _targets("AA", "TT", None), max_missing_fraction=0.1)
+    assert r.no_call_detail is not None and r.no_call_detail.hypothetical_diplotype is None
+
+
+def test_other_no_calls_carry_no_policy_detail():
+    """A novel allele is not a policy choice about missing data."""
+    r = match_gene(DEFN, _targets("AA", "TT", "GG"))
+    assert r.status == "NO_CALL" and r.no_call_detail is None
+
+
+def test_cli_summary_lines_for_an_open_and_a_declined_gene():
+    from pgx.cli import uncertainty_lines
+    open_gene = match_gene(DEFN, _targets("AT", "CC", None), max_missing_fraction=0.5)
+    declined = match_gene(DEFN, _targets("AT", None, None), max_missing_fraction=0.5)
+    assert uncertainty_lines(open_gene) == [
+        "would resolve: 300 (MISSING, may settle it) - C/C no known diplotype fits; "
+        "C/G no CPIC phenotype; G/G Intermediate Metabolizer"]
+    assert uncertainty_lines(declined) == [
+        "no call by policy: 2/3 positions uncalled, limit 50%; "
+        "if assumed reference: *1/*2 (hypothetical, not a result)"]
+
+
+def test_next_steps_match_the_evidence_that_is_actually_missing():
+    """A record that failed QC has been assessed; a BED would not change it."""
+    t = _targets("AT", None, None)
+    t.calls[1].source = "FAILED_QC"
+    r = match_gene(DEFN, t, max_missing_fraction=0.5)
+    steps = r.no_call_detail.next_steps
+    assert r.no_call_detail.missing_by_source == {"FAILED_QC": 1, "MISSING": 1}
+    assert len(steps) == 2
+    assert any("failed QC" in s and "will not change" in s for s in steps)
+    assert any("callable-regions BED" in s for s in steps)
+
+
+def test_only_missing_records_are_told_to_supply_a_bed():
+    t = _targets("AT", None, None)
+    for c in t.calls:
+        if c.source == "MISSING":
+            c.source = "AMBIGUOUS"
+    r = match_gene(DEFN, t, max_missing_fraction=0.5)
+    steps = r.no_call_detail.next_steps
+    assert steps and not any("BED" in s or "gVCF" in s for s in steps)
+    assert all("records conflict" in s for s in steps)
+
+
+def test_an_unfinished_hypothetical_search_is_not_reported_as_no_match():
+    """Hitting the phase limit says nothing about whether a diplotype exists."""
+    import pgx.interpretation.matcher as m
+    r_ok = match_gene(DEFN, _targets("AT", None, None), max_missing_fraction=0.5)
+    assert r_ok.no_call_detail.hypothetical_status == "resolved"
+    m_hets = m.MAX_HETS
+    try:
+        m.MAX_HETS = 0
+        r = match_gene(DEFN, _targets("AT", None, None), max_missing_fraction=0.5)
+    finally:
+        m.MAX_HETS = m_hets
+    assert r.no_call_detail.hypothetical_status == "incomplete"
+    assert r.no_call_detail.hypothetical_diplotype is None
+
+
+def test_a_genuinely_unexplainable_hypothetical_is_reported_as_no_match():
+    r = match_gene(DEFN, _targets("AA", "TT", None), max_missing_fraction=0.1)
+    assert r.no_call_detail.hypothetical_status == "no_match"
+
+
+# --- a probe that could not finish says so, and proves nothing --------------------------------
+
+def test_a_probe_that_hits_the_phase_limit_is_not_reported_as_no_match(monkeypatch):
+    """An empty result from an unfinished search is not evidence that nothing fits. With the real
+    limit this same genotype yields an outcome."""
+    import pgx.interpretation.matcher as m
+    monkeypatch.setattr(m, "MAX_HETS", 1)          # baseline has one phase block; a het probe makes two
+    r = match_gene(DEFN, _targets("AT", "CC", None), max_missing_fraction=0.5)
+    row = r.resolving_positions[0].outcomes_by_genotype
+    assert row["C/G"] == ["could not be evaluated"]
+    monkeypatch.setattr(m, "MAX_HETS", 14)
+    again = match_gene(DEFN, _targets("AT", "CC", None), max_missing_fraction=0.5)
+    assert again.resolving_positions[0].outcomes_by_genotype["C/G"] == ["no CPIC phenotype"]
+
+
+def test_an_unevaluated_probe_never_supports_listing_a_position(monkeypatch):
+    """A listed position must rest on a row whose own search finished, and an unevaluated row can
+    never be what settles it. A hom probe is always evaluable, so no position can consist only of
+    unevaluated rows; this pins the rule the code applies rather than a case it cannot reach."""
+    import pgx.interpretation.matcher as m
+    monkeypatch.setattr(m, "MAX_HETS", 1)
+    r = match_gene(DEFN, _targets("AT", "CC", None), max_missing_fraction=0.5)
+    baseline = set(r.compatible_outcomes)
+    for p in r.resolving_positions:
+        rows = p.outcomes_by_genotype.values()
+        finished = [set(o) for o in rows if o != [m.UNEVALUATED]]
+        assert any(set() == o or o < baseline for o in finished), p.position
+        if p.resolves_fully:
+            assert any(len(o) == 1 and o[0] not in (m.NO_FIT, m.UNEVALUATED) for o in rows)
+
+
+def test_a_finished_search_with_no_fit_is_still_reported_as_such():
+    r = match_gene(DEFN, _targets("AT", "CC", None), max_missing_fraction=0.5)
+    assert r.search_complete
+    assert r.resolving_positions[0].outcomes_by_genotype["C/C"] == ["no known diplotype fits"]
+
+
+def test_search_complete_is_false_when_the_phase_search_is_too_large(monkeypatch):
+    import pgx.interpretation.matcher as m
+    monkeypatch.setattr(m, "MAX_HETS", 0)
+    r = match_gene(DEFN, _targets("AT", "CC", "GG"))
+    assert not r.search_complete and r.status == "NO_CALL"
+
+
+def test_search_complete_is_false_when_the_candidate_set_is_truncated(monkeypatch):
+    import pgx.interpretation.matcher as m
+    monkeypatch.setattr(m, "MAX_PAIRS", 0)
+    r = match_gene(DEFN, _targets("AT", "CC", None), max_missing_fraction=0.5)
+    assert not r.search_complete and r.candidates_truncated

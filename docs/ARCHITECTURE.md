@@ -47,6 +47,21 @@ A variant-only VCF lists only differences from the reference. An absent position
 | `AMBIGUOUS` | undefined allele, or overlapped by an upstream deletion (`*`) | no |
 | `MISSING` | absent and no evidence | no |
 
+Unresolved results carry what would change them. Three fields on every gene, all derived from data
+already in `findings.json`, never from new inference:
+
+| Field | Set when | Holds |
+|---|---|---|
+| `resolving_positions` | the compatible candidates imply more than one outcome | each uncalled defining position whose genotype would rule out at least one outcome: `position`, `rsid`, current evidence `source`, `resolves_fully` (at least one genotype here would settle it, not every one — hence "may settle it" in the report), and `outcomes_by_genotype` — what each concrete genotype would leave, or `could not be evaluated` when that probe hit a limit of its own, which never counts as evidence that the position is informative. Each entry is obtained by **re-running the matcher** with that genotype supplied, so the table cannot offer a genotype the matcher would read differently or omit an outcome it would still find compatible. Empty, with a message, when the candidate search was truncated or the genotype combinations exceed `MAX_PROBES`. |
+| `no_call_detail` | and only when the `max_missing_fraction` policy declined the gene | `missing`, `total`, `threshold`, `missing_by_source`, `next_steps` (one per source kind actually present — BED or gVCF evidence answers `MISSING` only; raising `--max-missing` relaxes the threshold and is not equivalent to supplying evidence, nor to assuming reference), and the assume-reference `hypothetical_diplotype` / `hypothetical_phenotype` with a `hypothetical_status` of `resolved`, `no_match` or `incomplete`. `incomplete` means the hypothetical search hit a computational limit, which implies nothing about whether a diplotype would fit. Both this and the probe rows read `GeneResult.search_complete`, an explicit status, rather than inspecting `messages`. The hypothetical is the call this pipeline refuses to make, so it never appears in `diplotypes`, `phenotype`, `status` or drug guidance, which read only those. |
+| `Recommendation.provisional_impact` | a matched recommendation depends on a `PARTIAL` gene | `same_advice` when every competing outcome resolves to the same CPIC text for the same drug and population — with `strength_differs` and `alternative_strength` when the text matches but the classification does not; `different_advice` with `alternative_text` (CPIC's own wording), `alternative_outcome` and `more_alternatives` otherwise, including when no CPIC row applies to the combination; `unknown` when the candidate set was truncated or there is nothing to compare against. Alternatives are resolved through the same `row_matches` as the primary lookup, so a competing outcome with no key reaches CPIC's own `No Result` fallback rows instead of being declined unexamined. |
+
+A position is resolving only if it separates *outcomes* (phenotype, activity score, CPIC key), not
+merely diplotypes: one that distinguishes two diplotypes with the same phenotype changes nothing the
+reader acts on. The genotypes offered are concrete — IUPAC ambiguity codes (CYP2C19 `*2` carries `R`
+at rs58973490) and alternative sequences (NUDT15 `*3`) are expanded with the meaning
+`allele_matches` gives them, so every genotype shown is one a VCF could actually report.
+
 ### 2b. Any unreliable overlapping evidence blocks a reference call
 A definition position is checked against **every record that overlaps its REF span**, wherever it starts and whatever its QC status. A record counts only if it actually changes bases in that span: the anchor base of an indel is unchanged, and an insertion counts only inside the span or at the same insertion point as a defined insertion. Evidence is then classified in this order:
 

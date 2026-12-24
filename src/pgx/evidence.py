@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 
 from . import __version__
 from .annotation import Annotation
-from .interpretation.matcher import GeneResult, short_name
+from .interpretation.matcher import GeneResult, NoCallDetail, ResolvingPosition, short_name
 from .interpretation.pharmcat import PharmcatResult
 from .interpretation.pharmcat_native import NativeCrossCheck
 from .interpretation.recommendations import DrugGuidance
@@ -57,6 +57,8 @@ class GeneFinding(BaseModel):
     positions_total: int = 0
     position_sources: dict[str, int] = Field(default_factory=dict)
     alleles_not_excluded: list[str] = Field(default_factory=list)
+    resolving_positions: list[ResolvingPosition] = Field(default_factory=list)   # what would settle it
+    no_call_detail: NoCallDetail | None = None   # policy no-call: counts, threshold, labelled hypothetical
     messages: list[str] = Field(default_factory=list)
     diplotype_resolution: str = "NONE"
     phenotype_resolution: str = "NONE"
@@ -116,6 +118,7 @@ def integrate(sample: str, targets: TargetsReport, gene_results: dict[str, GeneR
                               for a, fn in ((d.allele1, d.function1), (d.allele2, d.function2))},
             alternatives=r.alternatives, positions_total=t.positions, position_sources=t.counts,
             alleles_not_excluded=r.alleles_not_excluded, messages=r.messages,
+            resolving_positions=r.resolving_positions, no_call_detail=r.no_call_detail,
             competing_outcomes=r.competing_outcomes, compatible_diplotypes=r.compatible_diplotypes,
             diplotype_resolution=r.diplotype_resolution, phenotype_resolution=r.phenotype_resolution)
         for c in t.calls:

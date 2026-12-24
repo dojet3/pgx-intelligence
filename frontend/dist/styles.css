@@ -53,6 +53,9 @@ tr.clickable { cursor: pointer; } tr.clickable:hover { background: #f7f8fb; }
 .NO_CALL, .no { background: var(--badbg); color: var(--bad); }
 .detail { background: #f7f8fb; font-size: 13px; }
 .detail .explain { border-left: 3px solid var(--accent); padding: 4px 10px; margin-bottom: 6px; }
+.detail .resolve { border-left: 3px solid var(--warn); background: var(--warnbg); padding: 4px 10px; margin: 6px 0; }
+.detail .hypothetical { border: 1px dashed var(--muted); border-radius: 8px; padding: 4px 10px; margin-top: 6px; color: var(--muted); }
+.alt { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
 .muted { color: var(--muted); }
 .toolbar { display: flex; gap: 8px; margin-bottom: 8px; }
 .toolbar input, .toolbar select { margin: 0; max-width: 260px; }

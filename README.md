@@ -49,7 +49,62 @@ The panel covers CYP2C19, CYP2C9, VKORC1, SLCO1B1, TPMT and NUDT15. **CYP2D6 is 
 - **Call-set benchmark** (`pgx benchmark`) measures the quality of the *input variant calls*, not of the star-allele matcher: raw 1000G NA12878 PASS calls against the GIAB HG001 truth set, inside confident regions of the six genes, give precision 0.9986, recall 0.9693 and genotype concordance 1.000 (allele-level matching; hap.py/vcfeval is the standard for full benchmarking).
 - **Not yet done:** validation against independently characterised PGx genotypes (CDC GeT-RM). This is planned for **v0.2.0**.
 - **Callable regions from an alignment** (`pgx callable`): a BAM or CRAM turns "absent from the VCF" into evidence of a reference genotype where read depth supports it, and leaves it uncalled where it does not. On NA12878's raw 1000G calls this takes the run from 3 of 6 genes called to 6 of 6. Coverage establishes that a position was *assessed*, not that it matches the reference, and it assumes the alignment is the same sample as the VCF — [what this does and does not establish](docs/TUTORIAL.md#what-this-establishes-and-what-it-does-not).
-- **Known gap:** the pipeline measures uncertainty but does not yet tell the reader how to act on it. See [BACKLOG.md](BACKLOG.md) for the planned work.
+- **Acting on uncertainty:** an unresolved gene names the positions whose genotype would settle it, with its rsID and current evidence source; a provisional recommendation says whether the open question actually changes the advice, and shows CPIC's wording for the alternative when it does; a gene declined for missing data reports the arithmetic behind that decision. See [What to do when a gene is PARTIAL or NO_CALL](#what-to-do-when-a-gene-is-partial-or-no_call).
+
+## What to do when a gene is PARTIAL or NO_CALL
+
+Both mean the data did not settle the question. They do not mean the same thing, and they are acted
+on differently.
+
+**`PARTIAL` phenotype resolution** — a call was made, but a lower-ranked diplotype consistent with the
+same data implies a different outcome. The report then answers two questions directly:
+
+1. *Does it matter?* Every dependent CPIC recommendation is resolved again for the competing outcome.
+   **same advice** means CPIC says the same thing either way, so the open question does not change
+   that recommendation. **different advice** means it does, and the alternative text is shown beneath
+   it. In HG001, all seven provisional statin recommendations are *different advice*; a CYP2C19
+   intermediate-versus-poor split would leave the four PPI recommendations untouched.
+2. *What would close it?* The **What would resolve this** table lists each uncalled defining position
+   that would rule something out, with its rsID, its current evidence source, whether some genotype
+   there *may settle* the question or every genotype merely narrows it, and what each possible
+   genotype would leave. Each row is what the matcher returns when that genotype is supplied, so the
+   table cannot promise more than the matcher would deliver; a row whose own search could not be
+   completed says so rather than claiming nothing fits. For HG001's SLCO1B1 that is one position, rs71581941: `C/C` gives Decreased
+   Function, `T/T` gives Poor Function, and a heterozygote leaves both open. A targeted assay of that
+   one position settles the gene.
+
+**`NO_CALL` from missing data** — more than `--max-missing` (default 50%) of the defining positions
+had no usable evidence, so the pipeline declined to call the gene rather than read absence as
+reference. Whether the sequencing itself covered those positions is a separate question that a
+variant-only VCF cannot answer; what the policy decides is only what to do when the evidence is
+absent. The report gives the counts, the threshold and
+the breakdown by evidence source, and states what the call *would* have been if every uncalled
+position were assumed reference — labelled a hypothetical, kept out of `diplotypes`, `phenotype` and
+`status`, and never used for drug guidance.
+
+What resolves it depends on *why* each position is uncalled, and the report says so per kind rather
+than recommending one remedy for all of them:
+
+| Evidence | What it means | What would resolve it |
+|---|---|---|
+| `MISSING` | no record at all | a callable-regions BED (`pgx callable`, then `analyze -b`) or a gVCF |
+| `FAILED_QC` | a record exists and failed QC | review this run's QC thresholds, or re-sequence — callability information will not change it |
+| `UNVERIFIED` | a record exists but the metrics needed to judge it are absent | re-call with those fields populated, or accept it deliberately with a looser QC profile |
+| `AMBIGUOUS` | records conflict, or carry an allele the definition does not know | inspect the source records; phasing or a definition update may be needed |
+
+Raising `--max-missing` relaxes the threshold rather than supplying evidence: it lets the matcher
+proceed on what is present, which may or may not identify a diplotype — with two homozygous
+positions and the rest missing, CYP2C19 stays `NO_CALL` even at 1.0 — and it does **not** turn a
+missing genotype into a reference one. Reading absence as reference is the separate, labelled
+hypothetical the report shows. The table above is how you add evidence; the threshold is how you
+change what counts as enough.
+
+A `NO_CALL` can also come from a novel allele or a phasing search too large to enumerate. Those carry
+no missing-data arithmetic, because more evidence at the same positions would not change them.
+
+**Acting on a provisional recommendation in research work:** treat *same advice* as settled for that
+drug — the open question cannot change it. Treat *different advice* as genuinely open, and prefer
+resolving the position over choosing between the two texts.
 
 ## Quick start
 

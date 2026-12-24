@@ -75,6 +75,24 @@ pgx fetch 1kgp NA19240 && pgx analyze -i data/samples/NA19240_1kgp_raw_pgx.vcf.g
 
 The report states the two levels separately: *diplotype resolution: multiple*, *phenotype resolution: multiple*. PharmCAT returns the same six diplotypes with the same phenotypes. The SLCO1B1 result shows honest uncertainty. The data are unphased and several alleles share defining variants, so the pipeline reports every top-scoring diplotype and labels the gene `AMBIGUOUS`, because the candidate phenotypes differ. It does not pick one.
 
+## 4b. Acting on an unresolved result
+
+Measuring uncertainty is only half of it; these three fields say what to do about it. On HG001:
+
+| Gene | State | What the report adds |
+|---|---|---|
+| SLCO1B1 | `PARTIAL` (Decreased or Poor Function) | rs71581941 is the single uncalled defining position that separates them — `C/C` → Decreased, `T/T` → Poor, heterozygote → still open, so the row is marked *settles it*. All seven dependent statin recommendations are graded *different advice*, each with CPIC's wording for the Poor Function alternative. |
+| CYP2C9, TPMT, NUDT15 (NA12878 raw calls, no BED) | `NO_CALL` by policy | the counts, the 50% threshold, the breakdown by evidence source and the next step for *each* kind of missing evidence (a BED answers `MISSING`, not a record that failed QC), plus the assume-reference call as an explicitly labelled hypothetical that no guidance uses. |
+
+The grading is what makes the distinction actionable. A flag that reads the same for every drug tells
+a reader nothing about which advice is actually in question; resolving each competing outcome against
+CPIC does. Measured against the vendored CPIC tables, a CYP2C19 intermediate-versus-poor split changes
+the advice for clopidogrel, the SSRIs, the tricyclics and voriconazole, and leaves the four PPIs
+identical — so with that gene unresolved, PPI guidance can be read as settled and clopidogrel guidance
+cannot.
+
+Full reader-facing guidance: [What to do when a gene is PARTIAL or NO_CALL](../README.md#what-to-do-when-a-gene-is-partial-or-no_call).
+
 ## 5. Bring your own VCF (UI or API)
 
 - **Web UI:** run `pgx serve` and use the **Upload VCF** tab. Plain or bgzipped VCFs are accepted; the server compresses and indexes them.
