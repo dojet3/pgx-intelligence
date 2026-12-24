@@ -17,6 +17,7 @@ import pysam
 import requests
 import yaml
 
+ALLELES = Path(__file__).resolve().parents[2] / "data/references/pharmcat/alleles"
 ENSEMBL = "https://rest.ensembl.org"
 HEADERS = {"Content-Type": "application/json", "Accept": "application/json"}
 
@@ -36,13 +37,41 @@ def _post(endpoint: str, payload: dict, retries: int = 4) -> dict:
     raise RuntimeError(f"Ensembl {endpoint} failed after {retries} attempts")
 
 
-def resolve_gene_regions(genes_yaml: Path, cache: Path) -> dict:
+def _defining_positions(alleles: Path, symbol: str) -> list[int]:
+    """Every position the allele definitions use for this gene.
+
+    A region built from the gene's bounds alone can miss these: CYP2C19 *17 sits 636 bp before the
+    gene start and VKORC1 rs9923231 388 bp past the end. The current 2 kb flank happens to cover
+    both, which is luck rather than a guarantee - widen a gene, change a flank or add a gene whose
+    definitions reach further, and a defining position silently falls outside the targets. Taking
+    the union makes the coverage a property of the definitions themselves.
+    """
+    translation = alleles / f"{symbol}_translation.json"
+    if not translation.exists():
+        raise ValueError(f"{symbol}: no allele definitions at {translation.name}; a region built "
+                         "from the gene bounds alone could miss a defining position")
+    return [v["position"] for v in json.loads(translation.read_text())["variants"]]
+
+
+def resolve_gene_regions(genes_yaml: Path, cache: Path, alleles: Path = ALLELES,
+                         release: int | None = None) -> dict:
+    """Resolve each gene's target region from Ensembl, cached with its provenance.
+
+    `release` pins the Ensembl release: gene coordinates move between releases, so a run that must
+    reproduce an earlier one fails loudly here rather than resolving different coordinates. Left
+    unset, whatever the server currently serves is used and recorded.
+    """
     cfg = yaml.safe_load(genes_yaml.read_text())
     symbols = [g["symbol"] for g in cfg["genes"]]
     flank = int(cfg.get("flank_bp", 0))
 
     data = _post("/lookup/symbol/homo_sapiens", {"symbols": symbols})
-    release = requests.get(f"{ENSEMBL}/info/data", headers=HEADERS, timeout=30).json()
+    served = requests.get(f"{ENSEMBL}/info/data", headers=HEADERS, timeout=30).json()
+    releases = served.get("releases") or []
+    if release is not None and str(release) not in {str(r) for r in releases}:
+        raise ValueError(f"Ensembl release {release} was requested but the server serves "
+                         f"{', '.join(str(r) for r in releases) or 'none'}; coordinates differ "
+                         "between releases, so this run would not reproduce the pinned one")
 
     regions = {}
     for sym in symbols:
@@ -51,18 +80,25 @@ def resolve_gene_regions(genes_yaml: Path, cache: Path) -> dict:
             raise ValueError(f"Ensembl returned no record for {sym}")
         if g.get("assembly_name") != cfg["genome_build"]:
             raise ValueError(f"{sym}: assembly {g.get('assembly_name')} != {cfg['genome_build']}")
+        positions = _defining_positions(alleles, sym)
+        low, high = min(g["start"], *positions), max(g["end"], *positions)
         regions[sym] = {
             "ensembl_id": g["id"],
             "chrom": f"chr{g['seq_region_name']}",
             "start": g["start"],               # 1-based, inclusive
             "end": g["end"],
             "strand": g["strand"],
-            "padded_start": max(1, g["start"] - flank),
-            "padded_end": g["end"] + flank,
+            "defining_start": min(positions),  # outside start/end for promoter and 3' variants
+            "defining_end": max(positions),
+            "padded_start": max(1, low - flank),
+            "padded_end": high + flank,
         }
     out = {"source": "Ensembl REST /lookup/symbol",
-           "ensembl_release": release.get("releases"),
-           "assembly": cfg["genome_build"], "flank_bp": flank, "genes": regions}
+           "ensembl_release": releases, "requested_release": release,
+           "assembly": cfg["genome_build"], "flank_bp": flank,
+           # each region is the union of the Ensembl bounds and the gene's defining positions,
+           # so the flank is a margin rather than what makes the targets correct
+           "covers_defining_positions": True, "genes": regions}
     cache.parent.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps(out, indent=2))
     return out

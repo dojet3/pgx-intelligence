@@ -3,7 +3,10 @@
 # at runtime and cached in data/references/gene_regions.json, so the source of
 # every coordinate is traceable.
 genome_build: GRCh38
-flank_bp: 2000          # padding around each gene (promoter variants, e.g. CYP2C19*17, VKORC1 -1639)
+# Margin added outside the union of each gene's Ensembl bounds and its defining positions.
+# It is a margin, not what makes the targets correct: coverage of every defining position is
+# guaranteed by that union (see references.resolve_gene_regions), so changing this cannot drop one.
+flank_bp: 2000
 genes:
   - symbol: CYP2C19
     drugs: [clopidogrel, voriconazole, citalopram]

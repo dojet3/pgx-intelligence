@@ -10,7 +10,7 @@
 
 | Stage | Module | What happens |
 |---|---|---|
-| 0 | `references.py`, `sources.py` | Resolves GRCh38 gene coordinates from the **Ensembl REST API**. It then range-queries only the PGx regions of a public genome (GIAB or 1000 Genomes), so no whole-genome download is needed. |
+| 0 | `references.py`, `sources.py` | Resolves GRCh38 gene coordinates from the **Ensembl REST API**, taking each region as the union of the gene's bounds and its defining positions, so a promoter or 3' variant (CYP2C19 `*17`, VKORC1 rs9923231) cannot fall outside the targets whatever the flank is. The release is recorded and can be pinned with `--ensembl-release`. It then range-queries only the PGx regions of a public genome (GIAB or 1000 Genomes), so no whole-genome download is needed. |
 | 1 | `ingestion.py` | Validates the VCF. It checks the genome build from the contig lengths, the sample, the required FORMAT fields, whether the file is indexed, and gVCF versus variant-only input. |
 | 1b | `subset.py` | Keeps only the padded PGx regions (gene ± 2 kb, which covers every allele-definition position) **before** any heavy processing, so a whole-genome VCF is never normalised or QC'd in full. Indexed files are range-queried; unindexed files are streamed once. |
 | 2 | `normalization.py` | Runs `bcftools norm` to left-align indels and split multiallelic records. It then flags **het-alt genotypes**, where a `0` no longer means REF, and checks every REF base independently. |
@@ -116,6 +116,8 @@ pip install -c requirements.lock -e ".[dev,api]"
 pytest -q                              # offline; 8 native end-to-end tests skip unless the optional toolchain is installed
 
 pgx setup                              # gene coordinates from Ensembl
+# pgx setup --ensembl-release 116      # pin the release: coordinates move between them, and a
+#                                      # mismatch fails loudly instead of resolving different ones
 pgx fetch giab HG002                   # PGx regions + confident BED of a GIAB genome
 pgx analyze -i data/samples/HG002_giab_pgx.vcf.gz \
             -b data/references/HG002_GRCh38_v4.2.1_benchmark.bed \
