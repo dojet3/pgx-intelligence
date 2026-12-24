@@ -2,9 +2,11 @@
 
 ## Unreleased (v0.2.0 in progress)
 
-**Four more pharmacogenes**
-- CYP2B6, CYP3A5, CYP4F2 and DPYD, vendored from the same pinned PharmCAT v3.4.0 commit. Ten genes, 31 CPIC guidelines, and efavirenz, tacrolimus, fluorouracil, capecitabine and tegafur added to the guidance. UGT1A1 is deferred: its principal allele `*28` is a promoter TA repeat, not callable from an SNV VCF.
-- DPYD needed no change to the matcher - its activity-score model has the same shape as CYP2C9's. It did need a fix to the cross-check: PharmCAT reports DPYD's matcher output as component haplotypes and the diplotype CPIC keys on separately, so comparing the former reported a disagreement where PharmCAT's own recommendation diplotype matches ours exactly.
+**Three more pharmacogenes**
+- CYP2B6, CYP3A5 and CYP4F2, vendored from the same pinned PharmCAT v3.4.0 commit. Nine genes, 29 CPIC guidelines, and efavirenz and tacrolimus added to the guidance. VKORC1 and CYP4F2 have no CPIC phenotype table, so their results are labelled genotype-only.
+- DPYD was a fourth candidate and is **deferred**, with its reason recorded. CPIC scores DPYD by the two lowest-activity variants found and one chromosome may carry several; a matcher that represents a sample as a pair of exact named alleles cannot express that. With two normal-function variants observed and a 0-activity variant uncalled it reported Normal Metabolizer with no uncertainty and non-provisional guidance, three heterozygous variants gave a no-call, and two variants phased in cis gave a no-call. It needs a dedicated caller and its own validation.
+- UGT1A1 stays deferred, with the reason corrected: `*28` is a promoter TA repeat that callers represent inconsistently and this pipeline has no validated repeat interpretation, rather than something a VCF cannot represent at all.
+- The PharmCAT cross-check keeps the matcher's own diplotypes and the diplotype CPIC guidance keys on as separate fields, distinguishes an absent field from an explicitly empty one, rejects a malformed report instead of reading it as a biological no-call, and compares activity scores separately from phenotype bands.
 - Gene regions are now the union of the Ensembl bounds and the gene's defining positions, so a promoter or 3' variant cannot fall outside the targets whatever the flank is; the flank is a margin, not what makes the targets correct. `pgx setup --ensembl-release N` pins the release.
 - Fixed: `pgx fetch` left an index from an earlier fetch in place, so re-fetching after adding a gene failed with "truncated file".
 

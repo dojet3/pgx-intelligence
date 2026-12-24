@@ -66,6 +66,13 @@ class NativeGeneComparison(BaseModel):
     ours_phenotype_resolution: str | None = None   # our own uncertainty (UNIQUE / PARTIAL / ...)
     native_phenotypes: list[str] = Field(default_factory=list)
     phenotype_agreement: PhenotypeAgreement = "NOT_COMPARABLE"   # preferred-phenotype agreement (see above)
+    # Activity score, for the genes CPIC scores that way (CYP2C9, SLCO1B1...). Two tools can agree
+    # on the phenotype band and still differ on the score CPIC keys on, so it is compared on its own.
+    ours_activity_score: str | None = None
+    native_activity_scores: list[str] = Field(default_factory=list)
+    activity_score_agreement: PhenotypeAgreement = "NOT_COMPARABLE"
+    # The matcher's own output, where it differs from the diplotype guidance keys on.
+    native_source_diplotypes: list[str] = Field(default_factory=list)
     native_missing_positions: int = 0        # defining positions absent from the input VCF
     possible_factors: list[str] = Field(default_factory=list)   # data-derived, not proven causes
 
@@ -321,8 +328,21 @@ def compare(findings, native: PharmcatResult, missing: dict[str, int],
             "NOT_COMPARABLE" if not (native_ph and ours_ph)
             else "AGREE" if set(native_ph) == ours_ph
             else "OVERLAP" if set(native_ph) & ours_ph else "DISAGREE")
+        native_as = sorted({a for d in (call.per_diplotype.values() if call and theirs else [])
+                            if (a := d.get("activity_score"))})
+        scores = getattr(g, "activity_scores", None) or []
+        one = getattr(g, "activity_score", None)
+        ours_as = {a for a in (scores or ([one] if one else [])) if a and _looks_like_score(a)}
+        as_agreement: PhenotypeAgreement = (
+            "NOT_COMPARABLE" if not (native_as and ours_as)
+            else "AGREE" if set(native_as) == ours_as
+            else "OVERLAP" if set(native_as) & ours_as else "DISAGREE")
+        source = list(call.source_diplotypes) if call else []
         item = NativeGeneComparison(
             gene=g.gene, ours=ours, native=theirs[:MAX_LISTED], native_count=len(theirs),
+            ours_activity_score=" | ".join(sorted(ours_as)) or None,
+            native_activity_scores=native_as, activity_score_agreement=as_agreement,
+            native_source_diplotypes=(source[:MAX_LISTED] if source != theirs else []),
             diplotype_verdict=verdict, ours_phenotype=g.phenotype,
             ours_phenotype_resolution=getattr(g, "phenotype_resolution", None),
             native_phenotypes=native_ph, phenotype_agreement=agreement,
@@ -334,6 +354,15 @@ def compare(findings, native: PharmcatResult, missing: dict[str, int],
     cc.drugs_native_only = sorted(set(native.cpic_drugs) - ours_drugs)
     cc.drug_lists_identical = not cc.drugs_ours_only and not cc.drugs_native_only
     return cc
+
+
+def _looks_like_score(key: str) -> bool:
+    """CPIC activity scores are numbers ("2.0", "1.5"); phenotype keys are words."""
+    try:
+        float(key)
+    except ValueError:
+        return False
+    return True
 
 
 def _possible_factors(item: NativeGeneComparison, g, absent_to_ref: bool = False,

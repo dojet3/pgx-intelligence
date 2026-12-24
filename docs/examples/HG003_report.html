@@ -42,7 +42,7 @@
 <body>
 <header>
   <h1>PGx Intelligence - pharmacogenomic research report</h1>
-  <p>Sample <b>HG003</b> &middot; GRCh38 &middot; generated 2026-12-24T11:06:16+00:00 &middot; pipeline v0.1.0</p>
+  <p>Sample <b>HG003</b> &middot; GRCh38 &middot; generated 2026-12-24T15:57:59+00:00 &middot; pipeline v0.1.0</p>
 </header>
 <main>
   <div class="banner">RESEARCH USE ONLY - this report is not clinically validated and must not be used to make treatment decisions.</div>
@@ -50,10 +50,10 @@
   
   
   <div class="tiles">
-    <div class="tile"><div class="k">Genes analysed</div><div class="v">10</div></div>
-    <div class="tile"><div class="k">Genes called</div><div class="v">10</div></div>
-    <div class="tile"><div class="k">Concordant with PharmCAT</div><div class="v">9 / 10</div></div>
-    <div class="tile"><div class="k">CPIC recommendations matched</div><div class="v">43</div></div>
+    <div class="tile"><div class="k">Genes analysed</div><div class="v">9</div></div>
+    <div class="tile"><div class="k">Genes called</div><div class="v">9</div></div>
+    <div class="tile"><div class="k">Concordant with PharmCAT</div><div class="v">9 / 9</div></div>
+    <div class="tile"><div class="k">CPIC recommendations matched</div><div class="v">41</div></div>
   </div>
 
   <h2>Pharmacogenomic findings</h2>
@@ -150,25 +150,15 @@
       <td class="small">20 / 20</td>
     </tr>
     
-    <tr>
-      <td><b>DPYD</b></td>
-      <td>Reference/c.1627A&gt;G (*5)</td>
-      <td>Normal Metabolizer <span class="muted small">(AS 2.0)</span></td>
-      <td><span class="pill CALLED">CALLED</span><br><span class="small muted">diplotype unique · phenotype unique</span></td>
-      <td><span class="pill no">differs</span> <span class="small muted">c.1627A&gt;G (*5) (heterozygous)</span></td>
-      
-      <td class="small">83 / 83</td>
-    </tr>
-    
   </table>
-  <div class="card" style="margin-top:12px;border-color:#f0c4c4"><h3>Conflicts with PharmCAT (kept, not resolved)</h3><ul><li>DPYD: pipeline=[&#39;Reference/c.1627A&gt;G (*5)&#39;] vs PharmCAT=[&#39;c.1627A&gt;G (*5) (heterozygous)&#39;] (CALLED)</li></ul></div>
+  
 
   
   <div class="card" style="margin-top:12px"><h3>Optional cross-check: PharmCAT's own pipeline on the original VCF</h3>
   
   <p class="small muted">PharmCAT 3.4.0 preprocessor + matcher, with PharmCAT defaults (no callable BED, absent positions = missing). Agreement is a consistency check between tools, not a measure of accuracy. Factors are derived from the data and may contribute to a difference; they are not demonstrated causes.</p>
   <table><tr><th>Gene</th><th>This pipeline</th><th>Native PharmCAT</th><th>Diplotypes</th><th>Preferred phenotype</th><th>Possible contributing factors</th></tr>
-  <tr><td><b>CYP2C19</b></td><td>*1/*17</td><td>*1/*4 or *1/*17 or *4/*17</td><td><span class="pill no">ours more specific</span></td><td class="small">overlap</td><td class="small">33 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our pipeline inferred reference at 33 position(s) inside the callable BED</td></tr><tr><td><b>CYP2C9</b></td><td>*1/*1</td><td>no call</td><td><span class="pill no">native no call</span></td><td class="small">not comparable</td><td class="small">92 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our pipeline inferred reference at 88 position(s) inside the callable BED</td></tr><tr><td><b>VKORC1</b></td><td>rs9923231 T/T</td><td>rs9923231 T/T</td><td><span class="pill yes">match</span></td><td class="small">not comparable</td><td class="small"></td></tr><tr><td><b>SLCO1B1</b></td><td>*1/*1 <span class="muted small">(partial)</span></td><td>no call</td><td><span class="pill no">native no call</span></td><td class="small">not comparable</td><td class="small">35 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our pipeline inferred reference at 34 position(s) inside the callable BED</td></tr><tr><td><b>TPMT</b></td><td>*1/*1</td><td>no call</td><td><span class="pill no">native no call</span></td><td class="small">not comparable</td><td class="small">47 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our pipeline inferred reference at 45 position(s) inside the callable BED</td></tr><tr><td><b>NUDT15</b></td><td>*1/*1</td><td>no call</td><td><span class="pill no">native no call</span></td><td class="small">not comparable</td><td class="small">21 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our pipeline inferred reference at 20 position(s) inside the callable BED</td></tr><tr><td><b>CYP2B6</b></td><td>*1/*7</td><td>*1/*7</td><td><span class="pill yes">match</span></td><td class="small">agree</td><td class="small"></td></tr><tr><td><b>CYP3A5</b></td><td>*3/*3</td><td>*3/*3</td><td><span class="pill yes">match</span></td><td class="small">agree</td><td class="small"></td></tr><tr><td><b>CYP4F2</b></td><td>*1/*5</td><td>*1/*5 or *1/*23</td><td><span class="pill no">ours more specific</span></td><td class="small">not comparable</td><td class="small">19 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our pipeline inferred reference at 19 position(s) inside the callable BED</td></tr><tr><td><b>DPYD</b></td><td>Reference/c.1627A&gt;G (*5)</td><td>c.1627A&gt;G (*5) (heterozygous)</td><td><span class="pill no">different</span></td><td class="small">agree</td><td class="small">82 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our pipeline inferred reference at 82 position(s) inside the callable BED</td></tr>
+  <tr><td><b>CYP2C19</b></td><td>*1/*17</td><td>*1/*4 or *1/*17 or *4/*17</td><td><span class="pill no">ours more specific</span></td><td class="small">overlap</td><td class="small">33 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our pipeline inferred reference at 33 position(s) inside the callable BED</td></tr><tr><td><b>CYP2C9</b></td><td>*1/*1</td><td>no call</td><td><span class="pill no">native no call</span></td><td class="small">not comparable</td><td class="small">92 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our pipeline inferred reference at 88 position(s) inside the callable BED</td></tr><tr><td><b>VKORC1</b></td><td>rs9923231 T/T</td><td>rs9923231 T/T</td><td><span class="pill yes">match</span></td><td class="small">not comparable</td><td class="small"></td></tr><tr><td><b>SLCO1B1</b></td><td>*1/*1 <span class="muted small">(partial)</span></td><td>no call</td><td><span class="pill no">native no call</span></td><td class="small">not comparable</td><td class="small">35 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our pipeline inferred reference at 34 position(s) inside the callable BED</td></tr><tr><td><b>TPMT</b></td><td>*1/*1</td><td>no call</td><td><span class="pill no">native no call</span></td><td class="small">not comparable</td><td class="small">47 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our pipeline inferred reference at 45 position(s) inside the callable BED</td></tr><tr><td><b>NUDT15</b></td><td>*1/*1</td><td>no call</td><td><span class="pill no">native no call</span></td><td class="small">not comparable</td><td class="small">21 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our pipeline inferred reference at 20 position(s) inside the callable BED</td></tr><tr><td><b>CYP2B6</b></td><td>*1/*7</td><td>*1/*7</td><td><span class="pill yes">match</span></td><td class="small">agree</td><td class="small"></td></tr><tr><td><b>CYP3A5</b></td><td>*3/*3</td><td>*3/*3</td><td><span class="pill yes">match</span></td><td class="small">agree</td><td class="small"></td></tr><tr><td><b>CYP4F2</b></td><td>*1/*5</td><td>*1/*5 or *1/*23</td><td><span class="pill no">ours more specific</span></td><td class="small">not comparable</td><td class="small">19 defining position(s) absent from the input VCF; PharmCAT treats them as missing; our pipeline inferred reference at 19 position(s) inside the callable BED</td></tr>
   </table>
   <p class="small muted">CPIC drug lists differ: only here atorvastatin, azathioprine, celecoxib, flurbiprofen, fluvastatin, fosphenytoin, ibuprofen, lornoxicam, lovastatin, meloxicam, mercaptopurine, phenytoin, piroxicam, pitavastatin, pravastatin, rosuvastatin, simvastatin, tenoxicam, thioguanine; only in native PharmCAT none.</p>
   </div>
@@ -416,34 +406,6 @@
     
   </div>
   
-  <div class="card">
-    <h3>DPYD <span class="pill CALLED">CALLED</span></h3>
-    
-    <div class="explain"><div>The sample&#39;s DPYD diplotype is Reference/c.1627A&gt;G (*5) (Reference = 1.0, c.1627A&gt;G (*5) = 1.0). CPIC classifies this as: Normal Metabolizer.</div><div class="small muted">Pharmcat reached a different result - see conflicts.</div><div class="small muted">Explanation source: template</div></div>
-    <div class="grid2">
-      <div class="small">
-        <b>Allele functions:</b> <code>Reference</code> 1.0, <code>c.1627A&gt;G (*5)</code> 1.0<br>
-        <b>Position evidence:</b> OBSERVED 1 &middot; INFERRED_REF 82<br>
-        
-        
-      </div>
-      <div class="small"></div>
-    </div>
-    
-    
-    
-    <table style="margin-top:10px">
-      <tr><th>Position</th><th>rsID</th><th>Genotype</th><th>Evidence</th><th>VEP consequence</th><th>Protein</th><th>gnomAD AF</th><th>ClinVar</th></tr>
-      
-      <tr><td>97515839</td><td>rs1801159</td><td>T/C</td><td class="small">OBSERVED</td>
-          <td class="small">missense_variant</td><td class="small">p.Ile543Val</td>
-          <td>0.186</td><td class="small">C:benign;C:drug_response</td></tr>
-      
-    </table>
-    <p class="small muted">VEP consequence describes the molecular effect only; allele function comes from PharmVar/CPIC definitions (e.g. CYP2C19*2 is "synonymous" in VEP but a no-function splice allele).</p>
-    
-  </div>
-  
 
   <h2>CPIC drug guidance</h2>
   <p class="small muted"><span class="pill AMBIGUOUS">provisional</span> marks recommendations that rely on a partially resolved phenotype (an allele that missing data could not exclude would change the function); hover for the reason. Each one is checked against the competing result: <span class="pill CALLED">same advice</span> means CPIC says the same thing either way, so the open question does not change this recommendation; <span class="pill AMBIGUOUS">different advice</span> means it does, and the alternative is shown beneath. Text is quoted from CPIC guideline annotations (via PharmCAT data 2026-07-13-11-40). Matched on gene phenotype / activity score.</p>
@@ -470,12 +432,6 @@
         <td class="small">TPMT: Normal Metabolizer<br>NUDT15: Normal Metabolizer<br></td>
         <td class="small">general</td><td class="small">Strong</td>
         <td class="small">Initiate therapy with standard starting dose (e.g., 2 mg/kg/day for autoimmune diseases). During therapy, adjust doses of azathioprine based on disease-specific guidelines. It usually takes at least 2 weeks to reach steady state after each dose adjustment.
-          </td></tr>
-    
-    <tr><td><b>capecitabine</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166109594">guideline</a></td>
-        <td class="small">DPYD: 2.0<br></td>
-        <td class="small">general</td><td class="small">Strong</td>
-        <td class="small">Based on genotype, there is no indication to change dose or therapy. Use label-recommended dosage and administration.
           </td></tr>
     
     <tr><td><b>celecoxib</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166191841">guideline</a></td>
@@ -536,12 +492,6 @@
         <td class="small">CYP2C19: Rapid Metabolizer<br></td>
         <td class="small">general</td><td class="small">Optional</td>
         <td class="small">Initiate therapy with recommended starting dose. If patient does not adequately respond to recommended maintenance dosing, consider titrating to a higher maintenance dose or switching to a clinically appropriate alternative antidepressant not predominantly metabolized by CYP2C19.
-          </td></tr>
-    
-    <tr><td><b>fluorouracil</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166122686">guideline</a></td>
-        <td class="small">DPYD: 2.0<br></td>
-        <td class="small">general</td><td class="small">Strong</td>
-        <td class="small">Based on genotype, there is no indication to change dose or therapy. Use label-recommended dosage and administration.
           </td></tr>
     
     <tr><td><b>flurbiprofen</b><br><a class="small" href="https://www.clinpgx.org/guidelineAnnotation/PA166191841">guideline</a></td>
@@ -737,7 +687,7 @@
           </td></tr>
     
   </table>
-  <p class="small muted">Compared with PharmCAT's CPIC annotations: 38 drugs in both - identical drug lists.</p>
+  <p class="small muted">Compared with PharmCAT's CPIC annotations: 36 drugs in both - identical drug lists.</p>
   
 
   <h2>Data quality</h2>
@@ -747,13 +697,13 @@
       <h3>Input</h3>
       Build: <b>GRCh38</b> <span class="muted">(contig chr1 length = 248,956,422)</span><br>
       gVCF: False &middot; indexed: True &middot; phased genotypes: 0<br>
-      Records: 1614 &middot; variant types: {&#39;SNV&#39;: 1408, &#39;indel&#39;: 222, &#39;MNV&#39;: 1}<br>
-      Normalisation: 1614 &rarr; 1631 records, 34 from multiallelic splits, 0 realigned, 17 het-alt sites, 0 REF mismatches
+      Records: 551 &middot; variant types: {&#39;indel&#39;: 70, &#39;SNV&#39;: 484, &#39;MNV&#39;: 1}<br>
+      Normalisation: 551 &rarr; 555 records, 8 from multiallelic splits, 0 realigned, 4 het-alt sites, 0 REF mismatches
     </div>
     <div class="card small">
       <h3>Quality control</h3>
-      Status counts: PASS 1631<br>
-      PASS variant genotypes: 1631 &middot; Ti/Tv 1.881 &middot; het/hom 1.221 &middot; call rate 1.0<br>
+      Status counts: PASS 555<br>
+      PASS variant genotypes: 555 &middot; Ti/Tv 1.887 &middot; het/hom 1.91 &middot; call rate 1.0<br>
       <span class="muted">Ti/Tv and het/hom are computed on a few hundred kb of targeted genes; genome-wide expectations (Ti/Tv ~2.0-2.1 for WGS) do not apply directly.</span>
     </div>
   </div>
@@ -762,7 +712,7 @@
   <ul><li>Research use only. Not clinically validated; must not be used for treatment decisions.</li><li>CYP2D6 is not analysed: its structural variants, copy-number changes and CYP2D7 hybrids cannot be called from a SNV/indel VCF.</li><li>Only star alleles in the PharmVar/CPIC definitions (via PharmCAT) can be identified; novel alleles appear as no-call or ambiguous.</li><li>Guidance that also depends on genes outside this panel (e.g. CYP2D6, CYP4F2, HLA-B, ABCG2, CYP2B6) is evaluated with those genes as &#39;No Result&#39;, as CPIC specifies.</li><li>Input is a variant-only VCF: reference genotypes at absent positions were inferred only where a callable-region BED was supplied.</li><li>Genotypes are unphased: when several heterozygous variants occur in a gene, the reported diplotype is the highest-scoring phasing.</li></ul>
 
   <h2>Provenance</h2>
-  <table><tr><th style="width:240px">genome_build</th><td class="small"><code>GRCh38</code></td></tr><tr><th style="width:240px">reference_fasta</th><td class="small"><code>https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa</code></td></tr><tr><th style="width:240px">input_vcf</th><td class="small"><code>HG003_giab_pgx.vcf.gz</code></td></tr><tr><th style="width:240px">run_id</th><td class="small"><code>20261224T110552Z-9be08a</code></td></tr><tr><th style="width:240px">callable_bed</th><td class="small"><code>HG003_GRCh38_v4.2.1_benchmark.bed</code></td></tr><tr><th style="width:240px">pharmcat_knowledge</th><td class="small"><code>v3.4.0 (41f21b7188)</code></td></tr><tr><th style="width:240px">pharmcat_data_version</th><td class="small"><code>2026-07-13-11-40</code></td></tr><tr><th style="width:240px">pharmcat_jar</th><td class="small"><code>3.4.0</code></td></tr><tr><th style="width:240px">ensembl_release</th><td class="small"><code>[116]</code></td></tr><tr><th style="width:240px">bcftools</th><td class="small"><code>1.24 (pysam)+htslib-1.24</code></td></tr><tr><th style="width:240px">qc_config</th><td class="small"><code>{&#39;profile&#39;: &#39;truth_set&#39;, &#39;require_pass_filter&#39;: True, &#39;min_qual&#39;: 30.0, &#39;min_depth&#39;: 10, &#39;min_genotype_quality&#39;: 20, &#39;ab_min&#39;: 0.25, &#39;ab_max&#39;: 0.75, &#39;required_metrics&#39;: [], &#39;require_qual&#39;: False, &#39;missing_filter_is_unknown&#39;: False}</code></td></tr></table>
+  <table><tr><th style="width:240px">genome_build</th><td class="small"><code>GRCh38</code></td></tr><tr><th style="width:240px">reference_fasta</th><td class="small"><code>https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa</code></td></tr><tr><th style="width:240px">input_vcf</th><td class="small"><code>HG003_giab_pgx.vcf.gz</code></td></tr><tr><th style="width:240px">run_id</th><td class="small"><code>20261224T155639Z-9025aa</code></td></tr><tr><th style="width:240px">callable_bed</th><td class="small"><code>HG003_GRCh38_v4.2.1_benchmark.bed</code></td></tr><tr><th style="width:240px">pharmcat_knowledge</th><td class="small"><code>v3.4.0 (41f21b7188)</code></td></tr><tr><th style="width:240px">pharmcat_data_version</th><td class="small"><code>2026-07-13-11-40</code></td></tr><tr><th style="width:240px">pharmcat_jar</th><td class="small"><code>3.4.0</code></td></tr><tr><th style="width:240px">ensembl_release</th><td class="small"><code>[116]</code></td></tr><tr><th style="width:240px">bcftools</th><td class="small"><code>1.24 (pysam)+htslib-1.24</code></td></tr><tr><th style="width:240px">qc_config</th><td class="small"><code>{&#39;profile&#39;: &#39;truth_set&#39;, &#39;require_pass_filter&#39;: True, &#39;min_qual&#39;: 30.0, &#39;min_depth&#39;: 10, &#39;min_genotype_quality&#39;: 20, &#39;ab_min&#39;: 0.25, &#39;ab_max&#39;: 0.75, &#39;required_metrics&#39;: [], &#39;require_qual&#39;: False, &#39;missing_filter_is_unknown&#39;: False}</code></td></tr></table>
   <footer>Generated by PGx Intelligence. Allele definitions, phenotypes and guideline text: PharmCAT / ClinPGx (PharmGKB, CPIC, PharmVar). Annotation: Ensembl VEP.</footer>
 </main>
 </body>

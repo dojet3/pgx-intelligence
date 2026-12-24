@@ -23,19 +23,27 @@
 | 9 | `reporting/` | A self-contained HTML report plus JSON. |
 | 10 | `api/`, `frontend/` | A FastAPI REST API and a dependency-free TypeScript UI. |
 
-The panel covers CYP2C19, CYP2C9, VKORC1, SLCO1B1, TPMT, NUDT15, CYP2B6, CYP3A5, CYP4F2 and DPYD. Two genes are **deliberately excluded**, each for a reason the input format cannot overcome: CYP2D6, whose structural variants and CYP2D7 hybrids can't be called from a SNV VCF, and UGT1A1, whose principal allele `*28` is a promoter TA repeat.
+The panel covers CYP2C19, CYP2C9, VKORC1, SLCO1B1, TPMT, NUDT15, CYP2B6, CYP3A5 and CYP4F2. VKORC1 and CYP4F2 have no CPIC phenotype table, so their results are **genotype only** — the report shows the diplotype and the guideline lookup, and no phenotype is claimed.
+
+Three genes are **deliberately excluded**, each with its reason recorded in [`config/genes.yaml`](config/genes.yaml):
+
+| Gene | Why not |
+|---|---|
+| CYP2D6 | structural variants, copy number and CYP2D7 hybrids are not callable from a SNV VCF |
+| UGT1A1 | the principal allele `*28` is a promoter TA repeat; callers represent it inconsistently and this pipeline has no validated interpretation for repeat alleles, so it is unsupported here rather than impossible in principle |
+| DPYD | CPIC scores DPYD by the **two lowest-activity variants found**, and one chromosome may carry several. This matcher represents a sample as a pair of exact named alleles, which cannot express that: with two normal-function variants observed and a 0-activity variant uncalled, it would report Normal Metabolizer with no uncertainty. Needs a dedicated caller (PharmCAT has `LowestFunctionGeneCaller` and `DpydHapB3Matcher`) with its own validation |
 
 ## Results on public genomes
 
-| Genome | Input | CYP2C19 | CYP2C9 | VKORC1 | SLCO1B1 | TPMT | NUDT15 | CYP2B6 | CYP3A5 | CYP4F2 | DPYD | Matches PharmCAT |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| HG001 (= NA12878) | GIAB truth set + confident BED | \*1/\*2 IM | \*1/\*2 IM (AS 1.5) | C/T | \*1/\*15 or \*1/\*45, Decreased | \*1/\*1 | \*1/\*1 | \*1/\*1 | \*3/\*3 PM | \*1/\*1 | \*4/\*5 NM (AS 2.0) | **10/10** |
-| HG002 / NA24385 | GIAB truth set + confident BED | \*1/\*1 NM | \*1/\*1 NM | T/T | \*1/\*1 Normal | \*1/\*1 | \*1/\*1 | \*2/\*5 | \*3/\*3 PM | \*4/\*5 | Reference/Reference | **10/10** |
-| HG003 / NA24149 | GIAB truth set + confident BED | \*1/\*17 RM | \*1/\*1 NM | T/T | \*1/\*1 Normal | \*1/\*1 | \*1/\*1 | \*1/\*7 | \*3/\*3 PM | \*1/\*5 | Reference/\*5 NM | 9/10 ‡ |
-| NA19240 (Yoruba) | 1000G raw GATK calls, no BED | \*1/\*17 RM | no call | C/C | ambiguous (6 diplotypes) | no call | no call | \*1/\*1 | no call | \*1/\*5 | \*9A/\*9A NM | 6/10 † |
-| NA12878 (= HG001) | 1000G raw GATK calls, no BED | \*1/\*2 IM | no call | C/T | \*1/\*15 Decreased | no call | no call | \*1/\*1 | no call | \*1/\*1 | \*4/\*5 NM | 6/10 † |
+| Genome | Input | CYP2C19 | CYP2C9 | VKORC1 § | SLCO1B1 | TPMT | NUDT15 | CYP2B6 | CYP3A5 | CYP4F2 § | Matches PharmCAT |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HG001 (= NA12878) | GIAB truth set + confident BED | \*1/\*2 IM | \*1/\*2 IM (AS 1.5) | C/T | \*1/\*15 or \*1/\*45, Decreased | \*1/\*1 | \*1/\*1 | \*1/\*1 | \*3/\*3 PM | \*1/\*1 | **9/9** |
+| HG002 / NA24385 | GIAB truth set + confident BED | \*1/\*1 NM | \*1/\*1 NM | T/T | \*1/\*1 Normal | \*1/\*1 | \*1/\*1 | \*2/\*5 | \*3/\*3 PM | \*4/\*5 | **9/9** |
+| HG003 / NA24149 | GIAB truth set + confident BED | \*1/\*17 RM | \*1/\*1 NM | T/T | \*1/\*1 Normal | \*1/\*1 | \*1/\*1 | \*1/\*7 | \*3/\*3 PM | \*1/\*5 | **9/9** |
+| NA19240 (Yoruba) | 1000G raw GATK calls, no BED | \*1/\*17 RM | no call | C/C | ambiguous (6 diplotypes) | no call | no call | \*1/\*1 | no call | \*1/\*5 | 5/9 † |
+| NA12878 (= HG001) | 1000G raw GATK calls, no BED | \*1/\*2 IM | no call | C/T | \*1/\*15 Decreased | no call | no call | \*1/\*1 | no call | \*1/\*1 | 5/9 † |
 
-‡ Both tools call HG003's DPYD as one copy of `c.1627A>G (*5)` and one reference copy, and both give Normal Metabolizer with activity score 2.0 — they write it differently. We pair the found haplotype with `Reference`; PharmCAT annotates it `c.1627A>G (*5) (heterozygous)`. The cross-check reports the diplotype verdict as `DIFFERENT` and the phenotype agreement as `AGREE` rather than collapsing the two, because treating the notations as interchangeable would also hide a real disagreement about the second haplotype.
+§ Genotype only — CPIC publishes no phenotype table for these two, so the report shows the diplotype and the guideline lookup and claims no phenotype.
 
 † This difference is a design decision, not an error. Without a callable-region BED, a variant-only VCF can't distinguish "reference" from "not sequenced". When more than 50% of a gene's defining positions are unknown, our matcher returns a no-call (`--max-missing`), whereas PharmCAT still reports `*1`. See [use case 2](docs/USE_CASES.md#2-same-person-two-call-sets-why-missing-is-not-reference).
 
@@ -49,7 +57,7 @@ The panel covers CYP2C19, CYP2C9, VKORC1, SLCO1B1, TPMT, NUDT15, CYP2B6, CYP3A5,
 - **Independent genomes:** HG001 and NA12878 are the **same person**; the table contains four distinct individuals (HG001/NA12878, HG002, HG003, NA19240).
 - **Call-set benchmark** (`pgx benchmark`) measures the quality of the *input variant calls*, not of the star-allele matcher: raw 1000G NA12878 PASS calls against the GIAB HG001 truth set, inside confident regions of the original six genes, give precision 0.9986, recall 0.9693 and genotype concordance 1.000 (allele-level matching; hap.py/vcfeval is the standard for full benchmarking).
 - **Not yet done:** validation against independently characterised PGx genotypes (CDC GeT-RM). This is planned for **v0.2.0**.
-- **Callable regions from an alignment** (`pgx callable`): a BAM or CRAM turns "absent from the VCF" into evidence of a reference genotype where read depth supports it, and leaves it uncalled where it does not. On NA12878's raw 1000G calls this takes the run from 6 of 10 genes called to 10 of 10. Coverage establishes that a position was *assessed*, not that it matches the reference, and it assumes the alignment is the same sample as the VCF — [what this does and does not establish](docs/TUTORIAL.md#what-this-establishes-and-what-it-does-not).
+- **Callable regions from an alignment** (`pgx callable`): a BAM or CRAM turns "absent from the VCF" into evidence of a reference genotype where read depth supports it, and leaves it uncalled where it does not. On NA12878's raw 1000G calls this takes the run from 6 of 9 genes called to 9 of 9. Coverage establishes that a position was *assessed*, not that it matches the reference, and it assumes the alignment is the same sample as the VCF — [what this does and does not establish](docs/TUTORIAL.md#what-this-establishes-and-what-it-does-not).
 - **Acting on uncertainty:** an unresolved gene names the positions whose genotype would settle it, with its rsID and current evidence source; a provisional recommendation says whether the open question actually changes the advice, and shows CPIC's wording for the alternative when it does; a gene declined for missing data reports the arithmetic behind that decision. See [What to do when a gene is PARTIAL or NO_CALL](#what-to-do-when-a-gene-is-partial-or-no_call).
 
 ## What to do when a gene is PARTIAL or NO_CALL

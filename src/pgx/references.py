@@ -37,7 +37,7 @@ def _post(endpoint: str, payload: dict, retries: int = 4) -> dict:
     raise RuntimeError(f"Ensembl {endpoint} failed after {retries} attempts")
 
 
-def _defining_positions(alleles: Path, symbol: str) -> list[int]:
+def _defining_spans(alleles: Path, symbol: str, chrom: str, build: str) -> list[tuple[int, int]]:
     """Every position the allele definitions use for this gene.
 
     A region built from the gene's bounds alone can miss these: CYP2C19 *17 sits 636 bp before the
@@ -50,7 +50,25 @@ def _defining_positions(alleles: Path, symbol: str) -> list[int]:
     if not translation.exists():
         raise ValueError(f"{symbol}: no allele definitions at {translation.name}; a region built "
                          "from the gene bounds alone could miss a defining position")
-    return [v["position"] for v in json.loads(translation.read_text())["variants"]]
+    body = json.loads(translation.read_text())
+    declared = body.get("genomeBuild")
+    # PharmCAT declares a patch level ("GRCh38.p14"); the patch does not move these coordinates,
+    # so compare the assembly and let the patch differ.
+    if declared is not None and declared.split(".p")[0] != build.split(".p")[0]:
+        raise ValueError(f"{symbol}: definitions are on {declared}, not {build}")
+    variants = body.get("variants") or []
+    if not variants:
+        raise ValueError(f"{symbol}: the translation file lists no defining positions")
+    spans = []
+    for v in variants:
+        position, ref = v.get("position"), v.get("ref") or ""
+        if not isinstance(position, int) or position < 1:
+            raise ValueError(f"{symbol}: a defining variant has position {position!r}")
+        if v.get("chromosome") not in (None, chrom):
+            raise ValueError(f"{symbol}: a defining variant is on {v['chromosome']}, not {chrom}")
+        # an indel's REF spans several bases, and all of them must be inside the region
+        spans.append((position, position + max(len(ref), 1) - 1))
+    return spans
 
 
 def resolve_gene_regions(genes_yaml: Path, cache: Path, alleles: Path = ALLELES,
@@ -64,10 +82,18 @@ def resolve_gene_regions(genes_yaml: Path, cache: Path, alleles: Path = ALLELES,
     cfg = yaml.safe_load(genes_yaml.read_text())
     symbols = [g["symbol"] for g in cfg["genes"]]
     flank = int(cfg.get("flank_bp", 0))
+    if flank < 0:
+        raise ValueError(f"flank_bp is {flank}; a negative flank would shrink the region inside "
+                         "the positions it must cover")
 
     data = _post("/lookup/symbol/homo_sapiens", {"symbols": symbols})
-    served = requests.get(f"{ENSEMBL}/info/data", headers=HEADERS, timeout=30).json()
+    info = requests.get(f"{ENSEMBL}/info/data", headers=HEADERS, timeout=30)
+    info.raise_for_status()
+    served = info.json()
     releases = served.get("releases") or []
+    if not releases:
+        raise ValueError("Ensembl did not report which release it serves, so the coordinates "
+                         "below could not be attributed to one")
     if release is not None and str(release) not in {str(r) for r in releases}:
         raise ValueError(f"Ensembl release {release} was requested but the server serves "
                          f"{', '.join(str(r) for r in releases) or 'none'}; coordinates differ "
@@ -80,21 +106,26 @@ def resolve_gene_regions(genes_yaml: Path, cache: Path, alleles: Path = ALLELES,
             raise ValueError(f"Ensembl returned no record for {sym}")
         if g.get("assembly_name") != cfg["genome_build"]:
             raise ValueError(f"{sym}: assembly {g.get('assembly_name')} != {cfg['genome_build']}")
-        positions = _defining_positions(alleles, sym)
-        low, high = min(g["start"], *positions), max(g["end"], *positions)
+        chrom = f"chr{g['seq_region_name']}"
+        spans = _defining_spans(alleles, sym, chrom, cfg["genome_build"])
+        starts = [s for s, _ in spans]
+        ends = [e for _, e in spans]
+        low, high = min(g["start"], *starts), max(g["end"], *ends)
         regions[sym] = {
             "ensembl_id": g["id"],
-            "chrom": f"chr{g['seq_region_name']}",
+            "chrom": chrom,
             "start": g["start"],               # 1-based, inclusive
             "end": g["end"],
             "strand": g["strand"],
-            "defining_start": min(positions),  # outside start/end for promoter and 3' variants
-            "defining_end": max(positions),
+            "defining_start": min(starts),     # outside start/end for promoter and 3' variants
+            "defining_end": max(ends),         # the end of the last REF span, not of its first base
             "padded_start": max(1, low - flank),
             "padded_end": high + flank,
         }
     out = {"source": "Ensembl REST /lookup/symbol",
-           "ensembl_release": releases, "requested_release": release,
+           # what the server served at resolve time, not a historical release it was asked for
+           "ensembl_release_served": releases, "requested_release": release,
+           "ensembl_release": releases,        # kept: older reports read this key
            "assembly": cfg["genome_build"], "flank_bp": flank,
            # each region is the union of the Ensembl bounds and the gene's defining positions,
            # so the flank is a margin rather than what makes the targets correct

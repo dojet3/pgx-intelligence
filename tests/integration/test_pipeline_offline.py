@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FIX = ROOT / "tests/fixtures"
 KB = ROOT / "data/references/pharmcat"
 GENES = ["CYP2C19", "CYP2C9", "VKORC1", "SLCO1B1", "TPMT", "NUDT15",
-         "CYP2B6", "CYP3A5", "CYP4F2", "DPYD"]
+         "CYP2B6", "CYP3A5", "CYP4F2"]
 EXPECTED = {"CYP2C19": {"*1/*2"}, "CYP2C9": {"*1/*2"}, "TPMT": {"*1/*1"}, "NUDT15": {"*1/*1"},
             "SLCO1B1": {"*1/*15", "*1/*45"},
             "VKORC1": {"rs9923231 reference (C)/rs9923231 variant (T)"}}
@@ -170,13 +170,14 @@ def test_the_report_does_not_promise_a_call_from_relaxing_the_threshold(run):
     assert "separate question" in html                     # about whether sequencing covered them
 
 
-def test_all_ten_genes_are_called_and_agree_with_pharmcat(run):
-    """The four genes added in v0.2.0 run through the existing matcher unchanged. DPYD was the
-    open question: its CPIC model is activity-score based, like CYP2C9's, and needs no special
-    case."""
+def test_all_nine_genes_are_called_and_agree_with_pharmcat(run):
+    """The three genes added in v0.2.0 run through the existing matcher unchanged. DPYD was the
+    fourth candidate and is deferred: CPIC scores it by the two lowest-activity variants found,
+    which a pair of exact named alleles cannot express (see config/genes.yaml)."""
     _, _, results = run
-    assert len(results) == 10
-    for gene in ("CYP2B6", "CYP3A5", "CYP4F2", "DPYD"):
+    assert len(results) == 9
+    assert "DPYD" not in results
+    for gene in ("CYP2B6", "CYP3A5", "CYP4F2"):
         assert results[gene].status in ("CALLED", "CALLED_WITH_MISSING"), (gene, results[gene].status)
         assert results[gene].diplotypes, gene
 
@@ -184,4 +185,6 @@ def test_all_ten_genes_are_called_and_agree_with_pharmcat(run):
 def test_the_new_genes_bring_their_cpic_drugs(run):
     _, _, results = run
     drugs = {r.drug for r in lookup(KB / "cpic_guidance.json", results).matched}
-    assert {"efavirenz", "tacrolimus", "fluorouracil", "capecitabine"} <= drugs
+    assert {"efavirenz", "tacrolimus"} <= drugs
+    # the fluoropyrimidines came with DPYD and go with it
+    assert not ({"fluorouracil", "capecitabine", "tegafur"} & drugs)

@@ -26,10 +26,17 @@ genes:
     drugs: [tacrolimus]
   - symbol: CYP4F2          # already in the CPIC warfarin guideline alongside CYP2C9 and VKORC1
     drugs: [warfarin]
-  - symbol: DPYD
-    drugs: [fluorouracil, capecitabine, tegafur]
 deferred:
   - symbol: CYP2D6
     reason: Structural variants / CNVs / CYP2D7 hybrids are not callable from a SNV VCF
   - symbol: UGT1A1
-    reason: Principal allele *28 is a promoter TA repeat, not callable from an SNV VCF
+    reason: >
+      Principal allele *28 is a promoter TA repeat. Callers represent it inconsistently and this
+      pipeline has no validated interpretation for repeat alleles, so it is unsupported here
+      rather than impossible in principle.
+  - symbol: DPYD
+    reason: >
+      CPIC scores DPYD by the two lowest-activity variants found, and one chromosome may carry
+      several; this matcher represents a sample as a pair of exact named alleles, which cannot
+      express that. Needs a dedicated caller (PharmCAT has LowestFunctionGeneCaller and
+      DpydHapB3Matcher) with its own validation, including HapB3 and phased cis/trans evidence.

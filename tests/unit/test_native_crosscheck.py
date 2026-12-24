@@ -260,3 +260,44 @@ def test_report_structure_is_checked_before_no_calls_are_trusted(tmp_path):
     assert kind({"genes": {"TPMT": {"sourceDiplotypes": {}}, "NUDT15": {}}})[0] == "malformed_output"
     rep.write_text(json.dumps({"genes": {"TPMT": {"sourceDiplotypes": []}, "NUDT15": {}}}))
     validate_report_structure(rep, ["TPMT", "NUDT15"])                     # empty = genuine no-call
+
+
+def test_activity_scores_are_compared_separately_from_phenotypes():
+    """CYP2C9 keys CPIC guidance on the score, so agreeing on the band is not agreeing on it."""
+    ours = gene("CYP2C9", ["*1/*2"], "Intermediate Metabolizer")
+    ours.activity_scores = ["1.5"]
+    n = PharmcatResult(available=True, version="3.4.0")
+    n.calls["CYP2C9"] = PharmcatCall(gene="CYP2C9", diplotypes=["*1/*2"], per_diplotype={
+        "*1/*2": {"phenotype": "Intermediate Metabolizer", "activity_score": "1.0"}})
+    item = compare(findings([ours]), n, {}).genes[0]
+    assert item.phenotype_agreement == "AGREE"            # same band
+    assert item.activity_score_agreement == "DISAGREE"    # different score
+    assert item.ours_activity_score == "1.5" and item.native_activity_scores == ["1.0"]
+
+
+def test_a_gene_without_activity_scores_is_not_comparable_on_them():
+    n = PharmcatResult(available=True, version="3.4.0")
+    n.calls["VKORC1"] = PharmcatCall(gene="VKORC1", diplotypes=["C/T"],
+                                     per_diplotype={"C/T": {"phenotype": "C/T"}})
+    item = compare(findings([gene("VKORC1", ["C/T"], "C/T")]), n, {}).genes[0]
+    assert item.activity_score_agreement == "NOT_COMPARABLE" and item.ours_activity_score is None
+
+
+def test_a_phenotype_key_is_not_mistaken_for_an_activity_score():
+    """Only numeric lookup keys are scores; "Normal Metabolizer" is not one."""
+    ours = gene("TPMT", ["*1/*1"], "Normal Metabolizer")
+    ours.activity_scores = ["Normal Metabolizer"]
+    n = PharmcatResult(available=True, version="3.4.0")
+    n.calls["TPMT"] = PharmcatCall(gene="TPMT", diplotypes=["*1/*1"],
+                                   per_diplotype={"*1/*1": {"phenotype": "Normal Metabolizer"}})
+    item = compare(findings([ours]), n, {}).genes[0]
+    assert item.activity_score_agreement == "NOT_COMPARABLE" and item.ours_activity_score is None
+
+
+def test_the_matchers_own_output_is_recorded_when_it_differs():
+    n = PharmcatResult(available=True, version="3.4.0")
+    n.calls["G"] = PharmcatCall(gene="G", diplotypes=["A/B"], source_diplotypes=["A", "B"],
+                                per_diplotype={"A/B": {"phenotype": "x"}})
+    item = compare(findings([gene("G", ["A/B"], "x")]), n, {}).genes[0]
+    assert item.diplotype_verdict == "MATCH"
+    assert item.native_source_diplotypes == ["A", "B"]    # kept: it answers a different question

@@ -12,14 +12,12 @@
     "NUDT15",
     "CYP2B6",
     "CYP3A5",
-    "CYP4F2",
-    "DPYD"
+    "CYP4F2"
   ],
   "cpic_guidelines": [
     "Annotation of CPIC Guideline for amitriptyline and CYP2C19, CYP2D6",
     "Annotation of CPIC Guideline for atorvastatin and SLCO1B1",
     "Annotation of CPIC Guideline for azathioprine and NUDT15, TPMT",
-    "Annotation of CPIC Guideline for capecitabine and DPYD",
     "Annotation of CPIC Guideline for celecoxib, flurbiprofen, ibuprofen, lornoxicam and CYP2C9",
     "Annotation of CPIC Guideline for citalopram, escitalopram and CYP2C19",
     "Annotation of CPIC Guideline for clomipramine and CYP2C19, CYP2D6",
@@ -27,7 +25,6 @@
     "Annotation of CPIC Guideline for dexlansoprazole and CYP2C19",
     "Annotation of CPIC Guideline for doxepin and CYP2C19, CYP2D6",
     "Annotation of CPIC Guideline for efavirenz and CYP2B6",
-    "Annotation of CPIC Guideline for fluorouracil and DPYD",
     "Annotation of CPIC Guideline for fluvastatin and CYP2C9, SLCO1B1",
     "Annotation of CPIC Guideline for fosphenytoin, phenytoin and CYP2C9, HLA-B",
     "Annotation of CPIC Guideline for imipramine and CYP2C19, CYP2D6",

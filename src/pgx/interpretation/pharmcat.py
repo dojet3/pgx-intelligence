@@ -16,9 +16,19 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 
 
+class PharmcatError(Exception):
+    """The report exists but does not have the structure a comparison needs."""
+
+
 class PharmcatCall(BaseModel):
     gene: str
+    # `diplotypes` is what CPIC guidance keys on (recommendationDiplotypes when the report has it),
+    # which is the value comparable with ours. `source_diplotypes` is the matcher's own output, kept
+    # because the two are not always the same thing: for a gene whose CPIC model scores component
+    # variants rather than a pair of named alleles, the matcher reports the variants it found.
     diplotypes: list[str] = Field(default_factory=list)
+    source_diplotypes: list[str] = Field(default_factory=list)
+    diplotype_field: str = "sourceDiplotypes"    # which field `diplotypes` came from
     phenotypes: list[str] = Field(default_factory=list)
     activity_scores: list[str] = Field(default_factory=list)
     per_diplotype: dict[str, dict] = Field(default_factory=dict)   # label -> phenotype, activity_score
@@ -107,14 +117,31 @@ def parse_report(report_json: Path, genes: list[str], html: Path | None = None) 
         # builds the diplotype CPIC keys on in `recommendationDiplotypes`. That is the value
         # comparable with ours, and for every other gene the two lists are identical, so it is
         # preferred when present rather than special-cased by gene name.
-        entries = g.get("recommendationDiplotypes") or g.get("sourceDiplotypes") or []
+        # An absent field and an explicitly empty one are different: a report that carries
+        # `recommendationDiplotypes: []` is saying there is no recommendation-level call, and
+        # falling back to the matcher's component variants would answer a different question.
+        if "recommendationDiplotypes" in g:
+            entries, call.diplotype_field = g["recommendationDiplotypes"], "recommendationDiplotypes"
+        elif "sourceDiplotypes" in g:
+            entries, call.diplotype_field = g["sourceDiplotypes"], "sourceDiplotypes"
+        else:
+            raise PharmcatError(f"{gene}: the report carries neither recommendationDiplotypes nor "
+                                "sourceDiplotypes; a missing structure is not a biological no-call")
+        if not isinstance(entries, list):
+            raise PharmcatError(f"{gene}: {call.diplotype_field} is {type(entries).__name__}, not a list")
+        call.source_diplotypes = [str(d["label"]) for d in g.get("sourceDiplotypes") or []
+                                  if isinstance(d, dict) and d.get("label")]
         for d in entries:
-            call.diplotypes.append(d.get("label"))
+            if not isinstance(d, dict) or not d.get("label"):
+                raise PharmcatError(f"{gene}: an entry in {call.diplotype_field} has no label; "
+                                    "a malformed report is not a biological no-call")
+            label = str(d["label"])
+            call.diplotypes.append(label)
             call.phenotypes.extend(d.get("phenotypes") or [])
             if d.get("activityScore"):
                 call.activity_scores.append(str(d["activityScore"]))
             phen = [p for p in d.get("phenotypes") or [] if p != "n/a"]     # 'n/a' = no CPIC phenotype
-            call.per_diplotype[d.get("label")] = {
+            call.per_diplotype[label] = {
                 "phenotype": phen[0] if len(phen) == 1 else (" | ".join(phen) or None),
                 "activity_score": str(d["activityScore"]) if d.get("activityScore") else None}
         call.messages = [m.get("message", "") for m in g.get("messages") or []]
