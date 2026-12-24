@@ -243,6 +243,7 @@ uv pip install -c requirements.lock -c requirements-native.lock -e ".[native]"  
 # Preferably use the full GRCh38 reference. If you cannot download it, an EXPERIMENTAL
 # 10 MB copy that is real sequence only near PharmCAT positions (N elsewhere, ~1 min):
 python3 scripts/build_masked_reference.py tools/preprocessor/pharmcat_positions.vcf.bgz \
+    --regions-bed data/references/pgx_targets.bed \
         data/references/grch38_pgx_masked.fa.bgz
 
 pytest -q -m native                                 # 8 end-to-end tests: preprocessor + jar + report

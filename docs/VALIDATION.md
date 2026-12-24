@@ -152,7 +152,7 @@ How the measurements were taken:
 - **Diplotype enumeration in our matcher:** compatible diplotypes are capped at 200,000 pairs. If the cap is reached, the phenotype is reported as `PARTIAL`, never as resolved.
 - **Masked reference.** These figures were produced with a **region-masked GRCh38** FASTA, because the 3 GB reference
   could not be downloaded in the test environment.
-  - [`scripts/build_masked_reference.py`](../scripts/build_masked_reference.py) builds it, keeping the real sequence within ±100 kb of every PharmCAT position and N elsewhere.
+  - [`scripts/build_masked_reference.py`](../scripts/build_masked_reference.py) builds it, keeping the real sequence within ±100 kb of every PharmCAT position, plus whole target regions given with `--regions-bed`, and N elsewhere. The regions matter because a VCF fetched over a gene carries variants far from any defining position — DPYD spans 918 kb — and normalization reads a masked base as a REF mismatch.
   - It is an **experimental convenience** for this cross-check only. It is not a validated replacement for GRCh38.
   - Sequence identity was spot-checked against the source FASTA, not exhaustively verified.
   - Its SHA-256 and type are recorded in the results file. Use the full GRCh38 FASTA whenever it is available.

@@ -21,6 +21,9 @@ on:
       - "src/pgx/pipeline.py"
       - "scripts/*pharmcat*"
       - "scripts/build_masked_reference.py"
+      - "data/references/pgx_targets.bed"
+      - "data/references/pharmcat/**"
+      - "config/genes.yaml"
       - "tests/integration/test_native_e2e.py"
       - "requirements*.lock"
       - ".github/workflows/release-validation.yml"
@@ -54,10 +57,10 @@ jobs:
         uses: actions/cache@v6
         with:
           path: data/references/grch38_pgx_masked.fa.bgz*
-          key: masked-ref-v2-${{ hashFiles('scripts/build_masked_reference.py', 'scripts/pharmcat_preprocessor.sha256') }}
+          key: masked-ref-v3-${{ hashFiles('scripts/build_masked_reference.py', 'scripts/pharmcat_preprocessor.sha256', 'data/references/pgx_targets.bed') }}
       - name: Build masked reference (PGx regions of GRCh38, ~1 min)
         if: steps.ref.outputs.cache-hit != 'true'
-        run: python3 scripts/build_masked_reference.py tools/preprocessor/pharmcat_positions.vcf.bgz data/references/grch38_pgx_masked.fa.bgz
+        run: python3 scripts/build_masked_reference.py tools/preprocessor/pharmcat_positions.vcf.bgz data/references/grch38_pgx_masked.fa.bgz --regions-bed data/references/pgx_targets.bed
       - name: Native end-to-end tests (must run, not skip)
         run: |
           set -euo pipefail
@@ -97,10 +100,10 @@ jobs:
         uses: actions/cache@v6
         with:
           path: data/references/grch38_pgx_masked.fa.bgz*
-          key: masked-ref-v2-${{ hashFiles('scripts/build_masked_reference.py', 'scripts/pharmcat_preprocessor.sha256') }}
+          key: masked-ref-v3-${{ hashFiles('scripts/build_masked_reference.py', 'scripts/pharmcat_preprocessor.sha256', 'data/references/pgx_targets.bed') }}
       - name: Build masked reference
         if: steps.ref.outputs.cache-hit != 'true'
-        run: python3 scripts/build_masked_reference.py tools/preprocessor/pharmcat_positions.vcf.bgz data/references/grch38_pgx_masked.fa.bgz
+        run: python3 scripts/build_masked_reference.py tools/preprocessor/pharmcat_positions.vcf.bgz data/references/grch38_pgx_masked.fa.bgz --regions-bed data/references/pgx_targets.bed
       - name: Fetch the NA12878 PGx subset (raw 1000G calls)
         run: pgx fetch 1kgp NA12878
       - name: Cache the CRAM index
