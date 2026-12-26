@@ -38,8 +38,13 @@ def template_explanation(g: GeneFinding) -> dict:
                 "uncertainty": "No genotype-based interpretation is possible for this gene.",
                 "source": "template"}
     funcs = ", ".join(f"{a} = {fn or 'function not assigned'}" for a, fn in g.allele_functions.items())
-    s = (f"The sample's {g.gene} diplotype is {' or '.join(g.diplotypes)} ({funcs}). "
-         f"CPIC classifies this as: {g.phenotype or 'no phenotype assigned'}.")
+    s = f"The sample's {g.gene} diplotype is {' or '.join(g.diplotypes)} ({funcs}). "
+    if getattr(g, "genotype_only", False):
+        # saying "CPIC classifies this as *1/*1" would dress a diplotype up as a phenotype
+        s += (f"CPIC publishes no phenotype table for {g.gene}, so the result is the diplotype "
+              "itself; any guideline below is keyed on the genotype.")
+    else:
+        s += f"CPIC classifies this as: {g.phenotype or 'no phenotype assigned'}."
     unc = []
     if g.alternatives:
         unc.append("genotypes are unphased, other lower-scoring phasings exist: "

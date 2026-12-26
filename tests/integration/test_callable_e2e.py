@@ -87,10 +87,17 @@ def test_pharmcat_actually_ran(findings):
 
 
 def test_every_gene_is_callable_and_agrees_with_the_recorded_truth_run(findings, truth):
+    """The recorded run is a v0.1.0 artifact, so it covers that release's six genes. Genes added
+    since are checked against PharmCAT in the same run instead - re-recording the truth file to
+    include them would make it agree with the code by construction."""
     for gene in findings.genes:
-        recorded = set(truth[gene.gene]["diplotypes"])
         assert gene.diplotypes, f"{gene.gene} should be callable once a BED supplies the evidence"
+        if gene.gene not in truth:
+            assert gene.concordant_with_pharmcat, (gene.gene, gene.pharmcat_diplotypes)
+            continue
+        recorded = set(truth[gene.gene]["diplotypes"])
         assert set(gene.diplotypes) <= recorded, (gene.gene, gene.diplotypes, sorted(recorded))
+    assert set(truth) <= {g.gene for g in findings.genes}      # none of the recorded genes dropped
     calls = {g.gene: g.diplotypes for g in findings.genes}
     assert calls["VKORC1"] == truth["VKORC1"]["diplotypes"]      # rs9923231 genotype, not a star allele
     assert set(calls["SLCO1B1"]) < set(truth["SLCO1B1"]["diplotypes"])   # strictly more specific here
@@ -120,12 +127,12 @@ def test_the_evidence_behind_each_call_is_recorded(findings):
         assert sources.get("INFERRED_REF", 0) > 0 or observed == gene.positions_total, (gene.gene, sources)
 
 
-def test_without_the_bed_three_genes_are_no_called(tmp_path):
+def test_without_the_bed_four_genes_are_no_called(tmp_path):
     """The control: the same VCF, the same pipeline, no reference-confidence."""
     _, findings = pipeline.run(pipeline.RunOptions(input_vcf=VCF, output_dir=tmp_path, annotate=False))
     assert findings is not None
     uncalled = {g.gene for g in findings.genes if not g.diplotypes}
-    assert uncalled == {"CYP2C9", "TPMT", "NUDT15"}
+    assert uncalled == {"CYP2C9", "TPMT", "NUDT15", "CYP3A5"}   # CYP3A5 joined them in v0.2.0
 
 
 def test_the_sidecar_is_portable(callable_bed):

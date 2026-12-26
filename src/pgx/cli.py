@@ -37,11 +37,14 @@ def _ca_bundle() -> None:
 
 
 @app.command()
-def setup() -> None:
+def setup(ensembl_release: int | None = typer.Option(
+        None, "--ensembl-release",
+        help="pin the Ensembl release; fails if the server serves another (coordinates move)")) -> None:
     """Stage 0: resolve GRCh38 gene coordinates from Ensembl and write the target BED."""
     from .references import resolve_gene_regions, write_bed
     _ca_bundle()
-    reg = resolve_gene_regions(ROOT / "config/genes.yaml", ROOT / "data/references/gene_regions.json")
+    reg = resolve_gene_regions(ROOT / "config/genes.yaml", ROOT / "data/references/gene_regions.json",
+                               release=ensembl_release)
     write_bed(reg, ROOT / "data/references/pgx_targets.bed")
     for g, r in reg["genes"].items():
         typer.echo(f"  {g:8} {r['chrom']}:{r['start']:,}-{r['end']:,}  ({r['ensembl_id']})")

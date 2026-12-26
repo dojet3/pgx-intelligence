@@ -17,10 +17,18 @@ on:
       - "src/pgx/interpretation/pharmcat*.py"
       - "src/pgx/coverage.py"
       - "src/pgx/cli.py"
+      - "src/pgx/interpretation/**"
+      - "src/pgx/targets.py"
+      - "src/pgx/references.py"
+      - "src/pgx/evidence.py"
+      - "src/pgx/quality.py"
       - "tests/integration/test_callable_e2e.py"
       - "src/pgx/pipeline.py"
       - "scripts/*pharmcat*"
       - "scripts/build_masked_reference.py"
+      - "data/references/pgx_targets.bed"
+      - "data/references/pharmcat/**"
+      - "config/genes.yaml"
       - "tests/integration/test_native_e2e.py"
       - "requirements*.lock"
       - ".github/workflows/release-validation.yml"
@@ -54,10 +62,10 @@ jobs:
         uses: actions/cache@v6
         with:
           path: data/references/grch38_pgx_masked.fa.bgz*
-          key: masked-ref-v2-${{ hashFiles('scripts/build_masked_reference.py', 'scripts/pharmcat_preprocessor.sha256') }}
+          key: masked-ref-v3-${{ hashFiles('scripts/build_masked_reference.py', 'scripts/pharmcat_preprocessor.sha256', 'data/references/pgx_targets.bed') }}
       - name: Build masked reference (PGx regions of GRCh38, ~1 min)
         if: steps.ref.outputs.cache-hit != 'true'
-        run: python3 scripts/build_masked_reference.py tools/preprocessor/pharmcat_positions.vcf.bgz data/references/grch38_pgx_masked.fa.bgz
+        run: python3 scripts/build_masked_reference.py tools/preprocessor/pharmcat_positions.vcf.bgz data/references/grch38_pgx_masked.fa.bgz --regions-bed data/references/pgx_targets.bed
       - name: Native end-to-end tests (must run, not skip)
         run: |
           set -euo pipefail
@@ -97,10 +105,10 @@ jobs:
         uses: actions/cache@v6
         with:
           path: data/references/grch38_pgx_masked.fa.bgz*
-          key: masked-ref-v2-${{ hashFiles('scripts/build_masked_reference.py', 'scripts/pharmcat_preprocessor.sha256') }}
+          key: masked-ref-v3-${{ hashFiles('scripts/build_masked_reference.py', 'scripts/pharmcat_preprocessor.sha256', 'data/references/pgx_targets.bed') }}
       - name: Build masked reference
         if: steps.ref.outputs.cache-hit != 'true'
-        run: python3 scripts/build_masked_reference.py tools/preprocessor/pharmcat_positions.vcf.bgz data/references/grch38_pgx_masked.fa.bgz
+        run: python3 scripts/build_masked_reference.py tools/preprocessor/pharmcat_positions.vcf.bgz data/references/grch38_pgx_masked.fa.bgz --regions-bed data/references/pgx_targets.bed
       - name: Fetch the NA12878 PGx subset (raw 1000G calls)
         run: pgx fetch 1kgp NA12878
       - name: Cache the CRAM index
@@ -108,15 +116,25 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/na12878.final.cram.crai
-          key: na12878-crai-v1
+          key: na12878-crai-v2
       - name: Fetch the CRAM index
         # The .crai is served through a redirect that htslib does not follow, so fetch it here.
-        # EBI resets a connection now and then, hence --retry-all-errors.
-        if: steps.crai.outputs.cache-hit != 'true'
+        # EBI resets a connection now and then, hence --retry-all-errors. Not gated on cache-hit:
+        # a failed download left a zero-byte file that the cache then stored and every later run
+        # restored, skipping the fetch and failing with "unable to open index file". The file is
+        # fetched when it is missing OR empty, --remove-on-error keeps a failure from leaving one,
+        # and the result is checked before it can be cached.
         run: |
-          curl -fL --retry 5 --retry-all-errors --retry-delay 15 --connect-timeout 30 \
-            -o ${{ runner.temp }}/na12878.final.cram.crai \
-            https://ftp.sra.ebi.ac.uk/vol1/run/ERR323/ERR3239334/NA12878.final.cram.crai
+          set -euo pipefail
+          crai=${{ runner.temp }}/na12878.final.cram.crai
+          if [ ! -s "$crai" ]; then
+            curl -fL --retry 5 --retry-all-errors --retry-delay 15 --connect-timeout 30 \
+              --remove-on-error -o "$crai" \
+              https://ftp.sra.ebi.ac.uk/vol1/run/ERR323/ERR3239334/NA12878.final.cram.crai
+          fi
+          [ -s "$crai" ] || { echo "the CRAM index is empty or missing" >&2; exit 1; }
+          python3 -c "import gzip,sys; gzip.open(sys.argv[1],'rb').read(1)" "$crai" \
+            || { echo "the CRAM index is not a gzip stream; refusing to cache it" >&2; exit 1; }
       - name: Stage 0b end-to-end tests (must run, not skip)
         env:
           PGX_TEST_CRAM: https://ftp.sra.ebi.ac.uk/vol1/run/ERR323/ERR3239334/NA12878.final.cram

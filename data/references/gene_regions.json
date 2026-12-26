@@ -3,8 +3,10 @@
   "ensembl_release": [
     116
   ],
+  "requested_release": null,
   "assembly": "GRCh38",
   "flank_bp": 2000,
+  "covers_defining_positions": true,
   "genes": {
     "CYP2C19": {
       "ensembl_id": "ENSG00000165841",
@@ -12,7 +14,9 @@
       "start": 94762536,
       "end": 94922264,
       "strand": 1,
-      "padded_start": 94760536,
+      "defining_start": 94761900,
+      "defining_end": 94852914,
+      "padded_start": 94759900,
       "padded_end": 94924264
     },
     "CYP2C9": {
@@ -21,6 +25,8 @@
       "start": 94938544,
       "end": 94990149,
       "strand": 1,
+      "defining_start": 94938683,
+      "defining_end": 94989023,
       "padded_start": 94936544,
       "padded_end": 94992149
     },
@@ -30,8 +36,10 @@
       "start": 31090260,
       "end": 31095980,
       "strand": -1,
+      "defining_start": 31096368,
+      "defining_end": 31096368,
       "padded_start": 31088260,
-      "padded_end": 31097980
+      "padded_end": 31098368
     },
     "SLCO1B1": {
       "ensembl_id": "ENSG00000134538",
@@ -39,6 +47,8 @@
       "start": 21127862,
       "end": 21298065,
       "strand": 1,
+      "defining_start": 21141575,
+      "defining_end": 21239158,
       "padded_start": 21125862,
       "padded_end": 21300065
     },
@@ -48,6 +58,8 @@
       "start": 18128311,
       "end": 18155348,
       "strand": -1,
+      "defining_start": 18130687,
+      "defining_end": 18149127,
       "padded_start": 18126311,
       "padded_end": 18157348
     },
@@ -57,8 +69,43 @@
       "start": 48037514,
       "end": 48054196,
       "strand": 1,
+      "defining_start": 48037748,
+      "defining_end": 48045771,
       "padded_start": 48035514,
       "padded_end": 48056196
+    },
+    "CYP2B6": {
+      "ensembl_id": "ENSG00000197408",
+      "chrom": "chr19",
+      "start": 40991131,
+      "end": 41018413,
+      "strand": 1,
+      "defining_start": 40991224,
+      "defining_end": 41016810,
+      "padded_start": 40989131,
+      "padded_end": 41020413
+    },
+    "CYP3A5": {
+      "ensembl_id": "ENSG00000106258",
+      "chrom": "chr7",
+      "start": 99647442,
+      "end": 99680043,
+      "strand": -1,
+      "defining_start": 99652770,
+      "defining_end": 99676198,
+      "padded_start": 99645442,
+      "padded_end": 99682043
+    },
+    "CYP4F2": {
+      "ensembl_id": "ENSG00000186115",
+      "chrom": "chr19",
+      "start": 15877893,
+      "end": 15900528,
+      "strand": -1,
+      "defining_start": 15878779,
+      "defining_end": 15897578,
+      "padded_start": 15875893,
+      "padded_end": 15902528
     }
   }
 }

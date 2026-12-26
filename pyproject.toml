@@ -36,6 +36,7 @@ pythonpath = ["src"]
 markers = [
     "native: needs Java, PharmCAT jar + preprocessor, bcftools and a GRCh38 FASTA (release validation)",
     "getrm: needs an alignment file (PGX_TEST_CRAM) and the network (release validation)",
+    "network: talks to a live external API (Ensembl); the rest of the suite pins its answers",
 ]
 
 [tool.ruff]
