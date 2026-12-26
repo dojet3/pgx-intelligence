@@ -188,3 +188,28 @@ def test_the_new_genes_bring_their_cpic_drugs(run):
     assert {"efavirenz", "tacrolimus"} <= drugs
     # the fluoropyrimidines came with DPYD and go with it
     assert not ({"fluorouracil", "capecitabine", "tegafur"} & drugs)
+
+
+def test_genes_without_a_cpic_phenotype_table_are_not_given_a_phenotype(run):
+    """CYP4F2 and VKORC1 have no phenotype table, so their `phenotype` field holds the diplotype.
+    Presenting that as a phenotype claims a classification CPIC does not publish."""
+    out, targets, results = run
+    f = integrate("HG001", targets, results, {}, None, lookup(KB / "cpic_guidance.json", results), {},
+                  {"genome_build": "GRCh38"})
+    by_gene = {g.gene: g for g in f.genes}
+    assert by_gene["CYP4F2"].genotype_only and by_gene["VKORC1"].genotype_only
+    assert not by_gene["CYP2C19"].genotype_only and not by_gene["CYP2C9"].genotype_only
+
+    html = render_html(f, out / "report_genotype_only.html").read_text()
+    assert "genotype only" in html
+    from pgx.ai_explainer import template_explanation
+    explanation = template_explanation(by_gene["CYP4F2"])["summary"]
+    assert "publishes no phenotype table" in explanation
+    assert "classifies this as: *1/*1" not in explanation
+
+
+def test_the_cpic_guideline_lookup_still_works_for_a_genotype_only_gene(run):
+    """Labelling must not change what CPIC guidance is found: VKORC1 drives warfarin."""
+    _, _, results = run
+    warfarin = [r for r in lookup(KB / "cpic_guidance.json", results).matched if r.drug == "warfarin"]
+    assert warfarin and any("VKORC1" in r.genes for r in warfarin)

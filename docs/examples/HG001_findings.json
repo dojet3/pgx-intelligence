@@ -1,14 +1,14 @@
 {
   "sample": "HG001",
   "storage_id": "HG001",
-  "generated_at": "2026-12-24T15:55:45+00:00",
+  "generated_at": "2026-12-26T19:56:21+00:00",
   "pipeline_version": "0.1.0",
   "research_only": true,
   "provenance": {
     "genome_build": "GRCh38",
     "reference_fasta": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa",
     "input_vcf": "HG001_giab_pgx.vcf.gz",
-    "run_id": "20261224T155458Z-a254dc",
+    "run_id": "20261226T195539Z-eb7ae8",
     "callable_bed": "HG001_GRCh38_v4.2.1_benchmark.bed",
     "pharmcat_knowledge": "v3.4.0 (41f21b7188)",
     "pharmcat_data_version": "2026-07-13-11-40",
@@ -199,6 +199,7 @@
         "MISSING": 0
       },
       "alleles_not_excluded": [],
+      "genotype_only": false,
       "resolving_positions": [],
       "no_call_detail": null,
       "messages": [],
@@ -259,6 +260,7 @@
         "MISSING": 0
       },
       "alleles_not_excluded": [],
+      "genotype_only": false,
       "resolving_positions": [],
       "no_call_detail": null,
       "messages": [],
@@ -319,6 +321,7 @@
         "MISSING": 0
       },
       "alleles_not_excluded": [],
+      "genotype_only": true,
       "resolving_positions": [],
       "no_call_detail": null,
       "messages": [],
@@ -395,6 +398,7 @@
         "MISSING": 1
       },
       "alleles_not_excluded": [],
+      "genotype_only": false,
       "resolving_positions": [
         {
           "position": 21222355,
@@ -461,6 +465,7 @@
         "MISSING": 0
       },
       "alleles_not_excluded": [],
+      "genotype_only": false,
       "resolving_positions": [],
       "no_call_detail": null,
       "messages": [],
@@ -503,6 +508,7 @@
         "MISSING": 0
       },
       "alleles_not_excluded": [],
+      "genotype_only": false,
       "resolving_positions": [],
       "no_call_detail": null,
       "messages": [],
@@ -545,6 +551,7 @@
         "MISSING": 0
       },
       "alleles_not_excluded": [],
+      "genotype_only": false,
       "resolving_positions": [],
       "no_call_detail": null,
       "messages": [],
@@ -605,6 +612,7 @@
         "*10",
         "*8"
       ],
+      "genotype_only": false,
       "resolving_positions": [],
       "no_call_detail": null,
       "messages": [
@@ -649,6 +657,7 @@
         "MISSING": 0
       },
       "alleles_not_excluded": [],
+      "genotype_only": true,
       "resolving_positions": [],
       "no_call_detail": null,
       "messages": [],
@@ -2036,8 +2045,8 @@
     },
     "reference_fasta": "grch38_pgx_masked.fa.bgz",
     "absent_to_ref": false,
-    "seconds": 3.7,
-    "peak_child_rss_mb": 818.3,
+    "seconds": 3.2,
+    "peak_child_rss_mb": 768.9,
     "genes": [
       {
         "gene": "CYP2C19",
@@ -2307,7 +2316,7 @@
       "source": "template"
     },
     "VKORC1": {
-      "summary": "The sample's VKORC1 diplotype is rs9923231 reference (C)/rs9923231 variant (T) (rs9923231 reference (C) = function not assigned, rs9923231 variant (T) = function not assigned). CPIC classifies this as: rs9923231 C/T.",
+      "summary": "The sample's VKORC1 diplotype is rs9923231 reference (C)/rs9923231 variant (T) (rs9923231 reference (C) = function not assigned, rs9923231 variant (T) = function not assigned). CPIC publishes no phenotype table for VKORC1, so the result is the diplotype itself; any guideline below is keyed on the genotype.",
       "uncertainty": "All defining positions were called; no phase ambiguity affects the result.",
       "source": "template"
     },
@@ -2337,7 +2346,7 @@
       "source": "template"
     },
     "CYP4F2": {
-      "summary": "The sample's CYP4F2 diplotype is *1/*1 (*1 = function not assigned). CPIC classifies this as: *1/*1.",
+      "summary": "The sample's CYP4F2 diplotype is *1/*1 (*1 = function not assigned). CPIC publishes no phenotype table for CYP4F2, so the result is the diplotype itself; any guideline below is keyed on the genotype.",
       "uncertainty": "All defining positions were called; no phase ambiguity affects the result.",
       "source": "template"
     }

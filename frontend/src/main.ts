@@ -15,6 +15,7 @@ interface GeneFinding {
   gene: string; status: string; diplotypes: string[]; phenotype: string | null; activity_score: string | null;
   allele_functions: Record<string, string | null>; alternatives: string[]; evidence_variants: EvidenceVariant[];
   positions_total: number; position_sources: Record<string, number>; alleles_not_excluded: string[];
+  genotype_only?: boolean;
   resolving_positions?: ResolvingPosition[]; no_call_detail?: NoCallDetail | null;
   messages: string[]; pharmcat_diplotypes: string[] | null; concordant_with_pharmcat: boolean | null;
   phenotype_concordant_with_pharmcat: boolean | null; diplotype_resolution: string; phenotype_resolution: string;
@@ -166,8 +167,10 @@ function geneRow(g: GeneFinding, f: Findings): string {
     <td>${esc((v.hgvsp ?? "-").split(":").pop())}</td><td>${v.gnomad_af?.toFixed(3) ?? "-"}</td></tr>`).join("");
   return `<tr class="clickable" data-gene="${g.gene}">
       <td><b>${g.gene}</b></td><td>${esc(g.diplotypes.map(short).join(" or ") || "-")}</td>
-      <td>${esc(g.phenotype ?? "-")}${g.activity_score ? ` <span class="muted">(AS ${g.activity_score})</span>` : ""}</td>
-      <td><span class="pill ${g.status}">${g.status}</span><br><span class="muted">diplotype ${esc(g.diplotype_resolution.toLowerCase())} · phenotype ${esc(g.phenotype_resolution.toLowerCase())}</span></td><td>${pc}</td><td>${called}/${g.positions_total}</td></tr>
+      <td>${g.genotype_only
+        ? `<span class="muted" title="CPIC publishes no phenotype table for this gene; the result is the diplotype">genotype only</span>`
+        : esc(g.phenotype ?? "-")}${g.activity_score ? ` <span class="muted">(AS ${g.activity_score})</span>` : ""}</td>
+      <td><span class="pill ${g.status}">${g.status}</span><br><span class="muted">diplotype ${esc(g.diplotype_resolution.toLowerCase())}${g.genotype_only ? "" : ` · phenotype ${esc(g.phenotype_resolution.toLowerCase())}`}</span></td><td>${pc}</td><td>${called}/${g.positions_total}</td></tr>
     <tr class="detail hidden" id="detail-${g.gene}"><td colspan="6">
       ${ex ? `<div class="explain">${esc(ex.summary)}<br><span class="muted">${esc(ex.uncertainty)} · source: ${esc(ex.source)}</span></div>` : ""}
       ${g.messages.map(m => `<div class="muted">• ${esc(m)}</div>`).join("")}

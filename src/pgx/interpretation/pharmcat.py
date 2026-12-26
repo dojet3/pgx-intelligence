@@ -105,18 +105,41 @@ def run_pharmcat(targets_vcf: Path, out_dir: Path, genes: list[str],
 
 
 def parse_report(report_json: Path, genes: list[str], html: Path | None = None) -> PharmcatResult:
+    """Read a PharmCAT report, rejecting anything that is not the shape a comparison needs.
+
+    A report that omits a requested gene, or carries no diplotype structure for it, is a technical
+    failure: returning an empty-but-successful result would let a comparison record "PharmCAT made
+    no call" when PharmCAT was never asked, or never answered.
+    """
     data = json.loads(report_json.read_text())
+    if not isinstance(data, dict) or not isinstance(data.get("genes"), dict):
+        raise PharmcatError(f"{report_json.name} has no 'genes' object")
+    absent = [g for g in genes if g not in data["genes"]]
+    if absent:
+        raise PharmcatError(f"{report_json.name} lacks requested gene(s): {', '.join(absent)}")
     res = PharmcatResult(available=True, version=data.get("pharmcatVersion"),
                          html_report=str(html) if html and html.exists() else None)
-    for gene, g in (data.get("genes") or {}).items():
+    for gene, g in data["genes"].items():
         if gene not in genes:
             continue
+        if not isinstance(g, dict):
+            raise PharmcatError(f"{gene}: the report holds a {type(g).__name__}, not an object")
         call = PharmcatCall(gene=gene)
         # PharmCAT reports some genes' matcher output as component haplotypes rather than as a
         # diplotype - DPYD, whose CPIC model scores the two lowest-activity variants - and then
         # builds the diplotype CPIC keys on in `recommendationDiplotypes`. That is the value
         # comparable with ours, and for every other gene the two lists are identical, so it is
         # preferred when present rather than special-cased by gene name.
+        # Validate BOTH fields whenever they are present, not only the one used: a malformed
+        # sourceDiplotypes beside a valid recommendationDiplotypes still means the report is not
+        # what it claims to be, and discarding it silently hides that.
+        for field in ("recommendationDiplotypes", "sourceDiplotypes"):
+            if field in g and not isinstance(g[field], list):
+                raise PharmcatError(f"{gene}: {field} is {type(g[field]).__name__}, not a list")
+            for entry in g.get(field) or []:
+                if not isinstance(entry, dict) or not entry.get("label"):
+                    raise PharmcatError(f"{gene}: an entry in {field} has no label; a malformed "
+                                        "report is not a biological no-call")
         # An absent field and an explicitly empty one are different: a report that carries
         # `recommendationDiplotypes: []` is saying there is no recommendation-level call, and
         # falling back to the matcher's component variants would answer a different question.
@@ -127,14 +150,8 @@ def parse_report(report_json: Path, genes: list[str], html: Path | None = None) 
         else:
             raise PharmcatError(f"{gene}: the report carries neither recommendationDiplotypes nor "
                                 "sourceDiplotypes; a missing structure is not a biological no-call")
-        if not isinstance(entries, list):
-            raise PharmcatError(f"{gene}: {call.diplotype_field} is {type(entries).__name__}, not a list")
-        call.source_diplotypes = [str(d["label"]) for d in g.get("sourceDiplotypes") or []
-                                  if isinstance(d, dict) and d.get("label")]
+        call.source_diplotypes = [str(d["label"]) for d in g.get("sourceDiplotypes") or []]
         for d in entries:
-            if not isinstance(d, dict) or not d.get("label"):
-                raise PharmcatError(f"{gene}: an entry in {call.diplotype_field} has no label; "
-                                    "a malformed report is not a biological no-call")
             label = str(d["label"])
             call.diplotypes.append(label)
             call.phenotypes.extend(d.get("phenotypes") or [])

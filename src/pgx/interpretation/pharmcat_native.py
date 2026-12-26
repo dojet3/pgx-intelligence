@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import math
 import re
 import resource
 import shutil
@@ -36,7 +37,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from .pharmcat import ROOT, PharmcatResult, find_jar, parse_report, run_pharmcat
+from .pharmcat import ROOT, PharmcatError, PharmcatResult, find_jar, parse_report, run_pharmcat
 
 MAX_LISTED = 20                         # native candidate diplotypes listed per gene (all are counted)
 MIN_HTSLIB_TOOLS = (1, 18)              # PharmCAT 3.4.0 preprocessor minimum for bcftools and bgzip
@@ -277,9 +278,17 @@ def validate_report_structure(report_json: Path, genes: list[str]) -> None:
     absent = [g for g in genes if g not in data["genes"]]
     if absent:
         raise NativeError("malformed_output", f"{report_json.name} lacks requested gene(s): {', '.join(absent)}")
-    bad = [g for g in genes if not isinstance(data["genes"][g], dict)
-           or not isinstance(data["genes"][g].get("recommendationDiplotypes",
-                                                  data["genes"][g].get("sourceDiplotypes", [])), list)]
+    bad = []
+    for g in genes:
+        entry = data["genes"][g]
+        if not isinstance(entry, dict):
+            bad.append(g)
+            continue
+        present = [f for f in ("recommendationDiplotypes", "sourceDiplotypes") if f in entry]
+        # no default here: a gene with neither field used to pass on an empty-list default, which
+        # is how a missing structure reached the comparison as a biological no-call
+        if not present or any(not isinstance(entry[f], list) for f in present):
+            bad.append(g)
     if bad:
         raise NativeError("malformed_output", f"unexpected structure for gene(s): {', '.join(bad)}")
 
@@ -290,6 +299,10 @@ def load_native_report(out_dir: Path, genes: list[str]) -> PharmcatResult:
     validate_report_structure(path, genes)
     try:
         return parse_report(path, genes)
+    except PharmcatError as e:
+        # the report exists and parses but is not the shape a comparison needs: a technical
+        # failure, classified as such so the optional stage is skipped rather than compared
+        raise NativeError("malformed_output", str(e)) from e
     except (json.JSONDecodeError, UnicodeDecodeError, AttributeError, TypeError) as e:
         raise NativeError("malformed_output", f"native.report.json is malformed ({type(e).__name__})") from e
 
@@ -328,19 +341,25 @@ def compare(findings, native: PharmcatResult, missing: dict[str, int],
             "NOT_COMPARABLE" if not (native_ph and ours_ph)
             else "AGREE" if set(native_ph) == ours_ph
             else "OVERLAP" if set(native_ph) & ours_ph else "DISAGREE")
-        native_as = sorted({a for d in (call.per_diplotype.values() if call and theirs else [])
-                            if (a := d.get("activity_score"))})
-        scores = getattr(g, "activity_scores", None) or []
-        one = getattr(g, "activity_score", None)
-        ours_as = {a for a in (scores or ([one] if one else [])) if a and _looks_like_score(a)}
+        raw_native = [d.get("activity_score") for d in
+                      (call.per_diplotype.values() if call and theirs else [])]
+        native_as = sorted({str(a) for a in raw_native if a not in (None, "")})
+        raw_ours = (getattr(g, "activity_scores", None)
+                    or ([one] if (one := getattr(g, "activity_score", None)) else []))
+        native_scores = {v for a in raw_native if (v := _score(a)) is not None}
+        our_scores = {v for a in raw_ours if (v := _score(a)) is not None}
+        # a side carrying both known and unknown scores has not fully agreed with anything
+        native_unknown = any(_score(a) is None for a in raw_native)
+        ours_unknown = any(_score(a) is None for a in raw_ours)
         as_agreement: PhenotypeAgreement = (
-            "NOT_COMPARABLE" if not (native_as and ours_as)
-            else "AGREE" if set(native_as) == ours_as
-            else "OVERLAP" if set(native_as) & ours_as else "DISAGREE")
+            "NOT_COMPARABLE" if not (native_scores and our_scores)
+            else "AGREE" if (native_scores == our_scores
+                             and not (native_unknown or ours_unknown))
+            else "OVERLAP" if native_scores & our_scores else "DISAGREE")
         source = list(call.source_diplotypes) if call else []
         item = NativeGeneComparison(
             gene=g.gene, ours=ours, native=theirs[:MAX_LISTED], native_count=len(theirs),
-            ours_activity_score=" | ".join(sorted(ours_as)) or None,
+            ours_activity_score=" | ".join(_tidy(s) for s in sorted(our_scores)) or None,
             native_activity_scores=native_as, activity_score_agreement=as_agreement,
             native_source_diplotypes=(source[:MAX_LISTED] if source != theirs else []),
             diplotype_verdict=verdict, ours_phenotype=g.phenotype,
@@ -356,13 +375,25 @@ def compare(findings, native: PharmcatResult, missing: dict[str, int],
     return cc
 
 
-def _looks_like_score(key: str) -> bool:
-    """CPIC activity scores are numbers ("2.0", "1.5"); phenotype keys are words."""
+def _tidy(score: float) -> str:
+    """2.0 -> "2.0", 1.5 -> "1.5": CPIC writes one decimal."""
+    return f"{score:.1f}"
+
+
+def _score(value: object) -> float | None:
+    """A CPIC activity score as a number, or None when there is no usable score.
+
+    Both sides are normalised through this, so "1", "1.0" and 1 compare equal and 0 survives as a
+    real score. PharmCAT writes "n/a" where a candidate has no score, and a phenotype key is a word
+    rather than a number; neither is a score that can disagree with ours, so both become None.
+    """
+    if value is None or isinstance(value, bool):
+        return None
     try:
-        float(key)
-    except ValueError:
-        return False
-    return True
+        score = float(value)                       # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return None
+    return score if math.isfinite(score) else None
 
 
 def _possible_factors(item: NativeGeneComparison, g, absent_to_ref: bool = False,

@@ -258,8 +258,16 @@ def test_report_structure_is_checked_before_no_calls_are_trusted(tmp_path):
     k, msg = kind({"genes": {"TPMT": {"sourceDiplotypes": []}}})          # requested gene absent
     assert k == "malformed_output" and "NUDT15" in msg
     assert kind({"genes": {"TPMT": {"sourceDiplotypes": {}}, "NUDT15": {}}})[0] == "malformed_output"
-    rep.write_text(json.dumps({"genes": {"TPMT": {"sourceDiplotypes": []}, "NUDT15": {}}}))
-    validate_report_structure(rep, ["TPMT", "NUDT15"])                     # empty = genuine no-call
+
+    # A gene with NO diplotype field is a malformed report, not a no-call. This assertion used to
+    # expect the opposite, on an empty-list default that let a missing structure through.
+    k, msg = kind({"genes": {"TPMT": {"sourceDiplotypes": []}, "NUDT15": {}}})
+    assert k == "malformed_output" and "NUDT15" in msg
+
+    # An explicitly empty list is the genuine no-call.
+    rep.write_text(json.dumps({"genes": {"TPMT": {"sourceDiplotypes": []},
+                                         "NUDT15": {"recommendationDiplotypes": []}}}))
+    validate_report_structure(rep, ["TPMT", "NUDT15"])
 
 
 def test_activity_scores_are_compared_separately_from_phenotypes():
@@ -281,6 +289,53 @@ def test_a_gene_without_activity_scores_is_not_comparable_on_them():
                                      per_diplotype={"C/T": {"phenotype": "C/T"}})
     item = compare(findings([gene("VKORC1", ["C/T"], "C/T")]), n, {}).genes[0]
     assert item.activity_score_agreement == "NOT_COMPARABLE" and item.ours_activity_score is None
+
+
+def _as_agreement(ours_scores, native_scores):
+    ours = gene("CYP2C9", ["*1/*2"], "Intermediate Metabolizer")
+    ours.activity_scores = ours_scores
+    n = PharmcatResult(available=True, version="3.4.0")
+    n.calls["CYP2C9"] = PharmcatCall(gene="CYP2C9", diplotypes=["*1/*2"], per_diplotype={
+        f"d{i}": {"phenotype": "Intermediate Metabolizer", "activity_score": a}
+        for i, a in enumerate(native_scores)})
+    return compare(findings([ours]), n, {}).genes[0]
+
+
+def test_an_unavailable_native_score_is_not_a_disagreement():
+    """PharmCAT writes "n/a" where a candidate has no score, and HG001's own CYP2C9 output carries
+    one. Filtering only our side made that a DISAGREE."""
+    assert _as_agreement(["1.5"], ["n/a"]).activity_score_agreement == "NOT_COMPARABLE"
+    assert _as_agreement(["1.5"], [None]).activity_score_agreement == "NOT_COMPARABLE"
+    assert _as_agreement(["1.5"], [""]).activity_score_agreement == "NOT_COMPARABLE"
+    assert _as_agreement(["1.5"], ["Normal Metabolizer"]).activity_score_agreement == "NOT_COMPARABLE"
+
+
+def test_equivalent_score_representations_agree():
+    for ours, theirs in ((["1"], ["1.0"]), (["1.0"], [1]), (["2.00"], ["2.0"]), ([1.5], ["1.5"])):
+        assert _as_agreement(ours, theirs).activity_score_agreement == "AGREE", (ours, theirs)
+
+
+def test_a_zero_score_is_a_real_score():
+    """DPYD aside, 0 is a legitimate CPIC activity score and must not read as "no score"."""
+    item = _as_agreement(["0"], [0])
+    assert item.activity_score_agreement == "AGREE" and item.ours_activity_score == "0.0"
+    assert _as_agreement(["0"], ["2.0"]).activity_score_agreement == "DISAGREE"
+
+
+def test_uncertainty_survives_when_known_and_unknown_scores_coexist():
+    """A side carrying an unknown alongside a known score has not fully agreed with anything."""
+    assert _as_agreement(["1.5"], ["1.5", "n/a"]).activity_score_agreement == "OVERLAP"
+    assert _as_agreement(["1.5", "n/a"], ["1.5"]).activity_score_agreement == "OVERLAP"
+    assert _as_agreement(["1.5"], ["1.0", "1.5"]).activity_score_agreement == "OVERLAP"
+
+
+def test_disjoint_known_scores_disagree():
+    assert _as_agreement(["1.5"], ["1.0"]).activity_score_agreement == "DISAGREE"
+
+
+def test_activity_score_agreement_is_independent_of_the_phenotype_band():
+    item = _as_agreement(["1.5"], ["1.0"])
+    assert item.phenotype_agreement == "AGREE" and item.activity_score_agreement == "DISAGREE"
 
 
 def test_a_phenotype_key_is_not_mistaken_for_an_activity_score():

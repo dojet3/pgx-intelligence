@@ -42,7 +42,7 @@
 <body>
 <header>
   <h1>PGx Intelligence - pharmacogenomic research report</h1>
-  <p>Sample <b>HG002</b> &middot; GRCh38 &middot; generated 2026-12-24T15:56:23+00:00 &middot; pipeline v0.1.0</p>
+  <p>Sample <b>HG002</b> &middot; GRCh38 &middot; generated 2026-12-26T19:57:12+00:00 &middot; pipeline v0.1.0</p>
 </header>
 <main>
   <div class="banner">RESEARCH USE ONLY - this report is not clinically validated and must not be used to make treatment decisions.</div>
@@ -83,8 +83,8 @@
     <tr>
       <td><b>VKORC1</b></td>
       <td>rs9923231 T/T</td>
-      <td>rs9923231 T/T</td>
-      <td><span class="pill CALLED">CALLED</span><br><span class="small muted">diplotype unique · phenotype unique</span></td>
+      <td><span class="muted" title="CPIC publishes no phenotype table for this gene; the result is the diplotype">genotype only</span></td>
+      <td><span class="pill CALLED">CALLED</span><br><span class="small muted">diplotype unique</span></td>
       <td><span class="pill yes">agrees</span> <span class="small muted">rs9923231 T/T</span></td>
       
       <td class="small">1 / 1</td>
@@ -143,8 +143,8 @@
     <tr>
       <td><b>CYP4F2</b></td>
       <td>*4/*5</td>
-      <td>*4/*5</td>
-      <td><span class="pill CALLED">CALLED</span><br><span class="small muted">diplotype unique · phenotype unique</span></td>
+      <td><span class="muted" title="CPIC publishes no phenotype table for this gene; the result is the diplotype">genotype only</span></td>
+      <td><span class="pill CALLED">CALLED</span><br><span class="small muted">diplotype unique</span></td>
       <td><span class="pill yes">agrees</span> <span class="small muted">*4/*5</span></td>
       
       <td class="small">20 / 20</td>
@@ -214,7 +214,7 @@
   <div class="card">
     <h3>VKORC1 <span class="pill CALLED">CALLED</span></h3>
     
-    <div class="explain"><div>The sample&#39;s VKORC1 diplotype is rs9923231 variant (T)/rs9923231 variant (T) (rs9923231 variant (T) = function not assigned). CPIC classifies this as: rs9923231 T/T.</div><div class="small muted">All defining positions were called; no phase ambiguity affects the result.</div><div class="small muted">Explanation source: template</div></div>
+    <div class="explain"><div>The sample&#39;s VKORC1 diplotype is rs9923231 variant (T)/rs9923231 variant (T) (rs9923231 variant (T) = function not assigned). CPIC publishes no phenotype table for VKORC1, so the result is the diplotype itself; any guideline below is keyed on the genotype.</div><div class="small muted">All defining positions were called; no phase ambiguity affects the result.</div><div class="small muted">Explanation source: template</div></div>
     <div class="grid2">
       <div class="small">
         <b>Allele functions:</b> <code>rs9923231 variant (T)</code> n/a<br>
@@ -373,7 +373,7 @@
   <div class="card">
     <h3>CYP4F2 <span class="pill CALLED">CALLED</span></h3>
     
-    <div class="explain"><div>The sample&#39;s CYP4F2 diplotype is *4/*5 (*4 = function not assigned, *5 = function not assigned). CPIC classifies this as: *4/*5.</div><div class="small muted">All defining positions were called; no phase ambiguity affects the result.</div><div class="small muted">Explanation source: template</div></div>
+    <div class="explain"><div>The sample&#39;s CYP4F2 diplotype is *4/*5 (*4 = function not assigned, *5 = function not assigned). CPIC publishes no phenotype table for CYP4F2, so the result is the diplotype itself; any guideline below is keyed on the genotype.</div><div class="small muted">All defining positions were called; no phase ambiguity affects the result.</div><div class="small muted">Explanation source: template</div></div>
     <div class="grid2">
       <div class="small">
         <b>Allele functions:</b> <code>*4</code> n/a, <code>*5</code> n/a<br>
@@ -712,7 +712,7 @@
   <ul><li>Research use only. Not clinically validated; must not be used for treatment decisions.</li><li>CYP2D6 is not analysed: its structural variants, copy-number changes and CYP2D7 hybrids cannot be called from a SNV/indel VCF.</li><li>Only star alleles in the PharmVar/CPIC definitions (via PharmCAT) can be identified; novel alleles appear as no-call or ambiguous.</li><li>Guidance that also depends on genes outside this panel (e.g. CYP2D6, CYP4F2, HLA-B, ABCG2, CYP2B6) is evaluated with those genes as &#39;No Result&#39;, as CPIC specifies.</li><li>Input is a variant-only VCF: reference genotypes at absent positions were inferred only where a callable-region BED was supplied.</li><li>Genotypes are unphased: when several heterozygous variants occur in a gene, the reported diplotype is the highest-scoring phasing.</li></ul>
 
   <h2>Provenance</h2>
-  <table><tr><th style="width:240px">genome_build</th><td class="small"><code>GRCh38</code></td></tr><tr><th style="width:240px">reference_fasta</th><td class="small"><code>https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa</code></td></tr><tr><th style="width:240px">input_vcf</th><td class="small"><code>HG002_giab_pgx.vcf.gz</code></td></tr><tr><th style="width:240px">run_id</th><td class="small"><code>20261224T155550Z-e78488</code></td></tr><tr><th style="width:240px">callable_bed</th><td class="small"><code>HG002_GRCh38_v4.2.1_benchmark.bed</code></td></tr><tr><th style="width:240px">pharmcat_knowledge</th><td class="small"><code>v3.4.0 (41f21b7188)</code></td></tr><tr><th style="width:240px">pharmcat_data_version</th><td class="small"><code>2026-07-13-11-40</code></td></tr><tr><th style="width:240px">pharmcat_jar</th><td class="small"><code>3.4.0</code></td></tr><tr><th style="width:240px">ensembl_release</th><td class="small"><code>[116]</code></td></tr><tr><th style="width:240px">bcftools</th><td class="small"><code>1.24 (pysam)+htslib-1.24</code></td></tr><tr><th style="width:240px">qc_config</th><td class="small"><code>{&#39;profile&#39;: &#39;truth_set&#39;, &#39;require_pass_filter&#39;: True, &#39;min_qual&#39;: 30.0, &#39;min_depth&#39;: 10, &#39;min_genotype_quality&#39;: 20, &#39;ab_min&#39;: 0.25, &#39;ab_max&#39;: 0.75, &#39;required_metrics&#39;: [], &#39;require_qual&#39;: False, &#39;missing_filter_is_unknown&#39;: False}</code></td></tr></table>
+  <table><tr><th style="width:240px">genome_build</th><td class="small"><code>GRCh38</code></td></tr><tr><th style="width:240px">reference_fasta</th><td class="small"><code>https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa</code></td></tr><tr><th style="width:240px">input_vcf</th><td class="small"><code>HG002_giab_pgx.vcf.gz</code></td></tr><tr><th style="width:240px">run_id</th><td class="small"><code>20261226T195624Z-7826fe</code></td></tr><tr><th style="width:240px">callable_bed</th><td class="small"><code>HG002_GRCh38_v4.2.1_benchmark.bed</code></td></tr><tr><th style="width:240px">pharmcat_knowledge</th><td class="small"><code>v3.4.0 (41f21b7188)</code></td></tr><tr><th style="width:240px">pharmcat_data_version</th><td class="small"><code>2026-07-13-11-40</code></td></tr><tr><th style="width:240px">pharmcat_jar</th><td class="small"><code>3.4.0</code></td></tr><tr><th style="width:240px">ensembl_release</th><td class="small"><code>[116]</code></td></tr><tr><th style="width:240px">bcftools</th><td class="small"><code>1.24 (pysam)+htslib-1.24</code></td></tr><tr><th style="width:240px">qc_config</th><td class="small"><code>{&#39;profile&#39;: &#39;truth_set&#39;, &#39;require_pass_filter&#39;: True, &#39;min_qual&#39;: 30.0, &#39;min_depth&#39;: 10, &#39;min_genotype_quality&#39;: 20, &#39;ab_min&#39;: 0.25, &#39;ab_max&#39;: 0.75, &#39;required_metrics&#39;: [], &#39;require_qual&#39;: False, &#39;missing_filter_is_unknown&#39;: False}</code></td></tr></table>
   <footer>Generated by PGx Intelligence. Allele definitions, phenotypes and guideline text: PharmCAT / ClinPGx (PharmGKB, CPIC, PharmVar). Annotation: Ensembl VEP.</footer>
 </main>
 </body>
