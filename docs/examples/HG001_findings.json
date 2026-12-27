@@ -1,14 +1,14 @@
 {
   "sample": "HG001",
   "storage_id": "HG001",
-  "generated_at": "2026-12-26T19:56:21+00:00",
+  "generated_at": "2026-12-27T12:48:21+00:00",
   "pipeline_version": "0.1.0",
   "research_only": true,
   "provenance": {
     "genome_build": "GRCh38",
     "reference_fasta": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa",
     "input_vcf": "HG001_giab_pgx.vcf.gz",
-    "run_id": "20261226T195539Z-eb7ae8",
+    "run_id": "20261227T124721Z-f69093",
     "callable_bed": "HG001_GRCh38_v4.2.1_benchmark.bed",
     "pharmcat_knowledge": "v3.4.0 (41f21b7188)",
     "pharmcat_data_version": "2026-07-13-11-40",
@@ -2045,8 +2045,8 @@
     },
     "reference_fasta": "grch38_pgx_masked.fa.bgz",
     "absent_to_ref": false,
-    "seconds": 3.2,
-    "peak_child_rss_mb": 768.9,
+    "seconds": 3.5,
+    "peak_child_rss_mb": 766.2,
     "genes": [
       {
         "gene": "CYP2C19",

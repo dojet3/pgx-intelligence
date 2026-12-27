@@ -37,7 +37,7 @@ from .annotation import Cache, EnsemblVEP, collect_variants
 from .evidence import Findings, integrate
 from .ingestion import validate_vcf
 from .interpretation.matcher import GeneDefinition, match_gene
-from .interpretation.pharmcat import run_pharmcat
+from .interpretation.pharmcat import PharmcatError, PharmcatResult, run_pharmcat
 from .interpretation.pharmcat_native import crosscheck
 from .interpretation.recommendations import lookup
 from .models import Status
@@ -206,7 +206,14 @@ def run(opts: RunOptions, progress=None) -> tuple[Manifest, Findings | None]:
     (out / "06_diplotypes.json").write_text(json.dumps(
         {g: r.model_dump() for g, r in results.items()}, indent=1))
     guidance = lookup(opts.knowledge_dir / "cpic_guidance.json", results)
-    pc = run_pharmcat(out / "pgx_targets.vcf.gz", out / "pharmcat", genes) if opts.pharmcat else None
+    pc = None
+    if opts.pharmcat:
+        try:
+            pc = run_pharmcat(out / "pgx_targets.vcf.gz", out / "pharmcat", genes)
+        except (PharmcatError, FileNotFoundError) as e:
+            # the cross-check is optional: a report this pipeline cannot read is recorded as a
+            # failed comparison, not allowed to discard results that are already correct
+            pc = PharmcatResult(available=True, error=f"report unusable: {e}")
     stage("6_interpretation", "PASS", t0, [out / "06_diplotypes.json", out / "pharmcat"],
           " ".join(f"{g}={'/'.join(d.name for d in r.diplotypes) or r.status}" for g, r in results.items())
           + (f" | pharmcat: {pc.error or 'ok'}" if pc else " | pharmcat skipped"))

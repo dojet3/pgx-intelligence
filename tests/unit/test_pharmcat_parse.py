@@ -1,5 +1,6 @@
 """Which PharmCAT field is comparable with our diplotype call."""
 import json
+from pathlib import Path
 
 import pytest
 
@@ -132,3 +133,39 @@ def test_a_malformed_report_becomes_a_technical_failure_on_the_native_path(tmp_p
     with pytest.raises(NativeError) as e:
         load_native_report(tmp_path, ["CYP2C9"])
     assert e.value.kind == "malformed_output" and "CYP2C9" in str(e.value)
+
+
+def test_a_numeric_zero_activity_score_survives_parsing_and_comparison(tmp_path):
+    """0 is a real CPIC activity score and a falsy value. The parser dropped it before the
+    comparison's normaliser could see it, so a true agreement read as NOT_COMPARABLE."""
+    import sys
+
+    from pgx.interpretation.pharmcat import PharmcatResult
+
+    path = tmp_path / "report.json"
+    path.write_text(json.dumps({"pharmcatVersion": "3.4.0", "genes": {"CYP2C9": {
+        "callSource": "MATCHER",
+        "recommendationDiplotypes": [{"label": "*2/*3", "phenotypes": ["Poor Metabolizer"],
+                                      "activityScore": 0}]}}}))
+    call = parse_report(path, ["CYP2C9"]).calls["CYP2C9"]
+    assert call.activity_scores == ["0"]
+    assert call.per_diplotype["*2/*3"]["activity_score"] == "0"
+
+    sys.path.insert(0, str(Path(__file__).parent))
+    from test_native_crosscheck import compare, findings, gene
+    ours = gene("CYP2C9", ["*2/*3"], "Poor Metabolizer")
+    ours.activity_scores = ["0.0"]
+    native = PharmcatResult(available=True, version="3.4.0", calls={"CYP2C9": call})
+    item = compare(findings([ours]), native, {}).genes[0]
+    assert item.activity_score_agreement == "AGREE"
+    assert item.ours_activity_score == "0.0" and item.native_activity_scores == ["0"]
+
+
+def test_a_missing_activity_score_is_still_absent(tmp_path):
+    """Testing for presence must not turn an absent score into a present one."""
+    path = tmp_path / "report.json"
+    path.write_text(json.dumps({"pharmcatVersion": "3.4.0", "genes": {"TPMT": {
+        "callSource": "MATCHER",
+        "recommendationDiplotypes": [{"label": "*1/*1", "phenotypes": ["Normal Metabolizer"]}]}}}))
+    call = parse_report(path, ["TPMT"]).calls["TPMT"]
+    assert call.activity_scores == [] and call.per_diplotype["*1/*1"]["activity_score"] is None

@@ -244,8 +244,18 @@ def run_native(input_vcf: Path, out_dir: Path, reference: Path, genes: list[str]
     if not vcfs:
         raise NativeError("missing_output", "PharmCAT preprocessor produced no preprocessed VCF")
     missing = _missing_by_gene(next(iter(sorted(out_dir.glob("native*.missing_pgx_var.vcf*"))), Path("-")))
+    report = out_dir / "native.report.json"
     try:
         pc = run_pharmcat(vcfs[0], out_dir, genes, basename="native", timeout=timeout)
+    except PharmcatError as e:
+        # the report parsed but is not the shape a comparison needs; run_pharmcat reads it, so this
+        # is where it surfaces, not only in load_native_report
+        raise NativeError("malformed_output", str(e)) from e
+    except FileNotFoundError as e:
+        # distinguish "PharmCAT wrote no report" from "PharmCAT would not start"; both are OSError
+        if e.filename and Path(e.filename).resolve() == report.resolve():
+            raise NativeError("missing_output", f"PharmCAT produced no {report.name}") from e
+        raise NativeError("startup", f"could not start PharmCAT: {e}") from e
     except OSError as e:
         raise NativeError("startup", f"could not start PharmCAT: {e}") from e
     except json.JSONDecodeError as e:
@@ -255,10 +265,10 @@ def run_native(input_vcf: Path, out_dir: Path, reference: Path, genes: list[str]
                           f"PharmCAT report has an unexpected structure ({type(e).__name__})") from e
     if pc.error:
         kind: ErrorKind = "timeout" if "timed out" in pc.error else "tool_error"
-        if not (out_dir / "native.report.json").exists() and kind == "tool_error":
+        if not report.exists() and kind == "tool_error":
             kind = "missing_output"
         raise NativeError(kind, pc.error)
-    validate_report_structure(out_dir / "native.report.json", genes)
+    validate_report_structure(report, genes)
     return pc, missing
 
 

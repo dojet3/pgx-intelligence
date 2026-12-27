@@ -155,12 +155,14 @@ def parse_report(report_json: Path, genes: list[str], html: Path | None = None) 
             label = str(d["label"])
             call.diplotypes.append(label)
             call.phenotypes.extend(d.get("phenotypes") or [])
-            if d.get("activityScore"):
+            # `0` is a real CPIC activity score and a falsy value, so test for presence
+            if d.get("activityScore") is not None:
                 call.activity_scores.append(str(d["activityScore"]))
             phen = [p for p in d.get("phenotypes") or [] if p != "n/a"]     # 'n/a' = no CPIC phenotype
             call.per_diplotype[label] = {
                 "phenotype": phen[0] if len(phen) == 1 else (" | ".join(phen) or None),
-                "activity_score": str(d["activityScore"]) if d.get("activityScore") else None}
+                "activity_score": (str(d["activityScore"])
+                                   if d.get("activityScore") is not None else None)}
         call.messages = [m.get("message", "") for m in g.get("messages") or []]
         call.uncallable = (g.get("callSource") != "MATCHER" or not call.diplotypes
                            or all("Unknown" in (x or "") for x in call.diplotypes))
