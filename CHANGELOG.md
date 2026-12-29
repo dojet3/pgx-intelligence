@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased (v0.2.0 in progress)
+## v0.2.0 — 2026-12-29
+
+**Validated against an external reference for the first time**
+- `scripts/run_getrm.py` compares calls against the CDC GeT-RM consensus genotypes: fetch the sample's variants, derive its callable regions from its own 30x CRAM, analyse, compare. Five samples, recorded in `docs/validation/getrm-v0.2.0.{json,md}` with input checksums and tool versions, and an opt-in `getrm` job in the release workflow that also re-checks the vendored table against the publisher's copy.
+- CYP2C19, CYP2C9, TPMT and CYP3A5 agreed on all five; NUDT15 on all three the table covers; CYP2B6 on three, with one left ambiguous and one where the consensus is itself qualified. VKORC1 is in the panel and not in the table.
+- The eight differences are each explained in `docs/VALIDATION.md`, and none is a contradiction about a variant: three are refinements where we resolve a position the consensus assay did not test, three are this pipeline declining to separate candidate alleles, and two use allele names (`*1B`, `*17`) that the current definitions do not carry. Where both sides have a phenotype it is the same in every case. No nomenclature is translated anywhere in the comparison, so SLCO1B1 and CYP4F2 name-level agreement is reported as not measurable without a curated mapping between nomenclature versions.
+- Verdicts are reported per gene and **never summed into an accuracy figure**: `AGREE`, `AMBIGUOUS`, `DISAGREE`, `ABSTAIN`, plus `UNCERTAIN_TRUTH` where GeT-RM qualifies its own consensus and `NO_TRUTH` where the table has no value. A sample whose run fails contributes no verdicts rather than a column of `ABSTAIN`.
 
 **Three more pharmacogenes**
 - CYP2B6, CYP3A5 and CYP4F2, vendored from the same pinned PharmCAT v3.4.0 commit. Nine genes, 29 CPIC guidelines, and efavirenz and tacrolimus added to the guidance. VKORC1 and CYP4F2 have no CPIC phenotype table, so their results are labelled genotype-only.

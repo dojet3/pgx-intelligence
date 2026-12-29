@@ -10,6 +10,14 @@ on:
         description: "Also run scripts/run_validation.py on all public genomes (~10 min)"
         type: boolean
         default: false
+      getrm:
+        description: "Also validate against the CDC GeT-RM consensus (~10 min per sample)"
+        type: boolean
+        default: false
+      getrm_samples:
+        description: "Samples for the GeT-RM run; blank uses config/getrm.yaml"
+        type: string
+        default: ""
   push:
     tags: ["v*"]
   pull_request:
@@ -79,6 +87,52 @@ jobs:
         with:
           name: validation-results
           path: docs/validation/
+
+  getrm:
+    name: GeT-RM consensus validation
+    # Reads a 30x CRAM per sample from a public host, so it is opt-in rather than part of every
+    # run, and it fetches the published table itself so the checksum in config/getrm.yaml is
+    # checked against what the publisher is serving now.
+    if: inputs.getrm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e . --require-hashes --no-deps -r requirements.lock || pip install -e .
+      - name: Cache masked reference
+        id: ref
+        uses: actions/cache@v6
+        with:
+          path: data/references/grch38_pgx_masked.fa.bgz*
+          key: masked-ref-v3-${{ hashFiles('scripts/build_masked_reference.py', 'scripts/pharmcat_preprocessor.sha256', 'data/references/pgx_targets.bed') }}
+      - name: Build masked reference
+        if: steps.ref.outputs.cache-hit != 'true'
+        run: python3 scripts/build_masked_reference.py tools/preprocessor/pharmcat_positions.vcf.bgz data/references/grch38_pgx_masked.fa.bgz --regions-bed data/references/pgx_targets.bed
+      - name: Check the vendored table against the publisher's copy
+        run: |
+          set -euo pipefail
+          url=$(python3 -c "import yaml; print(yaml.safe_load(open('config/getrm.yaml'))['source']['url'])")
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 15 --remove-on-error -o published.xlsx "$url"
+          ours=$(sha256sum data/references/getrm/consolidated.xlsx | cut -d' ' -f1)
+          theirs=$(sha256sum published.xlsx | cut -d' ' -f1)
+          echo "vendored:  $ours"
+          echo "published: $theirs"
+          if [ "$ours" != "$theirs" ]; then
+            echo "::warning::the published GeT-RM table has changed since it was vendored; the run below uses the vendored copy"
+          fi
+      - name: GeT-RM validation
+        run: |
+          python3 scripts/run_getrm.py --reference data/references/grch38_pgx_masked.fa.bgz \
+            ${{ inputs.getrm_samples && format('--samples {0}', inputs.getrm_samples) || '' }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: getrm-results
+          path: docs/validation/getrm-v0.2.0.*
 
   callable:
     name: callable regions from a public CRAM
