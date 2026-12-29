@@ -1,0 +1,638 @@
+{
+ "generated_utc": "2026-12-29T12:07:37+00:00",
+ "environment": {
+  "date_utc": "2026-12-29T12:07:37+00:00",
+  "git_commit": "dfe7378b73b189c82199a81252d833f8f7876462",
+  "git_dirty": false,
+  "pgx_version": "0.1.0",
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "cpus": 2,
+  "memory_gb": 7.8,
+  "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+  "pharmcat_jar_sha256": "9317ef632bf6c9786ff0d9d455d4c9f6d2882ebd66ad7256b4ae958ddf454741",
+  "pharmcat_knowledge": "v3.4.0",
+  "native_preprocessor": "3.4.0",
+  "native_bcftools": "1.19",
+  "native_bgzip": "1.19"
+ },
+ "reference": {
+  "file": "grch38_pgx_masked.fa.bgz",
+  "sha256": "912caa7c955152ed237ede28cb64b1c7af0eab8b51622c0f59f8737975c829f4",
+  "fai_sha256": "7b261e5aabc25f8871819ee7bb09ca3a5b3d07f49cb30e2b2b6108aaa36bfdaa",
+  "type": "region-masked GRCh38 (scripts/build_masked_reference.py, experimental)",
+  "contigs": 14,
+  "chr1_length": 248956422
+ },
+ "source": {
+  "name": "GeT-RM Consolidated PGx and HLA Table",
+  "publisher": "CDC Division of Laboratory Systems, Genetic Testing Reference Materials Program",
+  "url": "https://www.cdc.gov/lab-quality/media/files/2025/08/Consolidated_PGx-HLA_table_1-22-25-V4.xlsx",
+  "page": "https://www.cdc.gov/lab-quality/php/get-rm/reference-materials.html",
+  "version": "1-22-25-V4",
+  "retrieved": "2026-12-29",
+  "sha256": "c66174befa7a7bbb6cfaf174cc500a269565407807467204bd7bc6eaae3be109",
+  "sheet": "PGx HLA Genotypes",
+  "header_row": 2,
+  "sample_column": 2,
+  "citation": "Pratt VM et al. New Resources to Identify Characterized DNA Reference Materials for Pharmacogenetic (PGx) and Human Leukocyte Antigen (HLA) Testing. J Mol Diagn 2025;27(6):457-464.\n",
+  "sha256_verified": "c66174befa7a7bbb6cfaf174cc500a269565407807467204bd7bc6eaae3be109"
+ },
+ "alignments": {
+  "index": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/1000G_2504_high_coverage.sequence.index",
+  "collection": "1000 Genomes 30x on GRCh38 (NYGC)"
+ },
+ "genes_not_in_table": [
+  "VKORC1"
+ ],
+ "caveats": [
+  "GeT-RM is a laboratory consensus across methods and sites, not absolute truth.",
+  "The samples are immortalised cell lines, not patients.",
+  "Verdicts are reported separately and never summed into an accuracy figure.",
+  "No nomenclature is translated: a legacy allele name reads as a disagreement."
+ ],
+ "per_gene": {
+  "CYP2C19": {
+   "AGREE": 5,
+   "AMBIGUOUS": 0,
+   "DISAGREE": 0,
+   "ABSTAIN": 0,
+   "UNCERTAIN_TRUTH": 0,
+   "NO_TRUTH": 0
+  },
+  "CYP2C9": {
+   "AGREE": 5,
+   "AMBIGUOUS": 0,
+   "DISAGREE": 0,
+   "ABSTAIN": 0,
+   "UNCERTAIN_TRUTH": 0,
+   "NO_TRUTH": 0
+  },
+  "VKORC1": {
+   "AGREE": 0,
+   "AMBIGUOUS": 0,
+   "DISAGREE": 0,
+   "ABSTAIN": 0,
+   "UNCERTAIN_TRUTH": 0,
+   "NO_TRUTH": 5
+  },
+  "SLCO1B1": {
+   "AGREE": 0,
+   "AMBIGUOUS": 2,
+   "DISAGREE": 3,
+   "ABSTAIN": 0,
+   "UNCERTAIN_TRUTH": 0,
+   "NO_TRUTH": 0
+  },
+  "TPMT": {
+   "AGREE": 5,
+   "AMBIGUOUS": 0,
+   "DISAGREE": 0,
+   "ABSTAIN": 0,
+   "UNCERTAIN_TRUTH": 0,
+   "NO_TRUTH": 0
+  },
+  "NUDT15": {
+   "AGREE": 3,
+   "AMBIGUOUS": 0,
+   "DISAGREE": 0,
+   "ABSTAIN": 0,
+   "UNCERTAIN_TRUTH": 0,
+   "NO_TRUTH": 2
+  },
+  "CYP2B6": {
+   "AGREE": 3,
+   "AMBIGUOUS": 1,
+   "DISAGREE": 0,
+   "ABSTAIN": 0,
+   "UNCERTAIN_TRUTH": 1,
+   "NO_TRUTH": 0
+  },
+  "CYP3A5": {
+   "AGREE": 5,
+   "AMBIGUOUS": 0,
+   "DISAGREE": 0,
+   "ABSTAIN": 0,
+   "UNCERTAIN_TRUTH": 0,
+   "NO_TRUTH": 0
+  },
+  "CYP4F2": {
+   "AGREE": 1,
+   "AMBIGUOUS": 0,
+   "DISAGREE": 2,
+   "ABSTAIN": 0,
+   "UNCERTAIN_TRUTH": 1,
+   "NO_TRUTH": 1
+  }
+ },
+ "samples": [
+  {
+   "sample": "NA18564",
+   "cram": "NA18564.final.cram",
+   "steps": {},
+   "reused": true,
+   "callable": {
+    "callable_bp": 548121,
+    "regions_bp": 550526,
+    "mean_depth": 32.73,
+    "intervals": 182
+   },
+   "verdicts": {
+    "CYP2C19": {
+     "ours": [
+      "*2/*3"
+     ],
+     "getrm": "*2/*3",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Poor Metabolizer"
+    },
+    "CYP2C9": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Normal Metabolizer"
+    },
+    "VKORC1": {
+     "ours": [
+      "rs9923231 variant (T)/rs9923231 variant (T)"
+     ],
+     "getrm": null,
+     "verdict": "NO_TRUTH",
+     "status": "CALLED",
+     "phenotype": "rs9923231 T/T"
+    },
+    "SLCO1B1": {
+     "ours": [
+      "*1/*37"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "DISAGREE",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Normal Function",
+     "refines_consensus": true,
+     "consensus_alleles_not_in_definitions": [],
+     "genotype_only": false
+    },
+    "TPMT": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Normal Metabolizer"
+    },
+    "NUDT15": {
+     "ours": [
+      "*1/*3"
+     ],
+     "getrm": "*1/*3",
+     "verdict": "AGREE",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Intermediate Metabolizer"
+    },
+    "CYP2B6": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Normal Metabolizer"
+    },
+    "CYP3A5": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Normal Metabolizer"
+    },
+    "CYP4F2": {
+     "ours": [
+      "*3/*4"
+     ],
+     "getrm": "*3/*3",
+     "verdict": "DISAGREE",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "*3/*4",
+     "refines_consensus": true,
+     "consensus_alleles_not_in_definitions": [],
+     "genotype_only": true
+    }
+   }
+  },
+  {
+   "sample": "NA18992",
+   "cram": "NA18992.final.cram",
+   "steps": {},
+   "reused": true,
+   "callable": {
+    "callable_bp": 549408,
+    "regions_bp": 550526,
+    "mean_depth": 29.3,
+    "intervals": 185
+   },
+   "verdicts": {
+    "CYP2C19": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Normal Metabolizer"
+    },
+    "CYP2C9": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Normal Metabolizer"
+    },
+    "VKORC1": {
+     "ours": [
+      "rs9923231 variant (T)/rs9923231 variant (T)"
+     ],
+     "getrm": null,
+     "verdict": "NO_TRUTH",
+     "status": "CALLED",
+     "phenotype": "rs9923231 T/T"
+    },
+    "SLCO1B1": {
+     "ours": [
+      "*1/*15",
+      "*1/*45"
+     ],
+     "getrm": "*1/*17",
+     "verdict": "DISAGREE",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Decreased Function",
+     "refines_consensus": null,
+     "consensus_alleles_not_in_definitions": [
+      "*17"
+     ],
+     "genotype_only": false
+    },
+    "TPMT": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Normal Metabolizer"
+    },
+    "NUDT15": {
+     "ours": [
+      "*1/*3"
+     ],
+     "getrm": "*1/*3",
+     "verdict": "AGREE",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Intermediate Metabolizer"
+    },
+    "CYP2B6": {
+     "ours": [
+      "*1/*6",
+      "*1/*9"
+     ],
+     "getrm": "*1/*6",
+     "verdict": "AMBIGUOUS",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Intermediate Metabolizer",
+     "refines_consensus": null,
+     "consensus_alleles_not_in_definitions": [],
+     "genotype_only": false
+    },
+    "CYP3A5": {
+     "ours": [
+      "*3/*3"
+     ],
+     "getrm": "*3/*3",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Poor Metabolizer"
+    },
+    "CYP4F2": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "*1/*1"
+    }
+   }
+  },
+  {
+   "sample": "NA07000",
+   "cram": "NA07000.final.cram",
+   "steps": {},
+   "reused": true,
+   "callable": {
+    "callable_bp": 550199,
+    "regions_bp": 550526,
+    "mean_depth": 36.14,
+    "intervals": 62
+   },
+   "verdicts": {
+    "CYP2C19": {
+     "ours": [
+      "*1/*17"
+     ],
+     "getrm": "*1/*17",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Rapid Metabolizer"
+    },
+    "CYP2C9": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Normal Metabolizer"
+    },
+    "VKORC1": {
+     "ours": [
+      "rs9923231 reference (C)/rs9923231 variant (T)"
+     ],
+     "getrm": null,
+     "verdict": "NO_TRUTH",
+     "status": "CALLED",
+     "phenotype": "rs9923231 C/T"
+    },
+    "SLCO1B1": {
+     "ours": [
+      "*1/*15",
+      "*1/*45"
+     ],
+     "getrm": "*1/*15",
+     "verdict": "AMBIGUOUS",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Decreased Function",
+     "refines_consensus": null,
+     "consensus_alleles_not_in_definitions": [],
+     "genotype_only": false
+    },
+    "TPMT": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Normal Metabolizer"
+    },
+    "NUDT15": {
+     "ours": [
+      "*1/*6"
+     ],
+     "getrm": "*1/*6",
+     "verdict": "AGREE",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Intermediate Metabolizer"
+    },
+    "CYP2B6": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Normal Metabolizer"
+    },
+    "CYP3A5": {
+     "ours": [
+      "*1/*3"
+     ],
+     "getrm": "*1/*3",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Intermediate Metabolizer"
+    },
+    "CYP4F2": {
+     "ours": [
+      "*3/*4"
+     ],
+     "getrm": null,
+     "verdict": "NO_TRUTH",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "*3/*4"
+    }
+   }
+  },
+  {
+   "sample": "HG00276",
+   "cram": "HG00276.final.cram",
+   "steps": {},
+   "reused": true,
+   "callable": {
+    "callable_bp": 548895,
+    "regions_bp": 550526,
+    "mean_depth": 28.78,
+    "intervals": 147
+   },
+   "verdicts": {
+    "CYP2C19": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Normal Metabolizer"
+    },
+    "CYP2C9": {
+     "ours": [
+      "*1/*2"
+     ],
+     "getrm": "*1/*2",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Intermediate Metabolizer"
+    },
+    "VKORC1": {
+     "ours": [
+      "rs9923231 reference (C)/rs9923231 variant (T)"
+     ],
+     "getrm": null,
+     "verdict": "NO_TRUTH",
+     "status": "CALLED",
+     "phenotype": "rs9923231 C/T"
+    },
+    "SLCO1B1": {
+     "ours": [
+      "*1/*15",
+      "*1/*45"
+     ],
+     "getrm": "*1/*15",
+     "verdict": "AMBIGUOUS",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Decreased Function",
+     "refines_consensus": null,
+     "consensus_alleles_not_in_definitions": [],
+     "genotype_only": false
+    },
+    "TPMT": {
+     "ours": [
+      "*1/*16"
+     ],
+     "getrm": "*1/*16",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Intermediate Metabolizer"
+    },
+    "NUDT15": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": null,
+     "verdict": "NO_TRUTH",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Normal Metabolizer"
+    },
+    "CYP2B6": {
+     "ours": [
+      "*1/*2"
+     ],
+     "getrm": "*2/(*4)",
+     "verdict": "UNCERTAIN_TRUTH",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Normal Metabolizer"
+    },
+    "CYP3A5": {
+     "ours": [
+      "*3/*3"
+     ],
+     "getrm": "*3/*3",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Poor Metabolizer"
+    },
+    "CYP4F2": {
+     "ours": [
+      "*1/*5"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "DISAGREE",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "*1/*5",
+     "refines_consensus": true,
+     "consensus_alleles_not_in_definitions": [],
+     "genotype_only": true
+    }
+   }
+  },
+  {
+   "sample": "NA19819",
+   "cram": "NA19819.final.cram",
+   "steps": {},
+   "reused": true,
+   "callable": {
+    "callable_bp": 549828,
+    "regions_bp": 550526,
+    "mean_depth": 32.84,
+    "intervals": 101
+   },
+   "verdicts": {
+    "CYP2C19": {
+     "ours": [
+      "*1/*17"
+     ],
+     "getrm": "*1/*17",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Rapid Metabolizer"
+    },
+    "CYP2C9": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Normal Metabolizer"
+    },
+    "VKORC1": {
+     "ours": [
+      "rs9923231 reference (C)/rs9923231 variant (T)"
+     ],
+     "getrm": null,
+     "verdict": "NO_TRUTH",
+     "status": "CALLED",
+     "phenotype": "rs9923231 C/T"
+    },
+    "SLCO1B1": {
+     "ours": [
+      "*37/*37"
+     ],
+     "getrm": "*1B/*1B",
+     "verdict": "DISAGREE",
+     "status": "CALLED",
+     "phenotype": "Normal Function",
+     "refines_consensus": null,
+     "consensus_alleles_not_in_definitions": [
+      "*1B",
+      "*1B"
+     ],
+     "genotype_only": false
+    },
+    "TPMT": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Normal Metabolizer"
+    },
+    "NUDT15": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": null,
+     "verdict": "NO_TRUTH",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Normal Metabolizer"
+    },
+    "CYP2B6": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Normal Metabolizer"
+    },
+    "CYP3A5": {
+     "ours": [
+      "*3/*6"
+     ],
+     "getrm": "*3/*6",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Poor Metabolizer"
+    },
+    "CYP4F2": {
+     "ours": [
+      "*1/*4"
+     ],
+     "getrm": "(*2)/*3",
+     "verdict": "UNCERTAIN_TRUTH",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "*1/*4"
+    }
+   }
+  }
+ ]
+}

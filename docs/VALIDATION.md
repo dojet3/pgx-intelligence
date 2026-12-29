@@ -1,4 +1,4 @@
-# Validation and performance (v0.1.0)
+# Validation and performance
 
 This page explains what was checked for v0.1.0, how it was checked, and what the checks **do not** show.
 All numbers come from one reproducible run on commit `80aae5d` (clean working tree):
@@ -146,7 +146,94 @@ How the measurements were taken:
   Earlier runs on the same machine differed by up to about 2×.
 - **Whole-genome input.** Stage 1b reads only the indexed PGx regions. The whole-genome HG002 input gave the same calls as its PGx subset.
 
-## 5. Known limitations relevant to these results
+## 5. External validation against the CDC GeT-RM consensus (v0.2.0)
+
+Sections 1 and 2 compare this pipeline against PharmCAT on the same input. That is agreement
+between two tools reading the same VCF, which says nothing about whether either is right. This
+section compares against an **external** reference: the consensus genotypes published by the CDC's
+Genetic Testing Reference Materials program, produced by multiple laboratories using several
+methods on the same cell lines.
+
+**What it is not.** GeT-RM is a laboratory *consensus*, not absolute truth. A consensus can be
+wrong, it is published at the resolution the contributing assays had, and the samples are
+immortalised cell lines rather than patients. Nor is agreement here evidence about clinical
+performance.
+
+Run: `scripts/run_getrm.py`, five samples, full record in
+[`getrm-v0.2.0.json`](validation/getrm-v0.2.0.json) and
+[`getrm-v0.2.0.md`](validation/getrm-v0.2.0.md). Each sample is fetched from the joint-called
+1000 Genomes VCF, given a callable-regions BED derived from its own 30x CRAM, and analysed. The
+table is vendored with its SHA-256 recorded in `config/getrm.yaml`.
+
+### Verdicts, reported separately
+
+They are **never summed into an accuracy figure**, because they do not mean the same kind of thing.
+
+| Verdict | Meaning |
+|---|---|
+| `AGREE` | one call of ours, matching the consensus |
+| `AMBIGUOUS` | the consensus is among our candidates, but we did not pick it |
+| `DISAGREE` | the consensus is not among our candidates |
+| `ABSTAIN` | we made no call; the behaviour this pipeline is built around |
+| `UNCERTAIN_TRUTH` | the consensus itself is qualified — GeT-RM parenthesises an allele its methods did not all confirm |
+| `NO_TRUTH` | the table does not cover that gene for that sample |
+
+| Gene | AGREE | AMBIGUOUS | DISAGREE | ABSTAIN | UNCERTAIN_TRUTH | NO_TRUTH |
+|---|---|---|---|---|---|---|
+| CYP2C19 | 5 | 0 | 0 | 0 | 0 | 0 |
+| CYP2C9 | 5 | 0 | 0 | 0 | 0 | 0 |
+| VKORC1 | 0 | 0 | 0 | 0 | 0 | 5 |
+| SLCO1B1 | 0 | 2 | 3 | 0 | 0 | 0 |
+| TPMT | 5 | 0 | 0 | 0 | 0 | 0 |
+| NUDT15 | 3 | 0 | 0 | 0 | 0 | 2 |
+| CYP2B6 | 3 | 1 | 0 | 0 | 1 | 0 |
+| CYP3A5 | 5 | 0 | 0 | 0 | 0 | 0 |
+| CYP4F2 | 1 | 0 | 2 | 0 | 1 | 1 |
+
+VKORC1 is in the panel and not in this table, so there is nothing to compare for it.
+
+### Every difference, and what caused it
+
+No allele name is translated anywhere in this comparison: an invented equivalence would be an
+unvalidated claim dressed up as data processing. Instead each difference carries two facts read
+from the same definitions both tools use — whether our call *refines* the consensus (every variant
+defining a consensus allele also defines ours), and whether the consensus uses an allele name the
+current definitions do not carry at all.
+
+| Sample | Gene | Ours | GeT-RM | Cause |
+|---|---|---|---|---|
+| NA18564 | SLCO1B1 | `*1/*37` | `*1/*1` | **refinement** — `*37` is rs2306283, which the consensus assay did not test. Normal Function either way |
+| NA18564 | CYP4F2 | `*3/*4` | `*3/*3` | **refinement** — `*4` is `*3` plus rs3093105 |
+| HG00276 | CYP4F2 | `*1/*5` | `*1/*1` | **refinement** — `*5` is rs3093200, untested by that assay |
+| NA19819 | SLCO1B1 | `*37/*37` | `*1B/*1B` | **nomenclature** — `*1B` is not a name in the current definitions. Normal Function either way |
+| NA18992 | SLCO1B1 | `*1/*15` or `*1/*45` | `*1/*17` | **nomenclature** — `*17` is not in the current definitions either. Decreased Function on our side |
+| NA07000, HG00276 | SLCO1B1 | `*1/*15` or `*1/*45` | `*1/*15` | **our ambiguity** — we do not separate `*15` from `*45`. Decreased Function either way |
+| NA18992 | CYP2B6 | `*1/*6` or `*1/*9` | `*1/*6` | **our ambiguity** — Intermediate Metabolizer either way |
+
+So SLCO1B1's zero in the `AGREE` column is not five wrong calls: three are name-level differences
+between a 2016-era characterisation and 2024 definitions, and two are this pipeline declining to
+choose between candidates it cannot separate. Reporting it as "0% concordance" would be as
+misleading as hiding it. **In none of the eight differences do the two sources contradict each
+other about a variant**, and in every one where a phenotype exists on both sides, the phenotype is
+the same.
+
+What this does leave unresolved: comparing against a reference published under older nomenclature
+needs a curated mapping between allele-name versions to go further, and this project does not have
+one. Until it does, SLCO1B1 and CYP4F2 agreement with GeT-RM cannot be measured at the name level.
+
+### Reproducing it
+
+```bash
+python3 scripts/run_getrm.py --reference data/references/grch38_pgx_masked.fa.bgz
+```
+
+About ten minutes per sample, most of it reading the remote CRAM. `--samples` and `--limit` shorten
+a run; `--from-work` rebuilds the summary from runs already on disk. The public hosts drop a read
+now and then, so the fetch is retried three times before a sample is recorded as failed — and a
+failed sample contributes **no** verdicts, since counting it as `ABSTAIN` would read a technical
+failure as a conservative call.
+
+## 6. Known limitations relevant to these results
 
 - **Native candidate lists:** each gene's native candidate list is truncated to 20 entries in `findings.json` and the report. `native_count` keeps the full number.
 - **Diplotype enumeration in our matcher:** compatible diplotypes are capped at 200,000 pairs. If the cap is reached, the phenotype is reported as `PARTIAL`, never as resolved.
