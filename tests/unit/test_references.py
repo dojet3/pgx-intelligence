@@ -224,3 +224,48 @@ def test_an_http_error_from_ensembl_is_not_swallowed(ensembl, config, tmp_path, 
 def test_the_cache_says_the_release_was_the_one_served(ensembl, config, tmp_path):
     out = resolve_gene_regions(config(["VKORC1"], 0), tmp_path / "r.json", alleles=ALLELES)
     assert out["ensembl_release_served"] == [116] and out["requested_release"] is None
+
+
+# --- transient remote reads ----------------------------------------------------------------------
+
+def test_a_region_is_retried_and_returned_whole(monkeypatch):
+    """The public hosts drop a read mid-stream; two failures then a success must still yield all
+    the records, and none from the failed attempts."""
+    from pgx import references
+
+    attempts = {"n": 0}
+
+    class FakeSource:
+        def subset_samples(self, _samples): pass
+        def close(self): pass
+
+        def fetch(self, *_args):
+            attempts["n"] += 1
+            if attempts["n"] < 3:
+                yield "partial"                      # consumed, then the stream dies
+                raise OSError("truncated file")
+            yield from ("a", "b")
+
+    monkeypatch.setattr(references, "_remote", lambda _url: FakeSource())
+    monkeypatch.setattr(references.time, "sleep", lambda _s: None)
+    region = {"chrom": "chr10", "padded_start": 10, "padded_end": 20}
+    assert references._fetch_region("https://example.invalid/x.vcf.gz", region, "NA1") == ["a", "b"]
+    assert attempts["n"] == 3
+
+
+def test_a_region_that_never_reads_raises_rather_than_returning_a_short_list(monkeypatch):
+    """A region read as empty would be analysed as though its variants were absent."""
+    from pgx import references
+
+    class DeadSource:
+        def subset_samples(self, _samples): pass
+        def close(self): pass
+        def fetch(self, *_args):
+            raise OSError("truncated file")
+            yield  # pragma: no cover
+
+    monkeypatch.setattr(references, "_remote", lambda _url: DeadSource())
+    monkeypatch.setattr(references.time, "sleep", lambda _s: None)
+    with pytest.raises(RuntimeError, match="after 3 attempts"):
+        references._fetch_region("https://example.invalid/x.vcf.gz",
+                                 {"chrom": "chr10", "padded_start": 1, "padded_end": 2}, None)

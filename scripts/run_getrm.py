@@ -91,7 +91,9 @@ def analyse(sample: str, cram: str, reference: Path, index: Path | None, work: P
         if code == 0 and vcf.exists():
             break
         if attempt < FETCH_ATTEMPTS:
-            time.sleep(30 * attempt)       # the public VCF drops a read now and then
+            # pgx fetch now retries each region's remote read itself; these outer attempts cover
+            # a failure of the whole command, not a dropped read mid-region.
+            time.sleep(30 * attempt)
     record["steps"]["fetch"] = {**attempts[-1], "attempts": len(attempts)}
     if attempts[-1]["exit_code"] != 0 or not vcf.exists():
         record["error"] = (f"could not fetch the PGx subset after {len(attempts)} attempts "
