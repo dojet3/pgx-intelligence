@@ -1,0 +1,40 @@
+# GeT-RM consensus pharmacogenetic genotypes, used as an external reference for validation.
+#
+# GeT-RM is a laboratory CONSENSUS across methods and sites, not absolute truth: a consensus can be
+# wrong, and it is reported at the resolution the contributing assays had. Disagreement with it is
+# a finding to investigate, in either direction, not automatically our error.
+source:
+  name: GeT-RM Consolidated PGx and HLA Table
+  publisher: CDC Division of Laboratory Systems, Genetic Testing Reference Materials Program
+  url: https://www.cdc.gov/lab-quality/media/files/2025/08/Consolidated_PGx-HLA_table_1-22-25-V4.xlsx
+  page: https://www.cdc.gov/lab-quality/php/get-rm/reference-materials.html
+  version: "1-22-25-V4"           # as published in the file name
+  retrieved: 2026-12-29
+  sha256: c66174befa7a7bbb6cfaf174cc500a269565407807467204bd7bc6eaae3be109
+  sheet: PGx HLA Genotypes
+  header_row: 2                   # 1-based; row 1 is a banner
+  sample_column: 2                # Coriell ID, which is also the 1000 Genomes sample name
+  citation: >
+    Pratt VM et al. New Resources to Identify Characterized DNA Reference Materials for
+    Pharmacogenetic (PGx) and Human Leukocyte Antigen (HLA) Testing. J Mol Diagn 2025;27(6):457-464.
+
+# Where the 30x alignments come from. One CRAM per sample, read remotely by `pgx callable`.
+alignments:
+  index: https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/1000G_2504_high_coverage.sequence.index
+  collection: 1000 Genomes 30x on GRCh38 (NYGC)
+
+# Values that mean "this assay returned nothing", not a genotype.
+no_result: ["ND", "N/A", "NA", "", "-", "Not tested", "No consensus"]
+
+# VKORC1 is in our panel but not in this table; the consolidated table reports 34 genes/loci and
+# VKORC1 is not among them, so there is nothing to compare against for it.
+genes_not_in_table: [VKORC1]
+
+# The recorded v0.2.0 run. Chosen to cover all eight comparable genes with the fewest samples;
+# every one has a 30x CRAM in the index above. 173 of the 363 table samples qualify.
+samples:
+  - NA18564      # all 8 genes
+  - NA18992      # all 8 genes
+  - NA07000      # 7, includes NUDT15
+  - HG00276      # 7, includes CYP4F2
+  - NA19819      # a second African-ancestry sample
