@@ -53,7 +53,7 @@ def cram_urls(index_url: str, samples: list[str], cache: Path) -> dict[str, str]
     return found
 
 
-def fetch_index(cram: str, work: Path) -> Path | None:
+def fetch_index(cram: str, work: Path) -> Path | str:
     """Each CRAM needs its own .crai, which EBI serves through a redirect htslib does not follow.
 
     Fetched here rather than passed in, so a run over several samples is not limited to one index.
@@ -66,7 +66,10 @@ def fetch_index(cram: str, work: Path) -> Path | None:
                            "15", "--connect-timeout", "30", "--remove-on-error",
                            "-o", str(index), cram + ".crai"], capture_output=True, text=True)
     if proc.returncode != 0 or not index.exists() or not index.stat().st_size:
-        return None
+        # Return why, not just that it failed. A record saying only "could not fetch the CRAM
+        # index" leaves a reader unable to tell a refusing host from a defect here.
+        detail = (proc.stderr or proc.stdout or "").strip().splitlines()
+        return f"curl exit {proc.returncode}: {detail[-1] if detail else 'no output'}"
     return index
 
 
@@ -101,8 +104,8 @@ def analyse(sample: str, cram: str, reference: Path, index: Path | None, work: P
         return record
 
     crai = index or fetch_index(cram, work)
-    if crai is None:
-        record["error"] = "could not fetch the CRAM index"
+    if isinstance(crai, str):
+        record["error"] = f"could not fetch the CRAM index from the public host ({crai})"
         return record
     bed = work / f"{sample}_callable.bed"
     callable_cmd = [sys.executable, "-m", "pgx.cli", "callable", "-i", cram, "-o", str(bed),
@@ -110,7 +113,10 @@ def analyse(sample: str, cram: str, reference: Path, index: Path | None, work: P
     code, secs = run(callable_cmd, work, "callable")
     record["steps"]["callable"] = {"exit_code": code, "wall_seconds": secs}
     if code != 0 or not bed.exists():
-        record["error"] = "could not derive callable regions from the CRAM"
+        tail = (work / "callable.log").read_text().strip().splitlines() \
+            if (work / "callable.log").exists() else []
+        record["error"] = ("could not derive callable regions from the CRAM"
+                           + (f": {tail[-1]}" if tail else ""))
         return record
     summary = bed.with_suffix(".json")
     if summary.exists():
