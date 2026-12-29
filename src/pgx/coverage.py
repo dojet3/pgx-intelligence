@@ -40,6 +40,13 @@ from pydantic import BaseModel, Field
 from .ingestion import CHR1_LENGTH_TO_BUILD
 
 REMOTE_ATTEMPTS = 4                 # a remote read that returns nothing is retried this many times
+OPEN_ATTEMPTS = 3
+REMOTE_SCHEMES = ("http://", "https://", "ftp://", "s3://", "gs://")
+
+
+def _is_remote(source: str) -> bool:
+    return source.lower().startswith(REMOTE_SCHEMES)
+
 BACKOFF = (5, 20, 60)               # htslib gives up on an open after three tries of its own
 Depth = tuple[str, int, int]            # (contig, 1-based position, depth)
 Interval = tuple[str, int, int]         # (contig, 0-based start, end) - BED half-open
@@ -353,17 +360,8 @@ def _read_region(source: str, reference: Path | None, index: Path | None, name: 
     """
     values: list[Depth] = []
     for attempt in range(1, attempts + 1):
-        try:
-            with _open(source, reference, index, name) as handle:
-                values = list(_depths(handle, [region], thresholds, name, source))
-        except CoverageError:
-            # Opening a remote alignment fails the same transient way a read does - the public
-            # hosts refuse a connection now and then - so it belongs inside the same retry rather
-            # than ending the run on the first attempt. The last attempt still raises.
-            if attempt == attempts:
-                raise
-            time.sleep(BACKOFF[min(attempt, len(BACKOFF)) - 1])
-            continue
+        with _open(source, reference, index, name) as handle:
+            values = list(_depths(handle, [region], thresholds, name, source))
         if any(depth for _, _, depth in values) or attempt == attempts:
             break
         time.sleep(BACKOFF[min(attempt, len(BACKOFF)) - 1])
@@ -372,11 +370,29 @@ def _read_region(source: str, reference: Path | None, index: Path | None, name: 
 
 @contextmanager
 def _open(source: str, reference: Path | None, index: Path | None, name: str):
-    try:
-        handle = pysam.AlignmentFile(source, reference_filename=str(reference) if reference else None,
-                                     index_filename=str(index) if index else None)
-    except (OSError, ValueError) as e:
-        raise CoverageError(redact(f"cannot open {name}: {e}", source)) from e
+    handle = None
+    last: Exception | None = None
+    # Opening a *remote* alignment fails transiently - the public hosts refuse a connection now and
+    # then - so that open is retried here, where the failure happens. Nothing else is: a local file
+    # that is missing or unreadable is deterministic, and a wrong genome build or an unknown contig
+    # is raised while reading, by the caller's own loop. Retrying either would turn a clear error
+    # into a minute of silence.
+    attempts = OPEN_ATTEMPTS if _is_remote(source) else 1
+    for attempt in range(1, attempts + 1):
+        try:
+            handle = pysam.AlignmentFile(
+                source,
+                reference_filename=str(reference) if reference else None,
+                index_filename=str(index) if index else None,
+            )
+            break
+        except (OSError, ValueError) as e:
+            last = e
+            if attempt < attempts:
+                time.sleep(BACKOFF[min(attempt, len(BACKOFF)) - 1])
+    if handle is None:
+        tried = f" after {attempts} attempts" if attempts > 1 else ""
+        raise CoverageError(redact(f"cannot open {name}{tried}: {last}", source)) from last
     try:
         yield handle
     finally:
