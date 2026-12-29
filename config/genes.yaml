@@ -3,7 +3,10 @@
 # at runtime and cached in data/references/gene_regions.json, so the source of
 # every coordinate is traceable.
 genome_build: GRCh38
-flank_bp: 2000          # padding around each gene (promoter variants, e.g. CYP2C19*17, VKORC1 -1639)
+# Margin added outside the union of each gene's Ensembl bounds and its defining positions.
+# It is a margin, not what makes the targets correct: coverage of every defining position is
+# guaranteed by that union (see references.resolve_gene_regions), so changing this cannot drop one.
+flank_bp: 2000
 genes:
   - symbol: CYP2C19
     drugs: [clopidogrel, voriconazole, citalopram]
@@ -17,6 +20,23 @@ genes:
     drugs: [azathioprine, mercaptopurine, thioguanine]
   - symbol: NUDT15          # CPIC thiopurine guideline covers TPMT + NUDT15 together
     drugs: [azathioprine, mercaptopurine, thioguanine]
+  - symbol: CYP2B6
+    drugs: [efavirenz, sertraline]
+  - symbol: CYP3A5
+    drugs: [tacrolimus]
+  - symbol: CYP4F2          # already in the CPIC warfarin guideline alongside CYP2C9 and VKORC1
+    drugs: [warfarin]
 deferred:
   - symbol: CYP2D6
     reason: Structural variants / CNVs / CYP2D7 hybrids are not callable from a SNV VCF
+  - symbol: UGT1A1
+    reason: >
+      Principal allele *28 is a promoter TA repeat. Callers represent it inconsistently and this
+      pipeline has no validated interpretation for repeat alleles, so it is unsupported here
+      rather than impossible in principle.
+  - symbol: DPYD
+    reason: >
+      CPIC scores DPYD by the two lowest-activity variants found, and one chromosome may carry
+      several; this matcher represents a sample as a pair of exact named alleles, which cannot
+      express that. Needs a dedicated caller (PharmCAT has LowestFunctionGeneCaller and
+      DpydHapB3Matcher) with its own validation, including HapB3 and phased cis/trans evidence.

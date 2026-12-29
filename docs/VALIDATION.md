@@ -18,7 +18,9 @@ The machine-readable record is [`validation/results-v0.1.0.json`](validation/res
 No genomic files are committed. The samples and modes are defined in [`config/validation.yaml`](../config/validation.yaml).
 
 > **Scope of every statement below.** The validation set is five public genomes (four individuals; HG001 and
-> NA12878 are the same person), six genes, GRCh38 and PharmCAT 3.4.0. Agreement between two tools is a
+> NA12878 are the same person), the six genes of that release, GRCh38 and PharmCAT 3.4.0. The panel
+> grew to nine genes in v0.2.0 (CYP2B6, CYP3A5, CYP4F2); the figures below are the recorded
+> v0.1.0 run and are not restated for the wider panel until the v0.2.0 validation re-run. Agreement between two tools is a
 > **consistency** check. It is not a measure of accuracy. Accuracy against independently characterised PGx genotypes
 > (CDC GeT-RM) is **planned for v0.2.0** and has not been done.
 
@@ -150,7 +152,7 @@ How the measurements were taken:
 - **Diplotype enumeration in our matcher:** compatible diplotypes are capped at 200,000 pairs. If the cap is reached, the phenotype is reported as `PARTIAL`, never as resolved.
 - **Masked reference.** These figures were produced with a **region-masked GRCh38** FASTA, because the 3 GB reference
   could not be downloaded in the test environment.
-  - [`scripts/build_masked_reference.py`](../scripts/build_masked_reference.py) builds it, keeping the real sequence within ±100 kb of every PharmCAT position and N elsewhere.
+  - [`scripts/build_masked_reference.py`](../scripts/build_masked_reference.py) builds it, keeping the real sequence within ±100 kb of every PharmCAT position, plus whole target regions given with `--regions-bed`, and N elsewhere. The regions matter because a VCF fetched over a gene carries variants far from any defining position — DPYD spans 918 kb — and normalization reads a masked base as a REF mismatch.
   - It is an **experimental convenience** for this cross-check only. It is not a validated replacement for GRCh38.
   - Sequence identity was spot-checked against the source FASTA, not exhaustively verified.
   - Its SHA-256 and type are recorded in the results file. Use the full GRCh38 FASTA whenever it is available.

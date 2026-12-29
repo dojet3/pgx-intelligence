@@ -45,7 +45,7 @@ def test_native_run_executes_and_is_recorded(result):
     assert (run_dir / "native/native.report.json").exists()
     assert (run_dir / "native/native.preprocessed.vcf.bgz").exists()
     assert next(s for s in manifest.stages if s.stage == "7b_pharmcat_native").status == "PASS"
-    assert len(cc["genes"]) == 6
+    assert len(cc["genes"]) == 9
 
 
 def test_native_verdicts_match_the_documented_results(result):
@@ -54,7 +54,9 @@ def test_native_verdicts_match_the_documented_results(result):
     assert v["CYP2C19"] == v["VKORC1"] == "MATCH"
     if absent_to_ref:   # docs/VALIDATION.md: 5/6 match, SLCO1B1 native more specific
         assert v == {"CYP2C19": "MATCH", "CYP2C9": "MATCH", "VKORC1": "MATCH",
-                     "SLCO1B1": "NATIVE_MORE_SPECIFIC", "TPMT": "MATCH", "NUDT15": "MATCH"}
+                     "SLCO1B1": "NATIVE_MORE_SPECIFIC", "TPMT": "MATCH", "NUDT15": "MATCH",
+                     # added in v0.2.0
+                     "CYP2B6": "MATCH", "CYP3A5": "MATCH", "CYP4F2": "MATCH"}
         assert f["native_crosscheck"]["drug_lists_identical"]
     else:               # variant-only truth set: PharmCAT treats absent positions as missing
         assert v["TPMT"] == v["NUDT15"] == "NATIVE_NO_CALL"

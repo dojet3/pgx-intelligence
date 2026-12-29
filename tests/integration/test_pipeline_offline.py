@@ -20,7 +20,8 @@ from pgx.targets import extract_targets
 ROOT = Path(__file__).resolve().parents[2]
 FIX = ROOT / "tests/fixtures"
 KB = ROOT / "data/references/pharmcat"
-GENES = ["CYP2C19", "CYP2C9", "VKORC1", "SLCO1B1", "TPMT", "NUDT15"]
+GENES = ["CYP2C19", "CYP2C9", "VKORC1", "SLCO1B1", "TPMT", "NUDT15",
+         "CYP2B6", "CYP3A5", "CYP4F2"]
 EXPECTED = {"CYP2C19": {"*1/*2"}, "CYP2C9": {"*1/*2"}, "TPMT": {"*1/*1"}, "NUDT15": {"*1/*1"},
             "SLCO1B1": {"*1/*15", "*1/*45"},
             "VKORC1": {"rs9923231 reference (C)/rs9923231 variant (T)"}}
@@ -167,3 +168,48 @@ def test_the_report_does_not_promise_a_call_from_relaxing_the_threshold(run):
     assert "an assumption the data does not support" not in html
     assert "not a lack of sequencing" not in html
     assert "separate question" in html                     # about whether sequencing covered them
+
+
+def test_all_nine_genes_are_called_and_agree_with_pharmcat(run):
+    """The three genes added in v0.2.0 run through the existing matcher unchanged. DPYD was the
+    fourth candidate and is deferred: CPIC scores it by the two lowest-activity variants found,
+    which a pair of exact named alleles cannot express (see config/genes.yaml)."""
+    _, _, results = run
+    assert len(results) == 9
+    assert "DPYD" not in results
+    for gene in ("CYP2B6", "CYP3A5", "CYP4F2"):
+        assert results[gene].status in ("CALLED", "CALLED_WITH_MISSING"), (gene, results[gene].status)
+        assert results[gene].diplotypes, gene
+
+
+def test_the_new_genes_bring_their_cpic_drugs(run):
+    _, _, results = run
+    drugs = {r.drug for r in lookup(KB / "cpic_guidance.json", results).matched}
+    assert {"efavirenz", "tacrolimus"} <= drugs
+    # the fluoropyrimidines came with DPYD and go with it
+    assert not ({"fluorouracil", "capecitabine", "tegafur"} & drugs)
+
+
+def test_genes_without_a_cpic_phenotype_table_are_not_given_a_phenotype(run):
+    """CYP4F2 and VKORC1 have no phenotype table, so their `phenotype` field holds the diplotype.
+    Presenting that as a phenotype claims a classification CPIC does not publish."""
+    out, targets, results = run
+    f = integrate("HG001", targets, results, {}, None, lookup(KB / "cpic_guidance.json", results), {},
+                  {"genome_build": "GRCh38"})
+    by_gene = {g.gene: g for g in f.genes}
+    assert by_gene["CYP4F2"].genotype_only and by_gene["VKORC1"].genotype_only
+    assert not by_gene["CYP2C19"].genotype_only and not by_gene["CYP2C9"].genotype_only
+
+    html = render_html(f, out / "report_genotype_only.html").read_text()
+    assert "genotype only" in html
+    from pgx.ai_explainer import template_explanation
+    explanation = template_explanation(by_gene["CYP4F2"])["summary"]
+    assert "publishes no phenotype table" in explanation
+    assert "classifies this as: *1/*1" not in explanation
+
+
+def test_the_cpic_guideline_lookup_still_works_for_a_genotype_only_gene(run):
+    """Labelling must not change what CPIC guidance is found: VKORC1 drives warfarin."""
+    _, _, results = run
+    warfarin = [r for r in lookup(KB / "cpic_guidance.json", results).matched if r.drug == "warfarin"]
+    assert warfarin and any("VKORC1" in r.genes for r in warfarin)

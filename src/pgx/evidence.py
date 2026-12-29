@@ -57,6 +57,9 @@ class GeneFinding(BaseModel):
     positions_total: int = 0
     position_sources: dict[str, int] = Field(default_factory=dict)
     alleles_not_excluded: list[str] = Field(default_factory=list)
+    # CPIC publishes no phenotype table for some genes (VKORC1, CYP4F2). Their `phenotype` field
+    # holds the diplotype, so every surface must say so rather than presenting it as a phenotype.
+    genotype_only: bool = False
     resolving_positions: list[ResolvingPosition] = Field(default_factory=list)   # what would settle it
     no_call_detail: NoCallDetail | None = None   # policy no-call: counts, threshold, labelled hypothetical
     messages: list[str] = Field(default_factory=list)
@@ -119,6 +122,7 @@ def integrate(sample: str, targets: TargetsReport, gene_results: dict[str, GeneR
             alternatives=r.alternatives, positions_total=t.positions, position_sources=t.counts,
             alleles_not_excluded=r.alleles_not_excluded, messages=r.messages,
             resolving_positions=r.resolving_positions, no_call_detail=r.no_call_detail,
+            genotype_only=bool(r.diplotypes) and not defn_has_phenotypes(r),
             competing_outcomes=r.competing_outcomes, compatible_diplotypes=r.compatible_diplotypes,
             diplotype_resolution=r.diplotype_resolution, phenotype_resolution=r.phenotype_resolution)
         for c in t.calls:

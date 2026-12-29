@@ -63,8 +63,8 @@
     <tr>
       <td><b>{{ g.gene }}</b></td>
       <td>{{ g.diplotypes|map('short')|join(' or ') if g.diplotypes else '-' }}</td>
-      <td>{{ g.phenotype or '-' }}{% if g.activity_score %} <span class="muted small">(AS {{ g.activity_score }})</span>{% elif g.activity_scores %} <span class="muted small">(AS {{ g.activity_scores|join(' or ') }})</span>{% endif %}</td>
-      <td><span class="pill {{ g.status }}">{{ g.status }}</span><br><span class="small muted">diplotype {{ g.diplotype_resolution|lower }} · phenotype {{ g.phenotype_resolution|lower }}</span></td>
+      <td>{% if g.genotype_only %}<span class="muted" title="CPIC publishes no phenotype table for this gene; the result is the diplotype">genotype only</span>{% else %}{{ g.phenotype or '-' }}{% endif %}{% if g.activity_score %} <span class="muted small">(AS {{ g.activity_score }})</span>{% elif g.activity_scores %} <span class="muted small">(AS {{ g.activity_scores|join(' or ') }})</span>{% endif %}</td>
+      <td><span class="pill {{ g.status }}">{{ g.status }}</span><br><span class="small muted">diplotype {{ g.diplotype_resolution|lower }}{% if not g.genotype_only %} · phenotype {{ g.phenotype_resolution|lower }}{% endif %}</span></td>
       <td>{% if g.concordant_with_pharmcat is none %}<span class="muted">not run</span>{% else %}<span class="pill {{ 'yes' if g.concordant_with_pharmcat else 'no' }}">{{ 'agrees' if g.concordant_with_pharmcat else 'differs' }}</span>{% if g.phenotype_concordant_with_pharmcat is not none %} <span class="small muted">phenotype {{ 'agrees' if g.phenotype_concordant_with_pharmcat else 'differs' }}</span>{% endif %} <span class="small muted">{{ g.pharmcat_diplotypes|map('short')|join(', ') if g.pharmcat_diplotypes else 'no call' }}</span>{% endif %}</td>
       {% set s = g.position_sources %}
       <td class="small">{{ s.get('OBSERVED',0) + s.get('REF_CALL',0) + s.get('INFERRED_REF',0) }} / {{ g.positions_total }}</td>
