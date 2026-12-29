@@ -653,3 +653,46 @@ def test_a_failure_putting_the_summary_in_place_is_undone(tmp_path, tiny_bam, mo
     assert result.exit_code == 1 and "cannot write the output" in result.output
     assert out.read_bytes() == first_bed and sidecar.read_bytes() == first_json
     assert not list(tmp_path.glob(".*.part"))                     # staging cleaned up either way
+
+
+def test_a_transient_open_failure_is_retried(monkeypatch):
+    """A refused connection to a public host must not end the run on the first attempt.
+
+    The retry loop existed for reads; an open failure escaped it, which is how a release run failed
+    with "Connection refused" against a host that worked minutes earlier.
+    """
+    from contextlib import contextmanager
+
+    from pgx import coverage
+
+    opens = {"n": 0}
+
+    @contextmanager
+    def flaky(_source, _reference, _index, name):
+        opens["n"] += 1
+        if opens["n"] < 3:
+            raise coverage.CoverageError(f"cannot open {name}: Connection refused")
+        yield object()
+
+    monkeypatch.setattr(coverage, "_open", flaky)
+    monkeypatch.setattr(coverage, "_depths", lambda *_a, **_k: [("chr10", 100, 30)])
+    monkeypatch.setattr(coverage.time, "sleep", lambda _s: None)
+    out = coverage._read_region("https://x/y.cram", None, None, "y.cram", ("chr10", 1, 200), {}, 3)
+    assert out == [("chr10", 100, 30)]
+    assert opens["n"] == 3
+
+
+def test_an_open_that_never_succeeds_still_raises(monkeypatch):
+    from contextlib import contextmanager
+
+    from pgx import coverage
+
+    @contextmanager
+    def dead(_source, _reference, _index, name):
+        raise coverage.CoverageError(f"cannot open {name}: Connection refused")
+        yield  # pragma: no cover
+
+    monkeypatch.setattr(coverage, "_open", dead)
+    monkeypatch.setattr(coverage.time, "sleep", lambda _s: None)
+    with pytest.raises(coverage.CoverageError, match="Connection refused"):
+        coverage._read_region("https://x/y.cram", None, None, "y.cram", ("chr10", 1, 200), {}, 3)

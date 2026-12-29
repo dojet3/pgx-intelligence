@@ -353,8 +353,17 @@ def _read_region(source: str, reference: Path | None, index: Path | None, name: 
     """
     values: list[Depth] = []
     for attempt in range(1, attempts + 1):
-        with _open(source, reference, index, name) as handle:
-            values = list(_depths(handle, [region], thresholds, name, source))
+        try:
+            with _open(source, reference, index, name) as handle:
+                values = list(_depths(handle, [region], thresholds, name, source))
+        except CoverageError:
+            # Opening a remote alignment fails the same transient way a read does - the public
+            # hosts refuse a connection now and then - so it belongs inside the same retry rather
+            # than ending the run on the first attempt. The last attempt still raises.
+            if attempt == attempts:
+                raise
+            time.sleep(BACKOFF[min(attempt, len(BACKOFF)) - 1])
+            continue
         if any(depth for _, _, depth in values) or attempt == attempts:
             break
         time.sleep(BACKOFF[min(attempt, len(BACKOFF)) - 1])
