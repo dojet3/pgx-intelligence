@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pgx-intelligence"
-version = "0.1.0"
+version = "0.2.0"
 description = "Research pharmacogenomics pipeline: VCF -> QC -> annotation -> PGx report"
 requires-python = ">=3.11,<3.14"
 dependencies = [
@@ -14,6 +14,7 @@ dependencies = [
     "pyyaml>=6.0",
     "requests>=2.31",
     "jinja2>=3.1",
+    "openpyxl>=3.1",      # reads the vendored GeT-RM consensus workbook (src/pgx/getrm.py)
 ]
 
 [project.optional-dependencies]

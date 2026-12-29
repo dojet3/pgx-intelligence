@@ -11,7 +11,7 @@ being qualified; `NO_TRUTH` is a gene the table does not cover for that sample.
 |---|---|---|---|---|---|---|
 | CYP2C19 | 5 | 0 | 0 | 0 | 0 | 0 |
 | CYP2C9 | 5 | 0 | 0 | 0 | 0 | 0 |
-| VKORC1 | 0 | 0 | 0 | 0 | 0 | 5 |
+| VKORC1 | 5 | 0 | 0 | 0 | 0 | 0 |
 | SLCO1B1 | 0 | 2 | 3 | 0 | 0 | 0 |
 | TPMT | 5 | 0 | 0 | 0 | 0 | 0 |
 | NUDT15 | 3 | 0 | 0 | 0 | 0 | 2 |
@@ -23,8 +23,8 @@ being qualified; `NO_TRUTH` is a gene the table does not cover for that sample.
 
 | Sample | CYP2C19 | CYP2C9 | VKORC1 | SLCO1B1 | TPMT | NUDT15 | CYP2B6 | CYP3A5 | CYP4F2 |
 |---|---|---|---|---|---|---|---|---|---|
-| NA18564 | agree | agree | no truth | disagree | agree | agree | agree | agree | disagree |
-| NA18992 | agree | agree | no truth | disagree | agree | agree | ambiguous | agree | agree |
-| NA07000 | agree | agree | no truth | ambiguous | agree | agree | agree | agree | no truth |
-| HG00276 | agree | agree | no truth | ambiguous | agree | no truth | uncertain truth | agree | disagree |
-| NA19819 | agree | agree | no truth | disagree | agree | no truth | agree | agree | uncertain truth |
+| NA18564 | agree | agree | agree | disagree | agree | agree | agree | agree | disagree |
+| NA18992 | agree | agree | agree | disagree | agree | agree | ambiguous | agree | agree |
+| NA07000 | agree | agree | agree | ambiguous | agree | agree | agree | agree | no truth |
+| HG00276 | agree | agree | agree | ambiguous | agree | no truth | uncertain truth | agree | disagree |
+| NA19819 | agree | agree | agree | disagree | agree | no truth | agree | agree | uncertain truth |

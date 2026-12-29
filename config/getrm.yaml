@@ -26,15 +26,39 @@ alignments:
 # Values that mean "this assay returned nothing", not a genotype.
 no_result: ["ND", "N/A", "NA", "", "-", "Not tested", "No consensus"]
 
-# VKORC1 is in our panel but not in this table; the consolidated table reports 34 genes/loci and
-# VKORC1 is not among them, so there is nothing to compare against for it.
-genes_not_in_table: [VKORC1]
-
-# The recorded v0.2.0 run. Chosen to cover all eight comparable genes with the fewest samples;
-# every one has a 30x CRAM in the index above. 173 of the 363 table samples qualify.
+# All nine panel genes are comparable: the eight star-allele genes plus VKORC1, which the table
+# reports per variant (see variant_genes below).
 samples:
-  - NA18564      # all 8 genes
-  - NA18992      # all 8 genes
-  - NA07000      # 7, includes NUDT15
-  - HG00276      # 7, includes CYP4F2
+  - NA18564      # all 9 genes
+  - NA18992      # all 9 genes
+  - NA07000      # 8, includes NUDT15
+  - HG00276      # 8, includes CYP4F2
   - NA19819      # a second African-ancestry sample
+
+# Genes the table reports as the genotype of one named variant rather than as a star diplotype.
+# Each is declared explicitly, with both representations and a citation, because the consensus
+# representation is not always the genomic one. No strand rule is inferred and no complement is
+# applied anywhere else: see src/pgx/getrm.py.
+variant_genes:
+  VKORC1:
+    rsid: rs9923231
+    # The published header carries line breaks and the full HGVS name, so the column is found by
+    # its rsID. Matching the bare gene name finds nothing - which is how this comparison was
+    # originally and wrongly recorded as "VKORC1 is not in the table".
+    header_contains: rs9923231
+    consensus_hgvs: NM_024006.5:c.-1639G>A
+    genomic_hgvs: g.31096368C>T
+    # Verified against the vendored definition (data/references/pharmcat/alleles/VKORC1_translation
+    # .json gives chromosomeHgvsName g.31096368C>T at chr16:31096368) and against ClinVar, which
+    # documents both representations of this variant.
+    allele_map:
+      G: C
+      A: T
+    references:
+      - https://www.ncbi.nlm.nih.gov/clinvar/variation/2211/
+    # Other VKORC1 columns in the same table that this pipeline cannot compare.
+    not_compared:
+      - rsid: rs61742245
+        reason: not a defining position in the vendored PharmCAT VKORC1 definition
+      - rsid: rs72547529
+        reason: not a defining position in the vendored PharmCAT VKORC1 definition

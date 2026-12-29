@@ -29,7 +29,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from run_validation import environment, reference_info, sha256  # noqa: E402
 
-from pgx.getrm import compare_call, load_truth  # noqa: E402
+from pgx.getrm import TruthValue, compare_call, load_truth  # noqa: E402
+from pgx.runs import read_pointer, storage_id_for  # noqa: E402
 
 GENES = [g["symbol"] for g in yaml.safe_load((ROOT / "config/genes.yaml").read_text())["genes"]]
 VERDICTS = ["AGREE", "AMBIGUOUS", "DISAGREE", "ABSTAIN", "UNCERTAIN_TRUTH", "NO_TRUTH"]
@@ -118,11 +119,21 @@ def analyse(sample: str, cram: str, reference: Path, index: Path | None, work: P
     code, secs = run([sys.executable, "-m", "pgx.cli", "analyze", "-i", str(vcf), "-b", str(bed),
                       "--no-annotation", "-o", str(work / "runs")], work, "analyze")
     record["steps"]["analyze"] = {"exit_code": code, "wall_seconds": secs}
-    findings = sorted((work / "runs").rglob("findings.json"))
-    if code != 0 or not findings:
+    if code != 0:
         record["error"] = "the analysis did not produce findings"
         return record
-    record["findings"] = json.loads(findings[-1].read_text())
+    # Same pointer the reuse path uses, for the same reason: the newest published run, not whatever
+    # a recursive search happens to sort last.
+    try:
+        run_dir = read_pointer((work / "runs") / storage_id_for(work / "runs", sample))
+    except Exception as exc:                                  # noqa: BLE001 - reported, not raised
+        record["error"] = f"could not resolve the published run: {exc}"
+        return record
+    if run_dir is None or not (run_dir / "findings.json").exists():
+        record["error"] = "the analysis did not publish a run with findings"
+        return record
+    record["findings"] = json.loads((run_dir / "findings.json").read_text())
+    record["run"] = provenance_of(record["findings"], run_dir)
     return record
 
 
@@ -179,12 +190,56 @@ def reuse(sample: str, cram: str, work: Path) -> dict:
         detail = json.loads(summary.read_text())
         record["callable"] = {k: detail[k] for k in
                               ("callable_bp", "regions_bp", "mean_depth", "intervals") if k in detail}
-    findings = sorted((work / "runs").rglob("findings.json")) if (work / "runs").exists() else []
-    if not findings:
-        record["error"] = "no findings on disk for this sample"
+    # Resolve the run through the pipeline's own LATEST pointer, which names the newest run that
+    # published successfully. A recursive search for findings.json would pick up an abandoned or
+    # half-written run from an earlier attempt and compare it as though it were the result.
+    root = work / "runs"
+    if not root.exists():
+        record["error"] = "no runs directory for this sample"
         return record
-    record["findings"] = json.loads(findings[-1].read_text())
+    try:
+        storage = storage_id_for(root, sample)
+        run_dir = read_pointer(root / storage)
+    except Exception as exc:                                  # noqa: BLE001 - reported, not raised
+        record["error"] = f"could not resolve the published run: {exc}"
+        return record
+    if run_dir is None:
+        record["error"] = "no successfully published run for this sample"
+        return record
+    path = run_dir / "findings.json"
+    if not path.exists():
+        record["error"] = f"the published run {run_dir.name} has no findings.json"
+        return record
+    record["findings"] = json.loads(path.read_text())
+    record["run"] = provenance_of(record["findings"], run_dir)
     return record
+
+
+def provenance_of(findings: dict, run_dir: Path) -> dict:
+    """What identifies the run these verdicts came from.
+
+    Recorded so a reader can tell which analysis produced a verdict and on what inputs, rather than
+    assuming the environment that generated the summary is the one that did the analysis.
+    """
+    body: dict = {
+        "run_id": run_dir.name,
+        "storage_id": findings.get("storage_id"),
+        "analysed_utc": findings.get("generated_at"),
+        "pipeline_version": findings.get("pipeline_version"),
+    }
+    prov = findings.get("provenance")
+    if isinstance(prov, dict):
+        # The whole provenance block, as the run recorded it: inputs, knowledge-base versions and
+        # the QC configuration the call was made under. Filtering it here would mean a reader of
+        # the summary cannot tell what the verdicts were computed from.
+        body["inputs"] = dict(prov)
+    quality = findings.get("quality")
+    if isinstance(quality, dict):
+        body["quality"] = {
+            stage: {k: v for k, v in detail.items() if k != "records"}
+            for stage, detail in quality.items() if isinstance(detail, dict)
+        }
+    return body
 
 
 def unknown_alleles(gene: str, consensus: str) -> list[str]:
@@ -206,21 +261,108 @@ def unknown_alleles(gene: str, consensus: str) -> list[str]:
     return [a.strip() for a in consensus.split("/") if a.strip() not in known]
 
 
-def verdicts_for(findings: dict, truth: dict[str, str]) -> dict[str, dict]:
-    """Per gene: our candidates, the consensus, how they stand, and what explains a difference."""
+class FindingsError(RuntimeError):
+    """The findings are not a usable record of a run of the requested sample."""
+
+
+def validate_findings(findings: object, sample: str) -> dict:
+    """Reject anything that is not a complete, well-formed run of the sample we asked for.
+
+    Every check here exists because its absence would turn a technical failure into a biological
+    statement: a findings file for another sample, a truncated report, a duplicated or missing gene
+    record would all otherwise be compared and recorded as this pipeline declining to call.
+    """
+    if not isinstance(findings, dict):
+        raise FindingsError(f"{sample}: findings is {type(findings).__name__}, not an object")
+    got = str(findings.get("sample") or "").strip()
+    if got != sample:
+        raise FindingsError(f"expected findings for {sample}, found {got or 'no sample field'}")
+    genes = findings.get("genes")
+    if not isinstance(genes, list) or not genes:
+        raise FindingsError(f"{sample}: findings carries no gene records")
+    seen: dict[str, int] = {}
+    for record in genes:
+        if not isinstance(record, dict) or not record.get("gene"):
+            raise FindingsError(f"{sample}: a gene record has no gene name")
+        seen[record["gene"]] = seen.get(record["gene"], 0) + 1
+    duplicated = sorted(g for g, n in seen.items() if n > 1)
+    if duplicated:
+        raise FindingsError(f"{sample}: duplicate gene records for {duplicated}")
+    absent = [g for g in GENES if g not in seen]
+    if absent:
+        raise FindingsError(f"{sample}: findings has no record for {absent}")
+    for record in genes:
+        if record["gene"] not in GENES:
+            continue
+        status = record.get("status")
+        if not isinstance(status, str) or not status:
+            raise FindingsError(f"{sample}: {record['gene']} has no status")
+        diplotypes = record.get("diplotypes")
+        if diplotypes is not None and not isinstance(diplotypes, list):
+            raise FindingsError(f"{sample}: {record['gene']} diplotypes is not a list")
+        if status == "CALLED" and not diplotypes:
+            raise FindingsError(f"{sample}: {record['gene']} is CALLED with no diplotype")
+    return findings
+
+
+def our_variant_genotype(call: dict, rsid: str) -> list[str]:
+    """Our genotype at one position, as `C/T`, for a gene the consensus reports per variant.
+
+    Read from the evidence rather than from the diplotype text, so the comparison rests on the
+    called bases themselves. A position that was not observed yields no call: the evidence model
+    already distinguishes that from a reference genotype, and this must not flatten the two.
+    """
+    for variant in call.get("evidence_variants") or []:
+        if variant.get("rsid") != rsid:
+            continue
+        genotype = variant.get("genotype")
+        if not isinstance(genotype, list) or len(genotype) != 2:
+            return []
+        if any(not isinstance(b, str) or not b for b in genotype):
+            return []
+        if variant.get("source") in {"FAILED_QC", "MISSING", "UNVERIFIED", "AMBIGUOUS"}:
+            return []
+        return ["/".join(sorted(genotype))]
+    return []
+
+
+def verdicts_for(findings: dict, truth: dict[str, TruthValue], sample: str) -> dict[str, dict]:
+    """Per gene: our candidates, the consensus, how they stand, and what is known about a difference.
+
+    `findings` must already have passed `validate_findings`; this function assumes a real run and
+    reads an absent call as a genuine no-call, which is only true once that holds.
+    """
+    validate_findings(findings, sample)
     calls = {g["gene"]: g for g in findings.get("genes", [])}
     out = {}
     for gene in GENES:
-        call = calls.get(gene, {})
-        ours = call.get("diplotypes", [])
+        call = calls[gene]
         consensus = truth.get(gene)
+        if consensus is not None and consensus.kind == "variant":
+            ours = our_variant_genotype(call, consensus.rsid or "")
+        else:
+            ours = call.get("diplotypes") or []
         verdict = compare_call(ours, consensus)
-        item = {"ours": ours, "getrm": consensus, "verdict": verdict,
-                "status": call.get("status"), "phenotype": call.get("phenotype")}
-        if verdict in ("DISAGREE", "AMBIGUOUS") and consensus:
-            # describe it, do not re-decide it
-            item["refines_consensus"] = refines(gene, ours, consensus)
-            item["consensus_alleles_not_in_definitions"] = unknown_alleles(gene, consensus)
+        item: dict = {
+            "ours": ours,
+            "getrm": consensus.raw if consensus else None,
+            "verdict": verdict,
+            "status": call.get("status"),
+            "phenotype": call.get("phenotype"),
+            "phenotype_resolution": call.get("phenotype_resolution"),
+            "compatible_diplotypes": call.get("compatible_diplotypes"),
+            "competing_outcomes": call.get("competing_outcomes") or [],
+        }
+        if consensus is not None:
+            item["getrm_detail"] = consensus.as_dict()
+        if verdict in ("DISAGREE", "AMBIGUOUS") and consensus is not None:
+            # Describe it; do not re-decide it. Both fields below are statements about the current
+            # allele definitions, which is all they can be: a subset relationship says our call is
+            # compatible with the consensus and more specific, and says nothing about which variants
+            # the contributing assays actually tested. Published renamings and per-sample assay
+            # evidence are recorded in docs/VALIDATION.md with their sources, not asserted here.
+            item["refines_consensus_in_current_definitions"] = refines(gene, ours, consensus.raw)
+            item["consensus_alleles_not_in_definitions"] = unknown_alleles(gene, consensus.raw)
             item["genotype_only"] = call.get("genotype_only", False)
         out[gene] = item
     return out
@@ -270,7 +412,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Validate calls against the GeT-RM consensus.")
     ap.add_argument("--reference", type=Path, required=True, help="GRCh38 FASTA for CRAM decoding")
     ap.add_argument("--index", type=Path, default=None,
-                    help="a CRAM index to use for every sample; by default each sample's is fetched")
+                    help="a CRAM index for a single-sample run; each sample's is fetched by default")
     ap.add_argument("--samples", nargs="*", help="override the samples in config/getrm.yaml")
     ap.add_argument("--limit", type=int, default=None, help="use only the first N samples")
     ap.add_argument("--out", type=Path, default=ROOT / "docs/validation")
@@ -291,6 +433,11 @@ def main() -> None:
     samples = args.samples or config["samples"]
     if args.limit:
         samples = samples[: args.limit]
+    if args.index is not None and len(samples) > 1:
+        # An index belongs to one CRAM. Reusing it across samples would either fail or, worse,
+        # decode one sample's alignment against another's index.
+        sys.exit("--index applies to a single CRAM; run one sample at a time or omit it so each "
+                 "sample's index is fetched")
     truth = load_truth(table, GENES, config)
     unknown = [s for s in samples if s not in truth]
     if unknown:
@@ -311,7 +458,15 @@ def main() -> None:
         # A sample whose run failed contributes no verdicts. Computing them would read every gene
         # as ABSTAIN - this pipeline declining to call - when in fact nothing was analysed.
         if not record.get("error"):
-            record["verdicts"] = verdicts_for(record.get("findings") or {}, truth[sample])
+            try:
+                record["verdicts"] = verdicts_for(
+                    record.get("findings") or {}, truth[sample], sample
+                )
+            except FindingsError as exc:
+                # Unusable findings are a technical failure of this run, recorded as one. Comparing
+                # them anyway would publish ABSTAIN verdicts for a run that produced no evidence.
+                record["error"] = f"findings rejected: {exc}"
+                record.pop("verdicts", None)
         record.pop("findings", None)          # the full findings stay in the run directory
         records.append(record)
         if record.get("error"):
@@ -324,18 +479,26 @@ def main() -> None:
 
     payload = {
         "generated_utc": datetime.now(UTC).isoformat(timespec="seconds"),
-        "environment": environment(),
+        # The environment this summary was generated in. For a reused run it is NOT necessarily the
+        # environment the analysis ran in; each sample's own `run.inputs` and `run.pipeline_version`
+        # describe that.
+        "summary_environment": environment(),
         "reference": reference_info(args.reference),
         # the YAML carries a date; JSON does not have one
         "source": {k: (v.isoformat() if hasattr(v, "isoformat") else v)
                    for k, v in {**config["source"], "sha256_verified": digest}.items()},
         "alignments": config["alignments"],
-        "genes_not_in_table": config.get("genes_not_in_table", []),
+        "variant_genes": config.get("variant_genes", {}),
         "caveats": [
             "GeT-RM is a laboratory consensus across methods and sites, not absolute truth.",
             "The samples are immortalised cell lines, not patients.",
             "Verdicts are reported separately and never summed into an accuracy figure.",
             "No nomenclature is translated: a legacy allele name reads as a disagreement.",
+            "A difference is not evidence about what an assay measured: the published materials do "
+            "not record which variants were covered for an individual sample.",
+            "No phenotype agreement is claimed; GeT-RM publishes genotypes, not phenotypes.",
+            "summary_environment describes where this summary was generated, which for a reused "
+            "run is not necessarily where the analysis ran; see each sample's run block.",
         ],
         "per_gene": tally(records),
         "samples": records,

@@ -22,7 +22,7 @@ No genomic files are committed. The samples and modes are defined in [`config/va
 > grew to nine genes in v0.2.0 (CYP2B6, CYP3A5, CYP4F2); the figures below are the recorded
 > v0.1.0 run and are not restated for the wider panel until the v0.2.0 validation re-run. Agreement between two tools is a
 > **consistency** check. It is not a measure of accuracy. Accuracy against independently characterised PGx genotypes
-> (CDC GeT-RM) is **planned for v0.2.0** and has not been done.
+> (CDC GeT-RM) is in section 5 below.
 
 ## 1. Our matcher vs PharmCAT on the same input (stage 6, every run)
 
@@ -155,15 +155,36 @@ Genetic Testing Reference Materials program, produced by multiple laboratories u
 methods on the same cell lines.
 
 **What it is not.** GeT-RM is a laboratory *consensus*, not absolute truth. A consensus can be
-wrong, it is published at the resolution the contributing assays had, and the samples are
-immortalised cell lines rather than patients. Nor is agreement here evidence about clinical
-performance.
+wrong, the samples are immortalised cell lines rather than patients, and — in the publisher's own
+words on the table's `Table Info.` sheet — "Allele nomenclature and genotypes are listed as
+published in each GeT-RM study", so "the information in this table may not reflect the most current
+allele designations or definitions". Nor is agreement here evidence about clinical performance.
 
 Run: `scripts/run_getrm.py`, five samples, full record in
 [`getrm-v0.2.0.json`](validation/getrm-v0.2.0.json) and
 [`getrm-v0.2.0.md`](validation/getrm-v0.2.0.md). Each sample is fetched from the joint-called
 1000 Genomes VCF, given a callable-regions BED derived from its own 30x CRAM, and analysed. The
-table is vendored with its SHA-256 recorded in `config/getrm.yaml`.
+table is vendored with its SHA-256 recorded in `config/getrm.yaml`. Each sample's record carries the
+provenance of the run its verdicts came from — run id, the analysing pipeline version, inputs,
+knowledge-base versions and the QC configuration — because the environment that generated this
+summary is not necessarily the one that performed the analysis.
+
+### Two kinds of consensus value
+
+Most genes are published as a star diplotype. VKORC1 is published as the genotype of one named
+variant, rs9923231, under the representation its reference transcript uses
+(`NM_024006.5:c.-1639G>A`) — the opposite strand to the genomic representation in the allele
+definitions and in a VCF (`g.31096368C>T`). The two are mapped for that locus alone, declared
+explicitly in `config/getrm.yaml` with both representations and a citation, and verified against the
+vendored definition file and [ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/variation/2211/). No
+strand rule is inferred and no complement is applied to any other locus. Both forms are kept in the
+output so a reader can check the translation rather than trust it.
+
+> Corrected after review: this comparison originally matched the column by the bare gene name,
+> found nothing — the published header carries the full HGVS name — and recorded VKORC1 as "not in
+> the table", which was then published as a fact. It is in the table, and the five samples agree.
+> The column is now located by rsID and a configured variant gene that cannot be found stops the
+> run.
 
 ### Verdicts, reported separately
 
@@ -175,14 +196,14 @@ They are **never summed into an accuracy figure**, because they do not mean the 
 | `AMBIGUOUS` | the consensus is among our candidates, but we did not pick it |
 | `DISAGREE` | the consensus is not among our candidates |
 | `ABSTAIN` | we made no call; the behaviour this pipeline is built around |
-| `UNCERTAIN_TRUTH` | the consensus itself is qualified — GeT-RM parenthesises an allele its methods did not all confirm |
+| `UNCERTAIN_TRUTH` | the consensus itself is qualified — GeT-RM parenthesises "alleles not confirmed by 2 or more assays" |
 | `NO_TRUTH` | the table does not cover that gene for that sample |
 
 | Gene | AGREE | AMBIGUOUS | DISAGREE | ABSTAIN | UNCERTAIN_TRUTH | NO_TRUTH |
 |---|---|---|---|---|---|---|
 | CYP2C19 | 5 | 0 | 0 | 0 | 0 | 0 |
 | CYP2C9 | 5 | 0 | 0 | 0 | 0 | 0 |
-| VKORC1 | 0 | 0 | 0 | 0 | 0 | 5 |
+| VKORC1 | 5 | 0 | 0 | 0 | 0 | 0 |
 | SLCO1B1 | 0 | 2 | 3 | 0 | 0 | 0 |
 | TPMT | 5 | 0 | 0 | 0 | 0 | 0 |
 | NUDT15 | 3 | 0 | 0 | 0 | 0 | 2 |
@@ -190,36 +211,63 @@ They are **never summed into an accuracy figure**, because they do not mean the 
 | CYP3A5 | 5 | 0 | 0 | 0 | 0 | 0 |
 | CYP4F2 | 1 | 0 | 2 | 0 | 1 | 1 |
 
-VKORC1 is in the panel and not in this table, so there is nothing to compare for it.
+A technical failure never reaches this table: a sample whose run fails, or whose findings do not
+validate as a complete run of that sample, contributes no verdicts and is reported as a failure.
+Counting it as `ABSTAIN` would present a broken run as a conservative call.
 
-### Every difference, and what caused it
+### The five differences, and what is actually established
 
-No allele name is translated anywhere in this comparison: an invented equivalence would be an
-unvalidated claim dressed up as data processing. Instead each difference carries two facts read
-from the same definitions both tools use — whether our call *refines* the consensus (every variant
-defining a consensus allele also defines ours), and whether the consensus uses an allele name the
-current definitions do not carry at all.
+No allele name is translated anywhere in this comparison, and the verdicts below are computed from
+the published text as written. What follows separates **what the sources confirm** from **what
+remains unresolved**; the uncertainty of our own call (`phenotype_resolution`,
+`compatible_diplotypes`, `competing_outcomes`) is preserved per gene in the JSON.
 
-| Sample | Gene | Ours | GeT-RM | Cause |
+| Sample | Gene | Ours | GeT-RM | Status |
 |---|---|---|---|---|
-| NA18564 | SLCO1B1 | `*1/*37` | `*1/*1` | **refinement** — `*37` is rs2306283, which the consensus assay did not test. Normal Function either way |
-| NA18564 | CYP4F2 | `*3/*4` | `*3/*3` | **refinement** — `*4` is `*3` plus rs3093105 |
-| HG00276 | CYP4F2 | `*1/*5` | `*1/*1` | **refinement** — `*5` is rs3093200, untested by that assay |
-| NA19819 | SLCO1B1 | `*37/*37` | `*1B/*1B` | **nomenclature** — `*1B` is not a name in the current definitions. Normal Function either way |
-| NA18992 | SLCO1B1 | `*1/*15` or `*1/*45` | `*1/*17` | **nomenclature** — `*17` is not in the current definitions either. Decreased Function on our side |
-| NA07000, HG00276 | SLCO1B1 | `*1/*15` or `*1/*45` | `*1/*15` | **our ambiguity** — we do not separate `*15` from `*45`. Decreased Function either way |
-| NA18992 | CYP2B6 | `*1/*6` or `*1/*9` | `*1/*6` | **our ambiguity** — Intermediate Metabolizer either way |
+| NA19819 | SLCO1B1 | `*37/*37` | `*1B/*1B` | **Renaming, confirmed.** PharmVar lists `*37.001` with the legacy labels `*1B`/`*1F`, defined by rs2306283 — the same haplotype under its current name |
+| NA18992 | SLCO1B1 | `*1/*15` or `*1/*45` | `*1/*17` | **Renaming, confirmed.** `*17` is now `*15.001`; our candidate set contains the consensus call under its current name, so at name level this is our ambiguity, not a missing allele |
+| NA07000, HG00276 | SLCO1B1 | `*1/*15` or `*1/*45` | `*1/*15` | **Our ambiguity.** We do not separate `*15` from `*45` on this evidence |
+| NA18992 | CYP2B6 | `*1/*6` or `*1/*9` | `*1/*6` | **Our ambiguity.** |
+| NA18564 | SLCO1B1 | `*1/*37` | `*1/*1` | **Unresolved.** We call one copy of rs2306283; the consensus names none |
+| NA18564 | CYP4F2 | `*3/*4` | `*3/*3` | **Unresolved.** `*4` is `*3` plus rs3093105 |
+| HG00276 | CYP4F2 | `*1/*5` | `*1/*1` | **Unresolved.** `*5` is rs3093200 |
 
-So SLCO1B1's zero in the `AGREE` column is not five wrong calls: three are name-level differences
-between a 2016-era characterisation and 2024 definitions, and two are this pipeline declining to
-choose between candidates it cannot separate. Reporting it as "0% concordance" would be as
-misleading as hiding it. **In none of the eight differences do the two sources contradict each
-other about a variant**, and in every one where a phenotype exists on both sides, the phenotype is
-the same.
+**Confirmed by the sources.** The two SLCO1B1 legacy names are documented renamings, not absent
+alleles: PharmVar lists `SLCO1B1*37.001` under the legacy labels `*1B` and `*1F`
+([PharmVar SLCO1B1](https://www.pharmvar.org/gene/SLCO1B1);
+[GeneFocus](https://pmc.ncbi.nlm.nih.gov/articles/PMC10900141/)), and `*17` is now carried as
+`*15.001`. The table mixes both eras within one column — `*1B/*1B` and `*1/*15` appear in the same
+SLCO1B1 column for different samples — which is consistent with the publisher's note that
+genotypes are listed as each study published them.
 
-What this does leave unresolved: comparing against a reference published under older nomenclature
-needs a curated mapping between allele-name versions to go further, and this project does not have
-one. Until it does, SLCO1B1 and CYP4F2 agreement with GeT-RM cannot be measured at the name level.
+**Not established.** For the three cases marked unresolved, an earlier version of this document
+claimed the consensus assay had not tested the variant in question. That claim is withdrawn: it was
+inferred from a subset relationship between allele definitions, which shows only that our call is
+compatible with the consensus and more specific. It is not evidence about what any assay measured.
+The contributing study for SLCO1B1 and CYP4F2 in these samples is reference 2 in the table
+([PMID 26621101](https://pmc.ncbi.nlm.nih.gov/articles/PMC4695224/)), which lists `*1B` and `*17`
+among alleles verified by two or more methods — so that panel could call them. Against that, the
+publisher states that a `*1` designation "indicates that no variants were identified. There may be
+variants present in the sample that were not tested using the study assays." The published
+materials do not record which variants were covered for an individual sample, so **whether these
+three are a variant-level discrepancy or an untested position cannot be decided from them**, and
+this document does not decide it. Resolving them needs the per-sample assay evidence.
+
+Consequently there is **no claim here that none of the differences contradict a variant**. Four are
+explained; three are open.
+
+**On phenotypes.** The JSON records *our* phenotype for our own call. GeT-RM publishes genotypes,
+not phenotypes, and no independently derived GeT-RM phenotype was obtained, so this document makes
+no claim of phenotype agreement. Deriving one by feeding the consensus diplotype through our own
+CPIC tables would compare our interpretation with itself.
+
+### What this leaves unmeasured
+
+Name-level agreement for SLCO1B1 and CYP4F2 cannot be summarised as a concordance figure from this
+run: three of five SLCO1B1 comparisons turn on nomenclature era, and resolving them properly needs a
+curated mapping between allele-name versions, which this project does not have. Inventing one to
+raise the figure would be the failure this project exists to avoid. It is the first item in the
+v0.3.0 backlog.
 
 ### Reproducing it
 
@@ -228,10 +276,13 @@ python3 scripts/run_getrm.py --reference data/references/grch38_pgx_masked.fa.bg
 ```
 
 About ten minutes per sample, most of it reading the remote CRAM. `--samples` and `--limit` shorten
-a run; `--from-work` rebuilds the summary from runs already on disk. The public hosts drop a read
-now and then, so the fetch is retried three times before a sample is recorded as failed — and a
-failed sample contributes **no** verdicts, since counting it as `ABSTAIN` would read a technical
-failure as a conservative call.
+a run; `--from-work` rebuilds the summary from runs already on disk, resolving each through the
+pipeline's own `LATEST` pointer so an abandoned run cannot be read as the result. The public hosts
+drop a read now and then, so the fetch is retried three times before a sample is recorded as failed.
+
+The committed artifact was regenerated this way after the comparison was corrected: the findings
+themselves are unchanged — each sample's `run.run_id` identifies the analysis — and only the
+comparison against the consensus was recomputed.
 
 ## 6. Known limitations relevant to these results
 
@@ -243,5 +294,5 @@ failure as a conservative call.
   - It is an **experimental convenience** for this cross-check only. It is not a validated replacement for GRCh38.
   - Sequence identity was spot-checked against the source FASTA, not exhaustively verified.
   - Its SHA-256 and type are recorded in the results file. Use the full GRCh38 FASTA whenever it is available.
-- **GeT-RM:** validation against GeT-RM reference materials is **planned for v0.2.0**. CYP2D6 is out of scope for v0.1.0.
+- **GeT-RM:** validation against GeT-RM reference materials is in section 5. CYP2D6 remains out of scope.
 - **Acting on uncertainty:** `PARTIAL` results and provisional guidance are reported, but the report does not yet say whether a competing candidate would change the advice, or which position would resolve it. Planned for v0.2.0: [BACKLOG.md](../BACKLOG.md).
