@@ -379,7 +379,7 @@ def test_a_call_without_a_usable_source_is_rejected(source):
     for call in targets["genes"]["VKORC1"]["calls"]:
         if call["rsid"] == "rs9923231":
             call["source"] = source
-    with pytest.raises(FindingsError, match="has no source"):
+    with pytest.raises(FindingsError, match="does not produce"):
         run_getrm.validate_targets(targets, "NA18564", {"VKORC1": "rs9923231"})
 
 
@@ -403,3 +403,69 @@ def test_a_status_of_the_wrong_type_is_rejected_not_raised(status):
                      if g["gene"] == "CYP2C9" else g for g in body["genes"]]
     with pytest.raises(FindingsError, match="matcher does not produce"):
         run_getrm.validate_findings(body, "NA18564")
+
+
+# --- the reader's assumptions, pinned at the boundary ---------------------------------------------
+
+
+def test_the_called_sources_are_real_pipeline_sources():
+    """CALLED_SOURCES is a subset of what pgx.targets defines, so the two cannot drift apart."""
+    from pgx.targets import SOURCES
+
+    assert set(run_getrm.CALLED_SOURCES) <= set(SOURCES)
+    assert set(SOURCES) == run_getrm.KNOWN_SOURCES
+
+
+@pytest.mark.parametrize("source", ["REF_CAL", "ref_call", "   ", "OBSERVED ", "REFERENCE", "null"])
+def test_a_source_the_pipeline_does_not_produce_is_rejected(source):
+    """A near-miss such as REF_CAL fell through to no-call, reading a corrupt report as an
+    abstention rather than as the broken report it is."""
+    with pytest.raises(FindingsError, match="does not produce"):
+        run_getrm.validate_targets(targets_with(source, ["C", "C"]), "NA18564",
+                                   {"VKORC1": "rs9923231"})
+
+
+@pytest.mark.parametrize("entry", [None, "rs9923231", 7, ["rs9923231"]])
+def test_a_target_entry_that_is_not_an_object_is_rejected(entry):
+    """The reader reads fields off each entry; a null before the required call raised
+    AttributeError out of it."""
+    targets = copy.deepcopy(TARGETS)
+    targets["genes"]["VKORC1"]["calls"].insert(0, entry)
+    with pytest.raises(FindingsError, match="not an object"):
+        run_getrm.validate_targets(targets, "NA18564", {"VKORC1": "rs9923231"})
+
+
+@pytest.mark.parametrize("gene", [["CYP2C19"], {"gene": "CYP2C19"}, 7, None, "", "  "])
+def test_a_gene_name_that_is_not_a_string_is_rejected(gene):
+    """`["CYP2C19"]` is unhashable and raised TypeError when used as a dictionary key."""
+    body = findings_for()
+    body["genes"] = [{"gene": gene, "status": "NO_CALL", "diplotypes": []}, *body["genes"][1:]]
+    with pytest.raises(FindingsError, match="not a gene name|not an object"):
+        run_getrm.validate_findings(body, "NA18564")
+
+
+@pytest.mark.parametrize("alleles", [["C/", "C"], ["C ", "C"], ["C,", "C"], ["/", "C"],
+                                     ["C/C", "C"], ["c", "C"], ["C*", "C"], ["-", "C"]])
+def test_an_allele_that_is_not_a_run_of_bases_is_rejected(alleles):
+    """`["C/", "C"]` was joined into "C/C/", which the diplotype comparison then read as a match
+    for "C/C" because it splits on "/" and drops the empty component. A malformed report produced
+    agreement, which is the worst way for any of this to fail."""
+    with pytest.raises(FindingsError, match="not a pair of bases"):
+        run_getrm.validate_targets(targets_with("REF_CALL", alleles), "NA18564",
+                                   {"VKORC1": "rs9923231"})
+
+
+def test_the_malformed_allele_no_longer_reaches_a_verdict():
+    """End to end for the case above: it must fail, not agree."""
+    with pytest.raises(FindingsError):
+        run_getrm.verdicts_for(findings_for(), VKORC1_TRUTH, "NA18564",
+                               targets=targets_with("REF_CALL", ["C/", "C"]))
+
+
+@pytest.mark.parametrize("alleles", [["C", "C"], ["C", "T"], ["CTT", "C"], ["C", "CTT"], ["N", "C"]])
+def test_real_allele_representations_are_accepted(alleles):
+    """Including multi-base alleles: an indel is a run of bases, not a single one."""
+    targets = targets_with("OBSERVED", alleles)
+    assert run_getrm.validate_targets(targets, "NA18564", {"VKORC1": "rs9923231"}) is targets
+    genotype, _ = run_getrm.our_variant_genotype(targets, "VKORC1", "rs9923231")
+    assert genotype == ["/".join(sorted(alleles))]

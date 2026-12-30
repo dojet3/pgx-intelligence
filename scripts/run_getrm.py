@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -31,6 +32,7 @@ from run_validation import environment, reference_info, sha256  # noqa: E402
 
 from pgx.getrm import TruthValue, compare_call, load_truth  # noqa: E402
 from pgx.runs import read_pointer, storage_id_for  # noqa: E402
+from pgx.targets import SOURCES  # noqa: E402
 
 GENES = [g["symbol"] for g in yaml.safe_load((ROOT / "config/genes.yaml").read_text())["genes"]]
 VERDICTS = ["AGREE", "AMBIGUOUS", "DISAGREE", "ABSTAIN", "UNCERTAIN_TRUTH", "NO_TRUTH"]
@@ -322,9 +324,13 @@ def validate_findings(findings: object, sample: str) -> dict:
         raise FindingsError(f"{sample}: findings carries no gene records")
     seen: dict[str, int] = {}
     for record in genes:
-        if not isinstance(record, dict) or not record.get("gene"):
-            raise FindingsError(f"{sample}: a gene record has no gene name")
-        seen[record["gene"]] = seen.get(record["gene"], 0) + 1
+        if not isinstance(record, dict):
+            raise FindingsError(
+                f"{sample}: a gene record is {type(record).__name__}, not an object")
+        gene = record.get("gene")
+        if not isinstance(gene, str) or not gene.strip():
+            raise FindingsError(f"{sample}: a gene record names {gene!r}, which is not a gene name")
+        seen[gene] = seen.get(gene, 0) + 1
     duplicated = sorted(g for g, n in seen.items() if n > 1)
     if duplicated:
         raise FindingsError(f"{sample}: duplicate gene records for {duplicated}")
@@ -372,6 +378,17 @@ CALLED_SOURCES = {
     "REF_CALL": "a reference record for this position",
     "INFERRED_REF": "no record, within a callable region: reference by this pipeline's policy",
 }
+# The sources the pipeline actually writes come from pgx.targets, so this comparison cannot drift
+# from the evidence model it reads. Anything else in a report is not a source this pipeline
+# produced, and a near-miss like "REF_CAL" must fail rather than quietly become an abstention.
+KNOWN_SOURCES = set(SOURCES)
+assert CALLED_SOURCES.keys() <= KNOWN_SOURCES, "CALLED_SOURCES must name real pgx.targets sources"
+
+# A called allele is a run of bases. Validating the representation is what stops a malformed value
+# from being joined into a genotype string: alleles like ["C/", "C"] became "C/C/", which the
+# diplotype comparison then read as a match for "C/C" because it splits on "/" and drops the empty
+# component - a malformed report producing agreement.
+BASES = re.compile(r"^[ACGTN]+$")
 
 
 def validate_targets(targets: object, sample: str, genes: dict[str, str]) -> dict:
@@ -402,19 +419,32 @@ def validate_targets(targets: object, sample: str, genes: dict[str, str]) -> dic
         calls = record.get("calls")
         if not isinstance(calls, list):
             raise FindingsError(f"{sample}: {gene} target calls are not a list")
+        # The reader walks this list and reads fields off each entry, so every entry has to be an
+        # object - a null before the required call passed validation and then raised AttributeError
+        # in the reader.
+        for position, entry in enumerate(calls):
+            if not isinstance(entry, dict):
+                raise FindingsError(
+                    f"{sample}: {gene} target call {position} is "
+                    f"{type(entry).__name__}, not an object")
         # Only this rsID has to be unique. Positions without an rsID are normal and repeat.
-        matches = [c for c in calls if isinstance(c, dict) and c.get("rsid") == rsid]
+        matches = [c for c in calls if c.get("rsid") == rsid]
         if len(matches) != 1:
             raise FindingsError(
                 f"{sample}: {gene} target calls name {rsid} {len(matches)} times, expected once")
         call = matches[0]
         source = call.get("source")
-        if not isinstance(source, str) or not source:
-            raise FindingsError(f"{sample}: {gene} {rsid} has no source")
+        # Matched exactly, not stripped: the reader selects on the exact value, so accepting a
+        # padded variant here would let it through validation and then read as a no-call.
+        if not isinstance(source, str) or source not in KNOWN_SOURCES:
+            raise FindingsError(
+                f"{sample}: {gene} {rsid} has source {source!r}, which this pipeline does not "
+                f"produce (expected one of {sorted(KNOWN_SOURCES)})"
+            )
         if source in CALLED_SOURCES:
             alleles = call.get("alleles")
             if (not isinstance(alleles, list) or len(alleles) != 2
-                    or any(not isinstance(b, str) or not b.strip() for b in alleles)):
+                    or any(not isinstance(b, str) or not BASES.match(b) for b in alleles)):
                 raise FindingsError(
                     f"{sample}: {gene} {rsid} is {source} but its alleles are not a pair of bases: "
                     f"{alleles!r}"
