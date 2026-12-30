@@ -272,3 +272,134 @@ def test_a_run_missing_its_target_calls_is_a_failure(tmp_path):
     (run_dir / "findings.json").write_text('{"sample": "NA18564", "genes": []}')
     with pytest.raises(FindingsError, match="no 04_targets.json"):
         run_getrm.load_run(run_dir, "NA18564")
+
+
+# --- the targets report as a second data boundary -------------------------------------------------
+#
+# The per-position comparison introduced a second report to trust. These cover its validation; each
+# case below was reproduced as a verdict before the check existed.
+
+VKORC1_TRUTH = {"VKORC1": run_getrm.TruthValue(
+    gene="VKORC1", kind="variant", raw="GG", comparable="C/C", rsid="rs9923231")}
+
+
+def targets_with(source: str, alleles: list | None = None, sample: str = "NA18564") -> dict:
+    out = copy.deepcopy(TARGETS)
+    out["sample"] = sample
+    for call in out["genes"]["VKORC1"]["calls"]:
+        if call["rsid"] == "rs9923231":
+            call["source"] = source
+            if alleles is not None:
+                call["alleles"] = alleles
+    return out
+
+
+def test_targets_for_another_sample_are_rejected():
+    """The worst of the reproduced cases: one sample's findings against another's positions
+    produced AGREE whenever the genotypes happened to coincide."""
+    with pytest.raises(FindingsError, match="expected target calls for NA18564, found NA19819"):
+        run_getrm.verdicts_for(findings_for(), VKORC1_TRUTH, "NA18564",
+                               targets=targets_with("REF_CALL", ["C", "C"], sample="NA19819"))
+
+
+@pytest.mark.parametrize(
+    ("targets", "match"),
+    [
+        ({}, "no sample field"),
+        ([], "not an object"),
+        ({"sample": "NA18564"}, "no genes object"),
+        ({"sample": "NA18564", "genes": []}, "no genes object"),
+        ({"sample": "NA18564", "genes": {}}, "no record for VKORC1"),
+        ({"sample": "NA18564", "genes": {"VKORC1": {}}}, "not a list"),
+        ({"sample": "NA18564", "genes": {"VKORC1": {"calls": "x"}}}, "not a list"),
+    ],
+)
+def test_a_malformed_targets_report_is_rejected(targets, match):
+    with pytest.raises(FindingsError, match=match):
+        run_getrm.validate_targets(targets, "NA18564", {"VKORC1": "rs9923231"})
+
+
+def test_a_missing_required_position_is_a_report_failure_not_an_abstention():
+    """An empty calls list is a broken report; reporting ABSTAIN would read it as a no-call."""
+    targets = copy.deepcopy(TARGETS)
+    targets["genes"]["VKORC1"]["calls"] = []
+    with pytest.raises(FindingsError, match="name rs9923231 0 times"):
+        run_getrm.validate_targets(targets, "NA18564", {"VKORC1": "rs9923231"})
+
+
+def test_a_duplicated_required_position_is_rejected():
+    """Previously the first match was taken silently, with no way to know the two disagreed."""
+    targets = copy.deepcopy(TARGETS)
+    targets["genes"]["VKORC1"]["calls"].append(
+        dict(targets["genes"]["VKORC1"]["calls"][0], alleles=["C", "C"]))
+    with pytest.raises(FindingsError, match="name rs9923231 2 times"):
+        run_getrm.validate_targets(targets, "NA18564", {"VKORC1": "rs9923231"})
+
+
+def test_positions_without_an_rsid_may_repeat():
+    """Real reports carry several calls with rsid null; only the needed rsID must be unique."""
+    targets = copy.deepcopy(TARGETS)
+    targets["genes"]["VKORC1"]["calls"] += [
+        {"rsid": None, "source": "REF_CALL", "alleles": ["A", "A"]},
+        {"rsid": None, "source": "REF_CALL", "alleles": ["G", "G"]},
+    ]
+    assert run_getrm.validate_targets(targets, "NA18564", {"VKORC1": "rs9923231"}) is targets
+
+
+@pytest.mark.parametrize(
+    ("source", "alleles", "match"),
+    [
+        ("OBSERVED", ["T"], "not a pair of bases"),
+        ("REF_CALL", ["C", "C", "C"], "not a pair of bases"),
+        ("INFERRED_REF", "CC", "not a pair of bases"),
+        ("OBSERVED", ["C", ""], "not a pair of bases"),
+        ("OBSERVED", ["C", None], "not a pair of bases"),
+    ],
+)
+def test_a_call_claiming_a_genotype_must_carry_one(source, alleles, match):
+    with pytest.raises(FindingsError, match=match):
+        run_getrm.validate_targets(targets_with(source, alleles), "NA18564",
+                                   {"VKORC1": "rs9923231"})
+
+
+@pytest.mark.parametrize("source", ["MISSING", "FAILED_QC", "UNVERIFIED", "AMBIGUOUS"])
+def test_an_examined_position_with_no_genotype_is_valid_and_abstains(source):
+    """These are results, not malformed reports: the position was examined and yielded nothing."""
+    targets = targets_with(source, ["C", "C"])
+    assert run_getrm.validate_targets(targets, "NA18564", {"VKORC1": "rs9923231"}) is targets
+    out = run_getrm.verdicts_for(findings_for(), VKORC1_TRUTH, "NA18564", targets=targets)["VKORC1"]
+    assert out["verdict"] == "ABSTAIN"
+    assert out["ours"] == []
+    assert out["our_evidence_source"] == source
+
+
+@pytest.mark.parametrize("source", [None, "", 7, []])
+def test_a_call_without_a_usable_source_is_rejected(source):
+    targets = copy.deepcopy(TARGETS)
+    for call in targets["genes"]["VKORC1"]["calls"]:
+        if call["rsid"] == "rs9923231":
+            call["source"] = source
+    with pytest.raises(FindingsError, match="has no source"):
+        run_getrm.validate_targets(targets, "NA18564", {"VKORC1": "rs9923231"})
+
+
+@pytest.mark.parametrize(("source", "alleles", "verdict"), [
+    ("OBSERVED", ["T", "T"], "DISAGREE"),
+    ("REF_CALL", ["C", "C"], "AGREE"),
+    ("INFERRED_REF", ["C", "C"], "AGREE"),
+])
+def test_valid_sources_keep_their_existing_behaviour(source, alleles, verdict):
+    out = run_getrm.verdicts_for(findings_for(), VKORC1_TRUTH, "NA18564",
+                                 targets=targets_with(source, alleles))["VKORC1"]
+    assert out["verdict"] == verdict
+    assert out["our_evidence_source"] == source
+
+
+@pytest.mark.parametrize("status", [[], {}, 7, None])
+def test_a_status_of_the_wrong_type_is_rejected_not_raised(status):
+    """`status: []` raised TypeError out of the membership test, ending the whole run."""
+    body = findings_for()
+    body["genes"] = [{"gene": "CYP2C9", "status": status, "diplotypes": []}
+                     if g["gene"] == "CYP2C9" else g for g in body["genes"]]
+    with pytest.raises(FindingsError, match="matcher does not produce"):
+        run_getrm.validate_findings(body, "NA18564")

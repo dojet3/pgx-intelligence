@@ -336,7 +336,9 @@ def validate_findings(findings: object, sample: str) -> dict:
         if gene not in GENES:
             continue
         status = record.get("status")
-        if status not in MATCHER_STATUSES:
+        # Checked for type before membership: an unhashable value such as [] raised TypeError out
+        # of the `in` test, ending the run instead of failing this sample.
+        if not isinstance(status, str) or status not in MATCHER_STATUSES:
             raise FindingsError(
                 f"{sample}: {gene} has status {status!r}, which the matcher does not produce "
                 f"(expected one of {sorted(MATCHER_STATUSES)})"
@@ -372,6 +374,54 @@ CALLED_SOURCES = {
 }
 
 
+def validate_targets(targets: object, sample: str, genes: dict[str, str]) -> dict:
+    """Reject a per-position report that is not a usable record of this sample's run.
+
+    Introduced with the per-position comparison, this is a second data boundary, and it needs the
+    same identity check as the findings: a report for one sample read against another's findings
+    produced agreement when the genotypes happened to match.
+
+    Only the positions the comparison actually needs are validated. A position that was examined and
+    came back FAILED_QC or MISSING is a valid result and stays a no-call; what is rejected here is a
+    report whose structure cannot be trusted - a missing gene, a missing or duplicated required
+    position, or a call whose fields are the wrong shape.
+    """
+    if not isinstance(targets, dict):
+        raise FindingsError(f"{sample}: target calls are {type(targets).__name__}, not an object")
+    got = str(targets.get("sample") or "").strip()
+    if got != sample:
+        raise FindingsError(
+            f"expected target calls for {sample}, found {got or 'no sample field'}")
+    body = targets.get("genes")
+    if not isinstance(body, dict):
+        raise FindingsError(f"{sample}: target calls carry no genes object")
+    for gene, rsid in genes.items():
+        record = body.get(gene)
+        if not isinstance(record, dict):
+            raise FindingsError(f"{sample}: target calls have no record for {gene}")
+        calls = record.get("calls")
+        if not isinstance(calls, list):
+            raise FindingsError(f"{sample}: {gene} target calls are not a list")
+        # Only this rsID has to be unique. Positions without an rsID are normal and repeat.
+        matches = [c for c in calls if isinstance(c, dict) and c.get("rsid") == rsid]
+        if len(matches) != 1:
+            raise FindingsError(
+                f"{sample}: {gene} target calls name {rsid} {len(matches)} times, expected once")
+        call = matches[0]
+        source = call.get("source")
+        if not isinstance(source, str) or not source:
+            raise FindingsError(f"{sample}: {gene} {rsid} has no source")
+        if source in CALLED_SOURCES:
+            alleles = call.get("alleles")
+            if (not isinstance(alleles, list) or len(alleles) != 2
+                    or any(not isinstance(b, str) or not b.strip() for b in alleles)):
+                raise FindingsError(
+                    f"{sample}: {gene} {rsid} is {source} but its alleles are not a pair of bases: "
+                    f"{alleles!r}"
+                )
+    return targets
+
+
 def our_variant_genotype(targets: dict, gene: str, rsid: str) -> tuple[list[str], str | None]:
     """Our genotype at one position, as `C/T`, plus the source it came from.
 
@@ -382,6 +432,10 @@ def our_variant_genotype(targets: dict, gene: str, rsid: str) -> tuple[list[str]
 
     An absent position is still not a reference genotype. Only an explicit call counts, and
     FAILED_QC, MISSING, UNVERIFIED and AMBIGUOUS yield no call, as they do everywhere else.
+
+    `validate_targets` must have passed for this gene and rsID; it guarantees the position is
+    present exactly once and well formed, so anything this returns no call for was examined and
+    genuinely produced no usable genotype.
     """
     body = (targets.get("genes") or {}).get(gene) or {}
     for call in body.get("calls") or []:
@@ -407,6 +461,17 @@ def verdicts_for(findings: dict, truth: dict[str, TruthValue], sample: str,
     reads an absent call as a genuine no-call, which is only true once that holds.
     """
     validate_findings(findings, sample)
+    variant_genes = {
+        gene: value.rsid for gene, value in truth.items()
+        if value.kind == "variant" and gene in GENES and value.rsid
+    }
+    if variant_genes:
+        if targets is None:
+            raise FindingsError(
+                f"{sample}: {sorted(variant_genes)} are compared per variant and need the "
+                "per-position target calls, which were not supplied"
+            )
+        validate_targets(targets, sample, variant_genes)
     calls = {g["gene"]: g for g in findings.get("genes", [])}
     out = {}
     for gene in GENES:
@@ -414,11 +479,7 @@ def verdicts_for(findings: dict, truth: dict[str, TruthValue], sample: str,
         consensus = truth.get(gene)
         source = None
         if consensus is not None and consensus.kind == "variant":
-            if targets is None:
-                raise FindingsError(
-                    f"{sample}: {gene} is compared per variant and needs the per-position target "
-                    "calls, which were not supplied"
-                )
+            assert targets is not None       # guaranteed above for every variant gene in truth
             ours, source = our_variant_genotype(targets, gene, consensus.rsid or "")
         else:
             ours = call.get("diplotypes") or []
