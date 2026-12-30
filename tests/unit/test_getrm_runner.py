@@ -469,3 +469,59 @@ def test_real_allele_representations_are_accepted(alleles):
     assert run_getrm.validate_targets(targets, "NA18564", {"VKORC1": "rs9923231"}) is targets
     genotype, _ = run_getrm.our_variant_genotype(targets, "VKORC1", "rs9923231")
     assert genotype == ["/".join(sorted(alleles))]
+
+
+# --- syntax, where a malformed value could still compare equal ------------------------------------
+
+
+@pytest.mark.parametrize("allele", ["C\n", "C\r", "C\t", "C\n\n", "\nC"])
+def test_whitespace_in_an_allele_is_rejected(allele):
+    """`re.match` with `$` also matches before a trailing newline, so "C\\n" passed and was joined
+    into "C/C\\n" - which compared equal to "C/C" once the comparison split on "/"."""
+    with pytest.raises(FindingsError, match="not a pair of bases"):
+        run_getrm.validate_targets(targets_with("REF_CALL", [allele, "C"]), "NA18564",
+                                   {"VKORC1": "rs9923231"})
+
+
+def test_a_newline_allele_no_longer_reaches_a_verdict():
+    with pytest.raises(FindingsError):
+        run_getrm.verdicts_for(findings_for(), VKORC1_TRUTH, "NA18564",
+                               targets=targets_with("REF_CALL", ["C\n", "C"]))
+
+
+@pytest.mark.parametrize("diplotype", ["*2/*3/", "*2//*3", "/*2/*3", "*2/*3/ ", "*2", "*2/",
+                                       "/*2", "*1/*2/*3", "*2 / *3 /", "/"])
+def test_a_malformed_diplotype_is_rejected(diplotype):
+    """"*2/*3/" and "*2//*3" both compared equal to "*2/*3", because the comparison splits on "/"
+    and drops empty parts. The same hazard as the allele case, on the star path."""
+    body = findings_for()
+    body["genes"] = [{"gene": "CYP2C9", "status": "CALLED", "diplotypes": [diplotype]}
+                     if g["gene"] == "CYP2C9" else g for g in body["genes"]]
+    with pytest.raises(FindingsError, match="not two allele names"):
+        run_getrm.validate_findings(body, "NA18564")
+
+
+@pytest.mark.parametrize("diplotype", [
+    "*1/*1", "*1/*15", "*3/*4", "*1/*45.001",
+    "rs9923231 reference (C)/rs9923231 variant (T)",   # a genotype-only gene's description
+])
+def test_every_diplotype_the_matcher_produces_is_accepted(diplotype):
+    """Taken from real findings, the genotype-only representation included."""
+    body = findings_for()
+    body["genes"] = [{"gene": "CYP2C9", "status": "CALLED", "diplotypes": [diplotype]}
+                     if g["gene"] == "CYP2C9" else g for g in body["genes"]]
+    assert run_getrm.validate_findings(body, "NA18564") is body
+
+
+def test_the_consensus_parser_is_not_subject_to_our_diplotype_rule():
+    """GeT-RM publishes forms of its own - parenthesised alleles, legacy names - and those are
+    parsed from the table, not produced by our matcher. Validating them against our rule would
+    reject the reference this comparison exists to use."""
+    from pgx.getrm import compare_call, normalise_diplotype
+
+    assert normalise_diplotype("(*2)/*3") == ("(*2)", "*3")
+    qualified = run_getrm.TruthValue(
+        gene="CYP4F2", kind="star", raw="(*2)/*3", comparable="(*2)/*3")
+    assert compare_call(["*2/*3"], qualified) == "UNCERTAIN_TRUTH"
+    legacy = run_getrm.TruthValue(gene="SLCO1B1", kind="star", raw="*1B/*1B", comparable="*1B/*1B")
+    assert compare_call(["*37/*37"], legacy) == "DISAGREE"

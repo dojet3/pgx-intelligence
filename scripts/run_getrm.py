@@ -358,6 +358,17 @@ def validate_findings(findings: object, sample: str) -> dict:
         for entry in diplotypes:
             if not isinstance(entry, str) or not entry.strip():
                 raise FindingsError(f"{sample}: {gene} has a diplotype that is not a name: {entry!r}")
+            # Exactly two allele names around exactly one slash. The comparison splits on "/" and
+            # drops empty parts, so "*2/*3/" and "*2//*3" both compared equal to "*2/*3" - a
+            # malformed call producing agreement. This checks the diplotypes our own matcher
+            # produced; the published consensus is parsed separately and keeps its own forms,
+            # such as "(*2)/*3".
+            parts = entry.split("/")
+            if len(parts) != 2 or not all(part.strip() for part in parts):
+                raise FindingsError(
+                    f"{sample}: {gene} diplotype {entry!r} is not two allele names separated by "
+                    "a single slash"
+                )
         # A status and its diplotypes have to agree. The matcher sets NO_CALL when nothing was
         # called and the other three only once it has candidates, so either combination the other
         # way round is a malformed record, not a result - and one of them would otherwise be
@@ -388,7 +399,9 @@ assert CALLED_SOURCES.keys() <= KNOWN_SOURCES, "CALLED_SOURCES must name real pg
 # from being joined into a genotype string: alleles like ["C/", "C"] became "C/C/", which the
 # diplotype comparison then read as a match for "C/C" because it splits on "/" and drops the empty
 # component - a malformed report producing agreement.
-BASES = re.compile(r"^[ACGTN]+$")
+# fullmatch, not match: `$` also matches just before a trailing newline, so "C\n" passed this
+# check and was joined into "C/C\n", which the comparison then read as "C/C".
+BASES = re.compile(r"[ACGTN]+")
 
 
 def validate_targets(targets: object, sample: str, genes: dict[str, str]) -> dict:
@@ -444,7 +457,7 @@ def validate_targets(targets: object, sample: str, genes: dict[str, str]) -> dic
         if source in CALLED_SOURCES:
             alleles = call.get("alleles")
             if (not isinstance(alleles, list) or len(alleles) != 2
-                    or any(not isinstance(b, str) or not BASES.match(b) for b in alleles)):
+                    or any(not isinstance(b, str) or not BASES.fullmatch(b) for b in alleles)):
                 raise FindingsError(
                     f"{sample}: {gene} {rsid} is {source} but its alleles are not a pair of bases: "
                     f"{alleles!r}"
