@@ -137,10 +137,14 @@ def analyse(sample: str, cram: str, reference: Path, index: Path | None, work: P
     except Exception as exc:                                  # noqa: BLE001 - reported, not raised
         record["error"] = f"could not resolve the published run: {exc}"
         return record
-    if run_dir is None or not (run_dir / "findings.json").exists():
-        record["error"] = "the analysis did not publish a run with findings"
+    if run_dir is None:
+        record["error"] = "the analysis did not publish a run"
         return record
-    record["findings"] = json.loads((run_dir / "findings.json").read_text())
+    try:
+        record["findings"], record["targets"] = load_run(run_dir, sample)
+    except FindingsError as exc:
+        record["error"] = str(exc)
+        return record
     record["run"] = provenance_of(record["findings"], run_dir)
     return record
 
@@ -214,13 +218,35 @@ def reuse(sample: str, cram: str, work: Path) -> dict:
     if run_dir is None:
         record["error"] = "no successfully published run for this sample"
         return record
-    path = run_dir / "findings.json"
-    if not path.exists():
-        record["error"] = f"the published run {run_dir.name} has no findings.json"
+    try:
+        record["findings"], record["targets"] = load_run(run_dir, sample)
+    except FindingsError as exc:
+        record["error"] = str(exc)
         return record
-    record["findings"] = json.loads(path.read_text())
     record["run"] = provenance_of(record["findings"], run_dir)
     return record
+
+
+def load_run(run_dir: Path, sample: str) -> tuple[dict, dict]:
+    """The findings and the per-position target calls of one published run.
+
+    Malformed JSON is raised as a FindingsError so the caller records it against this sample alone;
+    letting a decode error escape would abort a multi-sample run because one run wrote a bad file.
+    """
+    out = []
+    for name in ("findings.json", "04_targets.json"):
+        path = run_dir / name
+        if not path.exists():
+            raise FindingsError(f"{sample}: the published run {run_dir.name} has no {name}")
+        try:
+            body = json.loads(path.read_text())
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            raise FindingsError(f"{sample}: {name} in run {run_dir.name} is not valid JSON: {exc}")\
+                from exc
+        if not isinstance(body, dict):
+            raise FindingsError(f"{sample}: {name} in run {run_dir.name} is not an object")
+        out.append(body)
+    return out[0], out[1]
 
 
 def provenance_of(findings: dict, run_dir: Path) -> dict:
@@ -269,6 +295,12 @@ def unknown_alleles(gene: str, consensus: str) -> list[str]:
     return [a.strip() for a in consensus.split("/") if a.strip() not in known]
 
 
+# The statuses src/pgx/interpretation/matcher.py actually assigns. Anything else in a findings file
+# means the file was not written by this matcher, so it is not a result to compare.
+CALLING_STATUSES = {"CALLED", "CALLED_WITH_MISSING", "AMBIGUOUS"}
+MATCHER_STATUSES = CALLING_STATUSES | {"NO_CALL"}
+
+
 class FindingsError(RuntimeError):
     """The findings are not a usable record of a run of the requested sample."""
 
@@ -300,41 +332,75 @@ def validate_findings(findings: object, sample: str) -> dict:
     if absent:
         raise FindingsError(f"{sample}: findings has no record for {absent}")
     for record in genes:
-        if record["gene"] not in GENES:
+        gene = record["gene"]
+        if gene not in GENES:
             continue
         status = record.get("status")
-        if not isinstance(status, str) or not status:
-            raise FindingsError(f"{sample}: {record['gene']} has no status")
-        diplotypes = record.get("diplotypes")
-        if diplotypes is not None and not isinstance(diplotypes, list):
-            raise FindingsError(f"{sample}: {record['gene']} diplotypes is not a list")
-        if status == "CALLED" and not diplotypes:
-            raise FindingsError(f"{sample}: {record['gene']} is CALLED with no diplotype")
+        if status not in MATCHER_STATUSES:
+            raise FindingsError(
+                f"{sample}: {gene} has status {status!r}, which the matcher does not produce "
+                f"(expected one of {sorted(MATCHER_STATUSES)})"
+            )
+        if "diplotypes" not in record:
+            raise FindingsError(f"{sample}: {gene} has no diplotypes field")
+        diplotypes = record["diplotypes"]
+        if not isinstance(diplotypes, list):
+            raise FindingsError(
+                f"{sample}: {gene} diplotypes is {type(diplotypes).__name__}, not a list")
+        for entry in diplotypes:
+            if not isinstance(entry, str) or not entry.strip():
+                raise FindingsError(f"{sample}: {gene} has a diplotype that is not a name: {entry!r}")
+        # A status and its diplotypes have to agree. The matcher sets NO_CALL when nothing was
+        # called and the other three only once it has candidates, so either combination the other
+        # way round is a malformed record, not a result - and one of them would otherwise be
+        # compared and recorded as agreement.
+        if status in CALLING_STATUSES and not diplotypes:
+            raise FindingsError(f"{sample}: {gene} is {status} with no diplotype")
+        if status == "NO_CALL" and diplotypes:
+            raise FindingsError(
+                f"{sample}: {gene} is NO_CALL yet carries {len(diplotypes)} diplotype(s)")
     return findings
 
 
-def our_variant_genotype(call: dict, rsid: str) -> list[str]:
-    """Our genotype at one position, as `C/T`, for a gene the consensus reports per variant.
+# Per-position sources that carry a genotype we can compare, and what each means. A reference call
+# is a real result: the position was examined and found to carry the reference base. Which kind of
+# reference it is still matters to a reader, so the source travels with the genotype.
+CALLED_SOURCES = {
+    "OBSERVED": "a variant record for this position",
+    "REF_CALL": "a reference record for this position",
+    "INFERRED_REF": "no record, within a callable region: reference by this pipeline's policy",
+}
 
-    Read from the evidence rather than from the diplotype text, so the comparison rests on the
-    called bases themselves. A position that was not observed yields no call: the evidence model
-    already distinguishes that from a reference genotype, and this must not flatten the two.
+
+def our_variant_genotype(targets: dict, gene: str, rsid: str) -> tuple[list[str], str | None]:
+    """Our genotype at one position, as `C/T`, plus the source it came from.
+
+    Read from the per-position target calls rather than from `evidence_variants`, which carries only
+    positions that depart from the reference: REF_CALL and INFERRED_REF are filtered out of it, so
+    reading it here reported a homozygous reference call as no call at all. A hundred of the 363
+    samples in the pinned table have exactly that genotype for VKORC1.
+
+    An absent position is still not a reference genotype. Only an explicit call counts, and
+    FAILED_QC, MISSING, UNVERIFIED and AMBIGUOUS yield no call, as they do everywhere else.
     """
-    for variant in call.get("evidence_variants") or []:
-        if variant.get("rsid") != rsid:
+    body = (targets.get("genes") or {}).get(gene) or {}
+    for call in body.get("calls") or []:
+        if call.get("rsid") != rsid:
             continue
-        genotype = variant.get("genotype")
-        if not isinstance(genotype, list) or len(genotype) != 2:
-            return []
-        if any(not isinstance(b, str) or not b for b in genotype):
-            return []
-        if variant.get("source") in {"FAILED_QC", "MISSING", "UNVERIFIED", "AMBIGUOUS"}:
-            return []
-        return ["/".join(sorted(genotype))]
-    return []
+        source = call.get("source")
+        if source not in CALLED_SOURCES:
+            return [], source
+        alleles = call.get("alleles")
+        if not isinstance(alleles, list) or len(alleles) != 2:
+            return [], source
+        if any(not isinstance(b, str) or not b for b in alleles):
+            return [], source
+        return ["/".join(sorted(alleles))], source
+    return [], None
 
 
-def verdicts_for(findings: dict, truth: dict[str, TruthValue], sample: str) -> dict[str, dict]:
+def verdicts_for(findings: dict, truth: dict[str, TruthValue], sample: str,
+                 targets: dict | None = None) -> dict[str, dict]:
     """Per gene: our candidates, the consensus, how they stand, and what is known about a difference.
 
     `findings` must already have passed `validate_findings`; this function assumes a real run and
@@ -346,8 +412,14 @@ def verdicts_for(findings: dict, truth: dict[str, TruthValue], sample: str) -> d
     for gene in GENES:
         call = calls[gene]
         consensus = truth.get(gene)
+        source = None
         if consensus is not None and consensus.kind == "variant":
-            ours = our_variant_genotype(call, consensus.rsid or "")
+            if targets is None:
+                raise FindingsError(
+                    f"{sample}: {gene} is compared per variant and needs the per-position target "
+                    "calls, which were not supplied"
+                )
+            ours, source = our_variant_genotype(targets, gene, consensus.rsid or "")
         else:
             ours = call.get("diplotypes") or []
         verdict = compare_call(ours, consensus)
@@ -361,6 +433,11 @@ def verdicts_for(findings: dict, truth: dict[str, TruthValue], sample: str) -> d
             "compatible_diplotypes": call.get("compatible_diplotypes"),
             "competing_outcomes": call.get("competing_outcomes") or [],
         }
+        if consensus is not None and consensus.kind == "variant":
+            # Which kind of call produced our genotype: observed, reference record, or reference by
+            # policy. A reader can tell these apart rather than seeing one undifferentiated match.
+            item["our_evidence_source"] = source
+            item["our_evidence_meaning"] = CALLED_SOURCES.get(source or "")
         if consensus is not None:
             item["getrm_detail"] = consensus.as_dict()
         if verdict in ("DISAGREE", "AMBIGUOUS") and consensus is not None:
@@ -468,14 +545,18 @@ def main() -> None:
         if not record.get("error"):
             try:
                 record["verdicts"] = verdicts_for(
-                    record.get("findings") or {}, truth[sample], sample
+                    record.get("findings") or {}, truth[sample], sample,
+                    targets=record.get("targets"),
                 )
             except FindingsError as exc:
                 # Unusable findings are a technical failure of this run, recorded as one. Comparing
                 # them anyway would publish ABSTAIN verdicts for a run that produced no evidence.
                 record["error"] = f"findings rejected: {exc}"
                 record.pop("verdicts", None)
-        record.pop("findings", None)          # the full findings stay in the run directory
+        # Both stay in the run directory; the summary carries the verdicts and the provenance that
+        # identifies the run they came from.
+        record.pop("findings", None)
+        record.pop("targets", None)
         records.append(record)
         if record.get("error"):
             print(f"    FAILED: {record['error']}", flush=True)

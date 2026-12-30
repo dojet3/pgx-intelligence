@@ -1,8 +1,8 @@
 {
- "generated_utc": "2026-12-29T13:13:06+00:00",
+ "generated_utc": "2026-12-30T11:55:21+00:00",
  "summary_environment": {
-  "date_utc": "2026-12-29T13:13:06+00:00",
-  "git_commit": "c7e9ad5f572f5592b97fd9fd316e8a1e87d98976",
+  "date_utc": "2026-12-30T11:55:22+00:00",
+  "git_commit": "3fcbac08811bb76f8778e5f79f389c4f910dd82b",
   "git_dirty": true,
   "pgx_version": "0.2.0",
   "python": "3.13.18",
@@ -437,6 +437,8 @@
      "phenotype_resolution": "UNIQUE",
      "compatible_diplotypes": 1,
      "competing_outcomes": [],
+     "our_evidence_source": "OBSERVED",
+     "our_evidence_meaning": "a variant record for this position",
      "getrm_detail": {
       "raw": "AA",
       "kind": "variant",
@@ -847,6 +849,8 @@
      "phenotype_resolution": "UNIQUE",
      "compatible_diplotypes": 1,
      "competing_outcomes": [],
+     "our_evidence_source": "OBSERVED",
+     "our_evidence_meaning": "a variant record for this position",
      "getrm_detail": {
       "raw": "AA",
       "kind": "variant",
@@ -1261,6 +1265,8 @@
      "phenotype_resolution": "UNIQUE",
      "compatible_diplotypes": 1,
      "competing_outcomes": [],
+     "our_evidence_source": "OBSERVED",
+     "our_evidence_meaning": "a variant record for this position",
      "getrm_detail": {
       "raw": "GA",
       "kind": "variant",
@@ -1663,6 +1669,8 @@
      "phenotype_resolution": "UNIQUE",
      "compatible_diplotypes": 1,
      "competing_outcomes": [],
+     "our_evidence_source": "OBSERVED",
+     "our_evidence_meaning": "a variant record for this position",
      "getrm_detail": {
       "raw": "GA",
       "kind": "variant",
@@ -2070,6 +2078,8 @@
      "phenotype_resolution": "UNIQUE",
      "compatible_diplotypes": 1,
      "competing_outcomes": [],
+     "our_evidence_source": "OBSERVED",
+     "our_evidence_meaning": "a variant record for this position",
      "getrm_detail": {
       "raw": "GA",
       "kind": "variant",

@@ -180,6 +180,26 @@ vendored definition file and [ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/vari
 strand rule is inferred and no complement is applied to any other locus. Both forms are kept in the
 output so a reader can check the translation rather than trust it.
 
+Our side of a per-variant comparison is read from the run's **per-position target calls**
+(`04_targets.json`), not from the report's `evidence_variants`, which carries only positions that
+depart from the reference. Each genotype is reported with the source that produced it, so a reader
+can tell the three apart:
+
+| Source | Meaning | Counts as a call |
+|---|---|---|
+| `OBSERVED` | a variant record for this position | yes |
+| `REF_CALL` | a reference record for this position | yes |
+| `INFERRED_REF` | no record, inside a callable region: reference by this pipeline's policy | yes |
+| `FAILED_QC`, `MISSING`, `UNVERIFIED`, `AMBIGUOUS` | no usable genotype | no |
+| position absent entirely | nothing was recorded | no — never read as reference |
+
+> Corrected after review: reading `evidence_variants` meant a homozygous **reference** genotype came
+> back as no call at all, because `REF_CALL` and `INFERRED_REF` are filtered out of that list. None
+> of these five samples has that genotype for VKORC1, which is why it went unnoticed — but 100 of
+> the table's 363 samples do, so the comparison would have reported `ABSTAIN` for every one of them.
+> This is the same mistake as the one above in a different place: a reference call is a result, and
+> treating the absence of a variant record as the absence of a call inverts it.
+
 > Corrected after review: this comparison originally matched the column by the bare gene name,
 > found nothing — the published header carries the full HGVS name — and recorded VKORC1 as "not in
 > the table", which was then published as a fact. It is in the table, and the five samples agree.

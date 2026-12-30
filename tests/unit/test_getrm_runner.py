@@ -6,7 +6,9 @@ all have to stay out of the verdicts rather than appear as this pipeline declini
 """
 from __future__ import annotations
 
+import copy
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -114,27 +116,6 @@ def test_tally_excludes_a_failed_sample():
         assert counts[gene]["ABSTAIN"] == 0
 
 
-def test_our_variant_genotype_reads_the_called_bases():
-    call = {"evidence_variants": [
-        {"rsid": "rs9923231", "genotype": ["T", "C"], "source": "OBSERVED"}]}
-    assert run_getrm.our_variant_genotype(call, "rs9923231") == ["C/T"]
-
-
-@pytest.mark.parametrize(
-    "variant",
-    [
-        {"rsid": "rs9923231", "genotype": ["C"], "source": "OBSERVED"},          # not a pair
-        {"rsid": "rs9923231", "genotype": None, "source": "OBSERVED"},
-        {"rsid": "rs9923231", "genotype": ["C", "T"], "source": "FAILED_QC"},
-        {"rsid": "rs9923231", "genotype": ["C", "T"], "source": "MISSING"},
-        {"rsid": "other", "genotype": ["C", "T"], "source": "OBSERVED"},
-    ],
-)
-def test_a_position_without_usable_evidence_yields_no_call(variant):
-    """Uncalled is not reference. The evidence model draws that line and this must not blur it."""
-    assert run_getrm.our_variant_genotype({"evidence_variants": [variant]}, "rs9923231") == []
-
-
 def test_reuse_requires_a_published_run(tmp_path):
     """No LATEST pointer means no completed run; a stray findings.json must not stand in for one."""
     work = tmp_path / "NA18564"
@@ -144,3 +125,150 @@ def test_reuse_requires_a_published_run(tmp_path):
     record = run_getrm.reuse("NA18564", "https://example.invalid/NA18564.final.cram", work)
     assert "error" in record
     assert "findings" not in record
+
+
+# --- per-position genotypes for a variant gene ---------------------------------------------------
+#
+# Every case below runs against real pipeline output (tests/fixtures/NA18564_04_targets.json, the
+# 04_targets.json of an actual run reduced to three genes), not a hand-written structure, because
+# the defect these cover was a mismatch between what the pipeline writes and what the comparison
+# read.
+
+TARGETS = json.loads((ROOT / "tests/fixtures/NA18564_04_targets.json").read_text())
+
+
+def a_call(gene: str, rsid: str) -> dict:
+    return next(c for c in TARGETS["genes"][gene]["calls"] if c["rsid"] == rsid)
+
+
+def test_an_observed_variant_is_read_from_the_target_calls():
+    assert run_getrm.our_variant_genotype(TARGETS, "VKORC1", "rs9923231") == (["T/T"], "OBSERVED")
+
+
+def test_an_observed_reference_call_is_a_call_not_an_abstention():
+    """REF_CALL is filtered out of evidence_variants, which is why reading that list reported a
+    homozygous reference genotype as no call. A hundred of the table's 363 samples are exactly
+    this case for VKORC1."""
+    call = a_call("CYP2C19", "rs12248560")
+    assert call["source"] == "REF_CALL"
+    assert run_getrm.our_variant_genotype(TARGETS, "CYP2C19", "rs12248560") == (["C/C"], "REF_CALL")
+
+
+def test_a_policy_inferred_reference_is_a_call_and_says_so():
+    """INFERRED_REF is this pipeline's own policy - absent from the VCF, inside a callable region.
+    It counts as a call, and the source travels with it so a reader can tell it from an observed
+    reference."""
+    call = a_call("CYP2C19", "rs55752064")
+    assert call["source"] == "INFERRED_REF" and call["ref"] == "T"
+    genotype, source = run_getrm.our_variant_genotype(TARGETS, "CYP2C19", "rs55752064")
+    assert (genotype, source) == (["T/T"], "INFERRED_REF")
+    assert "policy" in run_getrm.CALLED_SOURCES[source]
+
+
+def test_a_qc_failed_position_yields_no_call():
+    call = a_call("SLCO1B1", "rs71581941")
+    assert call["source"] == "FAILED_QC"
+    assert run_getrm.our_variant_genotype(TARGETS, "SLCO1B1", "rs71581941") == ([], "FAILED_QC")
+
+
+def test_an_absent_position_is_never_assumed_to_be_reference():
+    """The failure this whole comparison is built to avoid: no record is not a reference genotype."""
+    assert run_getrm.our_variant_genotype(TARGETS, "VKORC1", "rs00000000") == ([], None)
+    assert run_getrm.our_variant_genotype(TARGETS, "TPMT", "rs9923231") == ([], None)
+
+
+@pytest.mark.parametrize(
+    ("source", "alleles", "expected"),
+    [
+        ("REF_CALL", ["C", "C"], ["C/C"]),          # the 100-sample case
+        ("OBSERVED", ["C", "T"], ["C/T"]),          # heterozygous
+        ("OBSERVED", ["T", "C"], ["C/T"]),          # unordered
+        ("OBSERVED", ["T", "T"], ["T/T"]),          # homozygous alternate
+        ("INFERRED_REF", ["C", "C"], ["C/C"]),
+        ("MISSING", ["C", "C"], []),
+        ("FAILED_QC", ["C", "T"], []),
+        ("UNVERIFIED", ["C", "T"], []),
+        ("AMBIGUOUS", ["C", "T"], []),
+    ],
+)
+def test_each_source_and_genotype_combination(source, alleles, expected):
+    targets = copy.deepcopy(TARGETS)
+    for call in targets["genes"]["VKORC1"]["calls"]:
+        if call["rsid"] == "rs9923231":
+            call.update(source=source, alleles=alleles)
+    assert run_getrm.our_variant_genotype(targets, "VKORC1", "rs9923231")[0] == expected
+
+
+def test_a_homozygous_reference_sample_agrees_with_a_gg_consensus():
+    """End to end for the missed case: consensus GG normalises to C/C and our REF_CALL matches."""
+    targets = copy.deepcopy(TARGETS)
+    for call in targets["genes"]["VKORC1"]["calls"]:
+        if call["rsid"] == "rs9923231":
+            call.update(source="REF_CALL", alleles=["C", "C"])
+    truth = {"VKORC1": run_getrm.TruthValue(
+        gene="VKORC1", kind="variant", raw="GG", comparable="C/C", rsid="rs9923231")}
+    out = run_getrm.verdicts_for(findings_for(), truth, "NA18564", targets=targets)["VKORC1"]
+    assert out["verdict"] == "AGREE"
+    assert out["ours"] == ["C/C"]
+    assert out["our_evidence_source"] == "REF_CALL"
+
+
+def test_comparing_a_variant_gene_without_target_calls_is_a_failure_not_an_abstention():
+    """Rather than silently reporting no call because the per-position data was not supplied."""
+    truth = {"VKORC1": run_getrm.TruthValue(
+        gene="VKORC1", kind="variant", raw="GG", comparable="C/C", rsid="rs9923231")}
+    with pytest.raises(FindingsError, match="per-position target calls"):
+        run_getrm.verdicts_for(findings_for(), truth, "NA18564", targets=None)
+
+
+# --- malformed findings at the sample boundary ---------------------------------------------------
+
+@pytest.mark.parametrize(
+    ("status", "extra", "match"),
+    [
+        ("CALLED_WITH_MISSING", {}, "no diplotypes field"),
+        ("NO_CALL", {}, "no diplotypes field"),
+        ("AMBIGUOUS", {}, "no diplotypes field"),
+        ("NO_CALL", {"diplotypes": ["*1/*1"]}, "NO_CALL yet carries"),
+        ("TOTALLY_BOGUS", {"diplotypes": ["*1/*1"]}, "matcher does not produce"),
+        ("CALLED", {"diplotypes": [{"not": "a name"}]}, "not a name"),
+        ("CALLED", {"diplotypes": ["  "]}, "not a name"),
+        ("CALLED", {"diplotypes": "*1/*1"}, "not a list"),
+        ("CALLED", {"diplotypes": []}, "CALLED with no diplotype"),
+        ("AMBIGUOUS", {"diplotypes": []}, "AMBIGUOUS with no diplotype"),
+    ],
+)
+def test_an_inconsistent_status_and_diplotype_pair_is_rejected(status, extra, match):
+    """Each of these was reproduced by the review as a verdict - ABSTAIN or, worse, AGREE."""
+    body = findings_for()
+    body["genes"] = [{"gene": "CYP2C9", "status": status, **extra} if g["gene"] == "CYP2C9" else g
+                     for g in body["genes"]]
+    with pytest.raises(FindingsError, match=match):
+        run_getrm.validate_findings(body, "NA18564")
+
+
+@pytest.mark.parametrize("status", sorted(run_getrm.MATCHER_STATUSES))
+def test_every_status_the_matcher_produces_is_accepted(status):
+    diplotypes = [] if status == "NO_CALL" else ["*1/*1"]
+    body = findings_for()
+    body["genes"] = [{"gene": "CYP2C9", "status": status, "diplotypes": diplotypes}
+                     if g["gene"] == "CYP2C9" else g for g in body["genes"]]
+    assert run_getrm.validate_findings(body, "NA18564") is body
+
+
+def test_malformed_json_is_recorded_against_one_sample(tmp_path):
+    """A bad file must fail its own sample, not abort the samples that ran correctly."""
+    run_dir = tmp_path / "20260101T000000Z-aaaaaa"
+    run_dir.mkdir(parents=True)
+    (run_dir / "findings.json").write_text("{not json")
+    (run_dir / "04_targets.json").write_text("{}")
+    with pytest.raises(FindingsError, match="not valid JSON"):
+        run_getrm.load_run(run_dir, "NA18564")
+
+
+def test_a_run_missing_its_target_calls_is_a_failure(tmp_path):
+    run_dir = tmp_path / "20260101T000000Z-aaaaaa"
+    run_dir.mkdir(parents=True)
+    (run_dir / "findings.json").write_text('{"sample": "NA18564", "genes": []}')
+    with pytest.raises(FindingsError, match="no 04_targets.json"):
+        run_getrm.load_run(run_dir, "NA18564")
