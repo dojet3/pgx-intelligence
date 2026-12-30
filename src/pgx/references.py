@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import time
@@ -158,6 +159,39 @@ def _remote(url: str) -> pysam.VariantFile:
     return pysam.VariantFile(url, index_filename=str(idx))
 
 
+REMOTE_ATTEMPTS = 3
+
+
+def _fetch_region(url: str, region: dict, sample: str | None) -> list:
+    """Every record of one region, read whole or not at all.
+
+    The public hosts drop a read now and then, mid-stream, which surfaces as `OSError: truncated
+    file`. Records are collected before any are written so a retry cannot append a partial region
+    to what a previous attempt already wrote, and so a transient read does not end the extraction:
+    a half-written subset would otherwise be analysed as though the variants it lost were absent.
+    """
+    last: Exception | None = None
+    for attempt in range(1, REMOTE_ATTEMPTS + 1):
+        src = None
+        try:
+            src = _remote(url)
+            if sample:
+                src.subset_samples([sample])
+            return list(src.fetch(region["chrom"], region["padded_start"] - 1, region["padded_end"]))
+        except (OSError, ValueError) as exc:                  # htslib read errors arrive as OSError
+            last = exc
+            if attempt < REMOTE_ATTEMPTS:
+                time.sleep(5 * attempt)
+        finally:
+            if src is not None:
+                with contextlib.suppress(Exception):
+                    src.close()
+    raise RuntimeError(
+        f"could not read {region['chrom']}:{region['padded_start']}-{region['padded_end']} from "
+        f"{url} after {REMOTE_ATTEMPTS} attempts: {last}"
+    ) from last
+
+
 def extract_regions(vcf_url: str, regions: dict, out_vcf: Path, sample: str | None = None) -> Path:
     """Range-query a remote indexed VCF and write a bgzipped, indexed local subset.
 
@@ -176,12 +210,8 @@ def extract_regions(vcf_url: str, regions: dict, out_vcf: Path, sample: str | No
                      key=lambda r: (contig_order[r["chrom"]], r["padded_start"]))
     with pysam.VariantFile(str(tmp), "w", header=template.header) as dst:
         for r in ordered:
-            src = _remote(vcf_url.format(chrom=r["chrom"]))
-            if sample:
-                src.subset_samples([sample])
-            for rec in src.fetch(r["chrom"], r["padded_start"] - 1, r["padded_end"]):
+            for rec in _fetch_region(vcf_url.format(chrom=r["chrom"]), r, sample):
                 dst.write(rec)
-            src.close()
     template.close()
     pysam.tabix_compress(str(tmp), str(out_vcf), force=True)
     # Drop any index left by an earlier fetch first. htslib prefers an existing .csi over the .tbi

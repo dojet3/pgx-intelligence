@@ -1,0 +1,64 @@
+# GeT-RM consensus pharmacogenetic genotypes, used as an external reference for validation.
+#
+# GeT-RM is a laboratory CONSENSUS across methods and sites, not absolute truth: a consensus can be
+# wrong, and it is reported at the resolution the contributing assays had. Disagreement with it is
+# a finding to investigate, in either direction, not automatically our error.
+source:
+  name: GeT-RM Consolidated PGx and HLA Table
+  publisher: CDC Division of Laboratory Systems, Genetic Testing Reference Materials Program
+  url: https://www.cdc.gov/lab-quality/media/files/2025/08/Consolidated_PGx-HLA_table_1-22-25-V4.xlsx
+  page: https://www.cdc.gov/lab-quality/php/get-rm/reference-materials.html
+  version: "1-22-25-V4"           # as published in the file name
+  retrieved: 2026-12-29
+  sha256: c66174befa7a7bbb6cfaf174cc500a269565407807467204bd7bc6eaae3be109
+  sheet: PGx HLA Genotypes
+  header_row: 2                   # 1-based; row 1 is a banner
+  sample_column: 2                # Coriell ID, which is also the 1000 Genomes sample name
+  citation: >
+    Pratt VM et al. New Resources to Identify Characterized DNA Reference Materials for
+    Pharmacogenetic (PGx) and Human Leukocyte Antigen (HLA) Testing. J Mol Diagn 2025;27(6):457-464.
+
+# Where the 30x alignments come from. One CRAM per sample, read remotely by `pgx callable`.
+alignments:
+  index: https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/1000G_2504_high_coverage.sequence.index
+  collection: 1000 Genomes 30x on GRCh38 (NYGC)
+
+# Values that mean "this assay returned nothing", not a genotype.
+no_result: ["ND", "N/A", "NA", "", "-", "Not tested", "No consensus"]
+
+# All nine panel genes are comparable: the eight star-allele genes plus VKORC1, which the table
+# reports per variant (see variant_genes below).
+samples:
+  - NA18564      # all 9 genes
+  - NA18992      # all 9 genes
+  - NA07000      # 8, includes NUDT15
+  - HG00276      # 8, includes CYP4F2
+  - NA19819      # a second African-ancestry sample
+
+# Genes the table reports as the genotype of one named variant rather than as a star diplotype.
+# Each is declared explicitly, with both representations and a citation, because the consensus
+# representation is not always the genomic one. No strand rule is inferred and no complement is
+# applied anywhere else: see src/pgx/getrm.py.
+variant_genes:
+  VKORC1:
+    rsid: rs9923231
+    # The published header carries line breaks and the full HGVS name, so the column is found by
+    # its rsID. Matching the bare gene name finds nothing - which is how this comparison was
+    # originally and wrongly recorded as "VKORC1 is not in the table".
+    header_contains: rs9923231
+    consensus_hgvs: NM_024006.5:c.-1639G>A
+    genomic_hgvs: g.31096368C>T
+    # Verified against the vendored definition (data/references/pharmcat/alleles/VKORC1_translation
+    # .json gives chromosomeHgvsName g.31096368C>T at chr16:31096368) and against ClinVar, which
+    # documents both representations of this variant.
+    allele_map:
+      G: C
+      A: T
+    references:
+      - https://www.ncbi.nlm.nih.gov/clinvar/variation/2211/
+    # Other VKORC1 columns in the same table that this pipeline cannot compare.
+    not_compared:
+      - rsid: rs61742245
+        reason: not a defining position in the vendored PharmCAT VKORC1 definition
+      - rsid: rs72547529
+        reason: not a defining position in the vendored PharmCAT VKORC1 definition

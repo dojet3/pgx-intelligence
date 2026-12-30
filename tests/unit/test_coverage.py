@@ -9,6 +9,7 @@ import pytest
 from pydantic import ValidationError
 from typer.testing import CliRunner
 
+import pgx.coverage as coverage_module
 from pgx.cli import app
 from pgx.coverage import (
     CoverageError,
@@ -242,6 +243,8 @@ def test_an_opening_failure_does_not_echo_the_credential(monkeypatch):
     def boom(*a, **k):
         raise OSError(f"failed to open {url}: connection refused")
     monkeypatch.setattr(pysam, "AlignmentFile", boom)
+    # A remote open is retried with backoff; this test is about the message, not the waiting.
+    monkeypatch.setattr(coverage_module.time, "sleep", lambda _s: None)
     with pytest.raises(CoverageError) as e:
         list(depth_profile(url, [("chr1", 0, 10)], DepthThresholds(), reference=Path("/nope.fa")))
     assert "DEMO_ONLY" not in str(e.value) and "sample.cram" in str(e.value)
@@ -653,3 +656,88 @@ def test_a_failure_putting_the_summary_in_place_is_undone(tmp_path, tiny_bam, mo
     assert result.exit_code == 1 and "cannot write the output" in result.output
     assert out.read_bytes() == first_bed and sidecar.read_bytes() == first_json
     assert not list(tmp_path.glob(".*.part"))                     # staging cleaned up either way
+
+
+class FakeHandle:
+    """Enough of an AlignmentFile for the open path: it only gets closed."""
+
+    def close(self):
+        pass
+
+
+def test_a_transient_open_failure_is_retried(monkeypatch):
+    """A refused connection to a public host must not end the run on the first attempt."""
+    from pgx import coverage
+
+    opens = {"n": 0}
+
+    def flaky(*_a, **_k):
+        opens["n"] += 1
+        if opens["n"] < 3:
+            raise OSError("Connection refused")
+        return FakeHandle()
+
+    monkeypatch.setattr(coverage.pysam, "AlignmentFile", flaky)
+    monkeypatch.setattr(coverage.time, "sleep", lambda _s: None)
+    with coverage._open("https://x/y.cram", None, None, "y.cram") as handle:
+        assert handle is not None
+    assert opens["n"] == 3
+
+
+def test_an_open_that_never_succeeds_still_raises(monkeypatch):
+    from pgx import coverage
+
+    def dead(*_a, **_k):
+        raise OSError("Connection refused")
+
+    monkeypatch.setattr(coverage.pysam, "AlignmentFile", dead)
+    monkeypatch.setattr(coverage.time, "sleep", lambda _s: None)
+    with (
+        pytest.raises(coverage.CoverageError, match="after 3 attempts"),
+        coverage._open("https://x/y.cram", None, None, "y.cram"),
+    ):
+        pass
+
+
+def test_a_missing_local_file_is_not_retried(monkeypatch):
+    """A local path that does not exist is deterministic: it must fail at once, not after a minute."""
+    from pgx import coverage
+
+    calls = {"n": 0}
+
+    def dead(*_a, **_k):
+        calls["n"] += 1
+        raise OSError("No such file or directory")
+
+    monkeypatch.setattr(coverage.pysam, "AlignmentFile", dead)
+    slept = []
+    monkeypatch.setattr(coverage.time, "sleep", slept.append)
+    with (
+        pytest.raises(coverage.CoverageError),
+        coverage._open("/tmp/absent.cram", None, None, "absent.cram"),
+    ):
+        pass
+    assert calls["n"] == 1
+    assert slept == []
+
+
+def test_a_read_error_is_not_retried_as_though_it_were_transient(monkeypatch):
+    """A wrong genome build is deterministic; retrying it would delay a clear error by a minute."""
+    from pgx import coverage
+
+    calls = {"n": 0}
+
+    def once(*_a, **_k):
+        calls["n"] += 1
+        return FakeHandle()
+
+    monkeypatch.setattr(coverage.pysam, "AlignmentFile", once)
+    monkeypatch.setattr(coverage.time, "sleep", lambda _s: None)
+
+    def wrong_build(*_a, **_k):
+        raise coverage.CoverageError("y.cram is aligned to GRCh37, not GRCh38")
+
+    monkeypatch.setattr(coverage, "_depths", wrong_build)
+    with pytest.raises(coverage.CoverageError, match="GRCh37"):
+        coverage._read_region("https://x/y.cram", None, None, "y.cram", ("chr10", 1, 200), {}, 3)
+    assert calls["n"] == 1

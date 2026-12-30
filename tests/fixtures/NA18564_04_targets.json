@@ -1,0 +1,1327 @@
+{
+ "sample": "NA18564",
+ "callable_bed": "/home/claude/scratch/getrm-work/NA18564/NA18564_callable.bed",
+ "definitions_version": "2026-07-13-11-40",
+ "genes": {
+  "CYP2C19": {
+   "gene": "CYP2C19",
+   "positions": 35,
+   "counts": {
+    "OBSERVED": 4,
+    "REF_CALL": 15,
+    "INFERRED_REF": 16,
+    "FAILED_QC": 0,
+    "UNVERIFIED": 0,
+    "AMBIGUOUS": 0,
+    "MISSING": 0
+   },
+   "calls": [
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94761900,
+     "rsid": "rs12248560",
+     "ref": "C",
+     "alts": [
+      "T"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "C",
+      "C"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94762706,
+     "rsid": "rs28399504",
+     "ref": "A",
+     "alts": [
+      "G"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "A",
+      "A"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94762712,
+     "rsid": "rs367543002",
+     "ref": "C",
+     "alts": [
+      "T"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "C",
+      "C"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94762715,
+     "rsid": "rs367543003",
+     "ref": "T",
+     "alts": [
+      "C"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "T",
+      "T"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94762755,
+     "rsid": "rs55752064",
+     "ref": "T",
+     "alts": [
+      "C"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "T",
+      "T"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94762760,
+     "rsid": "rs17882687",
+     "ref": "A",
+     "alts": [
+      "C"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "A",
+      "A"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94762788,
+     "rsid": "rs1564656981",
+     "ref": "A",
+     "alts": [
+      "T"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "A",
+      "A"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94762856,
+     "rsid": "rs1564657013",
+     "ref": "A",
+     "alts": [
+      "G"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "A",
+      "A"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94775106,
+     "rsid": "rs145328984",
+     "ref": "C",
+     "alts": [
+      "T"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "C",
+      "C"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94775121,
+     "rsid": "rs1564660997",
+     "ref": "C",
+     "alts": [
+      "T"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "C",
+      "C"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94775160,
+     "rsid": "rs118203756",
+     "ref": "G",
+     "alts": [
+      "C"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "G",
+      "G"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94775185,
+     "rsid": "rs1288601658",
+     "ref": "A",
+     "alts": [
+      "G"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "A",
+      "A"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94775367,
+     "rsid": "rs12769205",
+     "ref": "A",
+     "alts": [
+      "G"
+     ],
+     "source": "OBSERVED",
+     "alleles": [
+      "A",
+      "G"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": null
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94775416,
+     "rsid": "rs41291556",
+     "ref": "T",
+     "alts": [
+      "C"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "T",
+      "T"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94775423,
+     "rsid": "rs17885179",
+     "ref": "A",
+     "alts": [
+      "C"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "A",
+      "A"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94775453,
+     "rsid": "rs72552267",
+     "ref": "G",
+     "alts": [
+      "A"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "G",
+      "G"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94775489,
+     "rsid": "rs17884712",
+     "ref": "G",
+     "alts": [
+      "A"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "G",
+      "G"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94775507,
+     "rsid": "rs58973490",
+     "ref": "G",
+     "alts": [
+      "A"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "G",
+      "G"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94780544,
+     "rsid": "rs57700608",
+     "ref": "A",
+     "alts": [
+      "G"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "A",
+      "A"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94780574,
+     "rsid": "rs140278421",
+     "ref": "G",
+     "alts": [
+      "C"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "G",
+      "G"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94780579,
+     "rsid": "rs370803989",
+     "ref": "G",
+     "alts": [
+      "A"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "G",
+      "G"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94780653,
+     "rsid": "rs4986893",
+     "ref": "G",
+     "alts": [
+      "A"
+     ],
+     "source": "OBSERVED",
+     "alleles": [
+      "G",
+      "A"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": null
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94781858,
+     "rsid": "rs6413438",
+     "ref": "C",
+     "alts": [
+      "T"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "C",
+      "C"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94781859,
+     "rsid": "rs4244285",
+     "ref": "G",
+     "alts": [
+      "A"
+     ],
+     "source": "OBSERVED",
+     "alleles": [
+      "G",
+      "A"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": null
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94781944,
+     "rsid": "rs375781227",
+     "ref": "G",
+     "alts": [
+      "A"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "G",
+      "G"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94781999,
+     "rsid": "rs72558186",
+     "ref": "T",
+     "alts": [
+      "A"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "T",
+      "T"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94842861,
+     "rsid": "rs138142612",
+     "ref": "G",
+     "alts": [
+      "A"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "G",
+      "G"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94842866,
+     "rsid": "rs3758581",
+     "ref": "A",
+     "alts": [
+      "G"
+     ],
+     "source": "OBSERVED",
+     "alleles": [
+      "G",
+      "G"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": null
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94842879,
+     "rsid": "rs118203757",
+     "ref": "G",
+     "alts": [
+      "A"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "G",
+      "G"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94842995,
+     "rsid": "rs113934938",
+     "ref": "G",
+     "alts": [
+      "A"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "G",
+      "G"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94849995,
+     "rsid": "rs17879685",
+     "ref": "C",
+     "alts": [
+      "T"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "C",
+      "C"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94852738,
+     "rsid": "rs56337013",
+     "ref": "C",
+     "alts": [
+      "T"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "C",
+      "C"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94852765,
+     "rsid": "rs192154563",
+     "ref": "C",
+     "alts": [
+      "T"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "C",
+      "C"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94852785,
+     "rsid": "rs118203759",
+     "ref": "C",
+     "alts": [
+      "G"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "C",
+      "C"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "CYP2C19",
+     "chrom": "chr10",
+     "position": 94852914,
+     "rsid": "rs55640102",
+     "ref": "A",
+     "alts": [
+      "C"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "A",
+      "A"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    }
+   ]
+  },
+  "VKORC1": {
+   "gene": "VKORC1",
+   "positions": 1,
+   "counts": {
+    "OBSERVED": 1,
+    "REF_CALL": 0,
+    "INFERRED_REF": 0,
+    "FAILED_QC": 0,
+    "UNVERIFIED": 0,
+    "AMBIGUOUS": 0,
+    "MISSING": 0
+   },
+   "calls": [
+    {
+     "gene": "VKORC1",
+     "chrom": "chr16",
+     "position": 31096368,
+     "rsid": "rs9923231",
+     "ref": "C",
+     "alts": [
+      "T"
+     ],
+     "source": "OBSERVED",
+     "alleles": [
+      "T",
+      "T"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": null
+    }
+   ]
+  },
+  "SLCO1B1": {
+   "gene": "SLCO1B1",
+   "positions": 35,
+   "counts": {
+    "OBSERVED": 1,
+    "REF_CALL": 21,
+    "INFERRED_REF": 12,
+    "FAILED_QC": 1,
+    "UNVERIFIED": 0,
+    "AMBIGUOUS": 0,
+    "MISSING": 0
+   },
+   "calls": [
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21141575,
+     "rsid": "rs185905373",
+     "ref": "A",
+     "alts": [
+      "T"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "A",
+      "A"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21172675,
+     "rsid": "rs556524705",
+     "ref": "G",
+     "alts": [
+      "C"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "G",
+      "G"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21172734,
+     "rsid": "rs139257324",
+     "ref": "C",
+     "alts": [
+      "T"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "C",
+      "C"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21172735,
+     "rsid": "rs61760182",
+     "ref": "G",
+     "alts": [
+      "A"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "G",
+      "G"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21172776,
+     "rsid": "rs373327528",
+     "ref": "G",
+     "alts": [
+      "A"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "G",
+      "G"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21172782,
+     "rsid": "rs56101265",
+     "ref": "T",
+     "alts": [
+      "C"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "T",
+      "T"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21176804,
+     "rsid": "rs2306283",
+     "ref": "A",
+     "alts": [
+      "G"
+     ],
+     "source": "OBSERVED",
+     "alleles": [
+      "A",
+      "G"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": null
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21176868,
+     "rsid": "rs2306282",
+     "ref": "A",
+     "alts": [
+      "G"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "A",
+      "A"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21176871,
+     "rsid": "rs145144129",
+     "ref": "G",
+     "alts": [
+      "C"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "G",
+      "G"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21176879,
+     "rsid": "rs11045819",
+     "ref": "C",
+     "alts": [
+      "A"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "C",
+      "C"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21176898,
+     "rsid": "rs77271279",
+     "ref": "G",
+     "alts": [
+      "T"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "G",
+      "G"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21178612,
+     "rsid": "rs141467543",
+     "ref": "A",
+     "alts": [
+      "G"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "A",
+      "A"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21178615,
+     "rsid": "rs4149056",
+     "ref": "T",
+     "alts": [
+      "C"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "T",
+      "T"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21178653,
+     "rsid": "rs200331427",
+     "ref": "C",
+     "alts": [
+      "G"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "C",
+      "C"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21178926,
+     "rsid": "rs201722521",
+     "ref": "A",
+     "alts": [
+      "G"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "A",
+      "A"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21178957,
+     "rsid": "rs79135870",
+     "ref": "A",
+     "alts": [
+      "G"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "A",
+      "A"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21196951,
+     "rsid": "rs11045852",
+     "ref": "A",
+     "alts": [
+      "G"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "A",
+      "A"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21196975,
+     "rsid": "rs183501729",
+     "ref": "C",
+     "alts": [
+      "T"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "C",
+      "C"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21196976,
+     "rsid": "rs11045853",
+     "ref": "G",
+     "alts": [
+      "A"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "G",
+      "G"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21200544,
+     "rsid": "rs72559747",
+     "ref": "C",
+     "alts": [
+      "G"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "C",
+      "C"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21200595,
+     "rsid": "rs55901008",
+     "ref": "T",
+     "alts": [
+      "C"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "T",
+      "T"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21200673,
+     "rsid": "rs756393362",
+     "ref": "G",
+     "alts": [
+      "A"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "G",
+      "G"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21202553,
+     "rsid": "rs1228465562",
+     "ref": "T",
+     "alts": [
+      "G"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "T",
+      "T"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21202555,
+     "rsid": "rs59113707",
+     "ref": "C",
+     "alts": [
+      "G"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "C",
+      "C"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21202664,
+     "rsid": "rs142965323",
+     "ref": "G",
+     "alts": [
+      "A"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "G",
+      "G"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21205921,
+     "rsid": "rs72559748",
+     "ref": "A",
+     "alts": [
+      "G"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "A",
+      "A"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21205999,
+     "rsid": "rs59502379",
+     "ref": "G",
+     "alts": [
+      "C"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "G",
+      "G"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21206031,
+     "rsid": "rs74064213",
+     "ref": "A",
+     "alts": [
+      "G"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "A",
+      "A"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21222355,
+     "rsid": "rs71581941",
+     "ref": "C",
+     "alts": [
+      "T"
+     ],
+     "source": "FAILED_QC",
+     "alleles": null,
+     "phased": false,
+     "phase_set": null,
+     "note": "T:LOW_GQ"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21224840,
+     "rsid": "rs200994482",
+     "ref": "G",
+     "alts": [
+      "A"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "G",
+      "G"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21239042,
+     "rsid": "rs34671512",
+     "ref": "A",
+     "alts": [
+      "C"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "A",
+      "A"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21239077,
+     "rsid": "rs56199088",
+     "ref": "A",
+     "alts": [
+      "G"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "A",
+      "A"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21239113,
+     "rsid": "rs55737008",
+     "ref": "A",
+     "alts": [
+      "G"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "A",
+      "A"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21239145,
+     "rsid": "rs200995543",
+     "ref": "C",
+     "alts": [
+      "T"
+     ],
+     "source": "INFERRED_REF",
+     "alleles": [
+      "C",
+      "C"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "absent from VCF; whole REF span inside callable region"
+    },
+    {
+     "gene": "SLCO1B1",
+     "chrom": "chr12",
+     "position": 21239158,
+     "rsid": "rs140790673",
+     "ref": "C",
+     "alts": [
+      "T"
+     ],
+     "source": "REF_CALL",
+     "alleles": [
+      "C",
+      "C"
+     ],
+     "phased": false,
+     "phase_set": null,
+     "note": "explicit 0/0 for this site"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,2206 @@
+{
+ "generated_utc": "2026-12-30T18:51:50+00:00",
+ "summary_environment": {
+  "date_utc": "2026-12-30T18:51:50+00:00",
+  "git_commit": "e91e6a5a0adcbcb2f2770c699df7a8c04ee34501",
+  "git_dirty": true,
+  "pgx_version": "0.2.0",
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "cpus": 2,
+  "memory_gb": 7.8,
+  "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+  "pharmcat_jar_sha256": "9317ef632bf6c9786ff0d9d455d4c9f6d2882ebd66ad7256b4ae958ddf454741",
+  "pharmcat_knowledge": "v3.4.0",
+  "native_preprocessor": "3.4.0",
+  "native_bcftools": "1.19",
+  "native_bgzip": "1.19"
+ },
+ "reference": {
+  "file": "grch38_pgx_masked.fa.bgz",
+  "sha256": "912caa7c955152ed237ede28cb64b1c7af0eab8b51622c0f59f8737975c829f4",
+  "fai_sha256": "7b261e5aabc25f8871819ee7bb09ca3a5b3d07f49cb30e2b2b6108aaa36bfdaa",
+  "type": "region-masked GRCh38 (scripts/build_masked_reference.py, experimental)",
+  "contigs": 14,
+  "chr1_length": 248956422
+ },
+ "source": {
+  "name": "GeT-RM Consolidated PGx and HLA Table",
+  "publisher": "CDC Division of Laboratory Systems, Genetic Testing Reference Materials Program",
+  "url": "https://www.cdc.gov/lab-quality/media/files/2025/08/Consolidated_PGx-HLA_table_1-22-25-V4.xlsx",
+  "page": "https://www.cdc.gov/lab-quality/php/get-rm/reference-materials.html",
+  "version": "1-22-25-V4",
+  "retrieved": "2026-12-29",
+  "sha256": "c66174befa7a7bbb6cfaf174cc500a269565407807467204bd7bc6eaae3be109",
+  "sheet": "PGx HLA Genotypes",
+  "header_row": 2,
+  "sample_column": 2,
+  "citation": "Pratt VM et al. New Resources to Identify Characterized DNA Reference Materials for Pharmacogenetic (PGx) and Human Leukocyte Antigen (HLA) Testing. J Mol Diagn 2025;27(6):457-464.\n",
+  "sha256_verified": "c66174befa7a7bbb6cfaf174cc500a269565407807467204bd7bc6eaae3be109"
+ },
+ "alignments": {
+  "index": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/1000G_2504_high_coverage.sequence.index",
+  "collection": "1000 Genomes 30x on GRCh38 (NYGC)"
+ },
+ "variant_genes": {
+  "VKORC1": {
+   "rsid": "rs9923231",
+   "header_contains": "rs9923231",
+   "consensus_hgvs": "NM_024006.5:c.-1639G>A",
+   "genomic_hgvs": "g.31096368C>T",
+   "allele_map": {
+    "G": "C",
+    "A": "T"
+   },
+   "references": [
+    "https://www.ncbi.nlm.nih.gov/clinvar/variation/2211/"
+   ],
+   "not_compared": [
+    {
+     "rsid": "rs61742245",
+     "reason": "not a defining position in the vendored PharmCAT VKORC1 definition"
+    },
+    {
+     "rsid": "rs72547529",
+     "reason": "not a defining position in the vendored PharmCAT VKORC1 definition"
+    }
+   ]
+  }
+ },
+ "caveats": [
+  "GeT-RM is a laboratory consensus across methods and sites, not absolute truth.",
+  "The samples are immortalised cell lines, not patients.",
+  "Verdicts are reported separately and never summed into an accuracy figure.",
+  "No nomenclature is translated: a legacy allele name reads as a disagreement.",
+  "A difference is not evidence about what an assay measured: the published materials do not record which variants were covered for an individual sample.",
+  "No phenotype agreement is claimed; GeT-RM publishes genotypes, not phenotypes.",
+  "summary_environment describes where this summary was generated, which for a reused run is not necessarily where the analysis ran; see each sample's run block."
+ ],
+ "per_gene": {
+  "CYP2C19": {
+   "AGREE": 5,
+   "AMBIGUOUS": 0,
+   "DISAGREE": 0,
+   "ABSTAIN": 0,
+   "UNCERTAIN_TRUTH": 0,
+   "NO_TRUTH": 0
+  },
+  "CYP2C9": {
+   "AGREE": 5,
+   "AMBIGUOUS": 0,
+   "DISAGREE": 0,
+   "ABSTAIN": 0,
+   "UNCERTAIN_TRUTH": 0,
+   "NO_TRUTH": 0
+  },
+  "VKORC1": {
+   "AGREE": 5,
+   "AMBIGUOUS": 0,
+   "DISAGREE": 0,
+   "ABSTAIN": 0,
+   "UNCERTAIN_TRUTH": 0,
+   "NO_TRUTH": 0
+  },
+  "SLCO1B1": {
+   "AGREE": 0,
+   "AMBIGUOUS": 2,
+   "DISAGREE": 3,
+   "ABSTAIN": 0,
+   "UNCERTAIN_TRUTH": 0,
+   "NO_TRUTH": 0
+  },
+  "TPMT": {
+   "AGREE": 5,
+   "AMBIGUOUS": 0,
+   "DISAGREE": 0,
+   "ABSTAIN": 0,
+   "UNCERTAIN_TRUTH": 0,
+   "NO_TRUTH": 0
+  },
+  "NUDT15": {
+   "AGREE": 3,
+   "AMBIGUOUS": 0,
+   "DISAGREE": 0,
+   "ABSTAIN": 0,
+   "UNCERTAIN_TRUTH": 0,
+   "NO_TRUTH": 2
+  },
+  "CYP2B6": {
+   "AGREE": 3,
+   "AMBIGUOUS": 1,
+   "DISAGREE": 0,
+   "ABSTAIN": 0,
+   "UNCERTAIN_TRUTH": 1,
+   "NO_TRUTH": 0
+  },
+  "CYP3A5": {
+   "AGREE": 5,
+   "AMBIGUOUS": 0,
+   "DISAGREE": 0,
+   "ABSTAIN": 0,
+   "UNCERTAIN_TRUTH": 0,
+   "NO_TRUTH": 0
+  },
+  "CYP4F2": {
+   "AGREE": 1,
+   "AMBIGUOUS": 0,
+   "DISAGREE": 2,
+   "ABSTAIN": 0,
+   "UNCERTAIN_TRUTH": 1,
+   "NO_TRUTH": 1
+  }
+ },
+ "samples": [
+  {
+   "sample": "NA18564",
+   "cram": "NA18564.final.cram",
+   "steps": {},
+   "reused": true,
+   "callable": {
+    "callable_bp": 548121,
+    "regions_bp": 550526,
+    "mean_depth": 32.73,
+    "intervals": 182
+   },
+   "run": {
+    "run_id": "20261229T103405Z-a45b3f",
+    "storage_id": "NA18564",
+    "analysed_utc": "2026-12-29T10:36:25+00:00",
+    "pipeline_version": "0.1.0",
+    "inputs": {
+     "genome_build": "GRCh38",
+     "reference_fasta": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa",
+     "input_vcf": "NA18564_1kgp_raw_pgx.vcf.gz",
+     "run_id": "20261229T103405Z-a45b3f",
+     "callable_bed": "NA18564_callable.bed",
+     "pharmcat_knowledge": "v3.4.0 (41f21b7188)",
+     "pharmcat_data_version": "2026-07-13-11-40",
+     "pharmcat_jar": "3.4.0",
+     "ensembl_release": "[116]",
+     "bcftools": "1.24 (pysam)+htslib-1.24",
+     "qc_config": {
+      "profile": "default",
+      "require_pass_filter": true,
+      "min_qual": 30.0,
+      "min_depth": 10,
+      "min_genotype_quality": 20,
+      "ab_min": 0.25,
+      "ab_max": 0.75,
+      "required_metrics": [
+       "DP",
+       "GQ"
+      ],
+      "require_qual": true,
+      "missing_filter_is_unknown": true
+     }
+    },
+    "quality": {
+     "ingestion": {
+      "sample_id": "NA18564",
+      "samples_in_file": [
+       "NA18564"
+      ],
+      "genome_build": "GRCh38",
+      "build_evidence": "contig chr1 length = 248,956,422",
+      "chrom_style": "chr",
+      "is_gvcf": true,
+      "is_indexed": true,
+      "format_fields": [
+       "AB",
+       "AD",
+       "DP",
+       "GQ",
+       "GT",
+       "MIN_DP",
+       "MQ0",
+       "PGT",
+       "PID",
+       "PL",
+       "RGQ",
+       "SB"
+      ],
+      "info_fields": [
+       "DP",
+       "MQ0",
+       "AC",
+       "AF",
+       "AN",
+       "BaseQRankSum",
+       "ClippingRankSum",
+       "DS",
+       "END",
+       "FS",
+       "HaplotypeScore",
+       "InbreedingCoeff",
+       "MLEAC",
+       "MLEAF",
+       "MQ",
+       "MQRankSum",
+       "NEGATIVE_TRAIN_SITE",
+       "POSITIVE_TRAIN_SITE",
+       "QD",
+       "RAW_MQ",
+       "ReadPosRankSum",
+       "SOR",
+       "VQSLOD",
+       "VariantType",
+       "culprit",
+       "AN_EUR",
+       "AN_EAS",
+       "AN_AMR",
+       "AN_SAS",
+       "AN_AFR",
+       "AC_EUR",
+       "AC_EAS",
+       "AC_AMR",
+       "AC_SAS",
+       "AC_AFR",
+       "AC_Hom_EUR",
+       "AC_Hom_EAS",
+       "AC_Hom_AMR",
+       "AC_Hom_SAS",
+       "AC_Hom_AFR",
+       "AC_Hom",
+       "AC_Het_EUR",
+       "AC_Het_EAS",
+       "AC_Het_AMR",
+       "AC_Het_SAS",
+       "AC_Het_AFR",
+       "AC_Het",
+       "AF_EUR",
+       "AF_EAS",
+       "AF_AMR",
+       "AF_SAS",
+       "AF_AFR",
+       "HWE_EUR",
+       "HWE_EAS",
+       "HWE_AMR",
+       "HWE_SAS",
+       "HWE_AFR",
+       "HWE",
+       "ExcHet_EUR",
+       "ExcHet_EAS",
+       "ExcHet_AMR",
+       "ExcHet_SAS",
+       "ExcHet_AFR",
+       "ExcHet",
+       "ME",
+       "AN_EUR_unrel",
+       "AN_EAS_unrel",
+       "AN_AMR_unrel",
+       "AN_SAS_unrel",
+       "AN_AFR_unrel",
+       "AC_EUR_unrel",
+       "AC_EAS_unrel",
+       "AC_AMR_unrel",
+       "AC_SAS_unrel",
+       "AC_AFR_unrel",
+       "AC_Hom_EUR_unrel",
+       "AC_Hom_EAS_unrel",
+       "AC_Hom_AMR_unrel",
+       "AC_Hom_SAS_unrel",
+       "AC_Hom_AFR_unrel",
+       "AC_Het_EUR_unrel",
+       "AC_Het_EAS_unrel",
+       "AC_Het_AMR_unrel",
+       "AC_Het_SAS_unrel",
+       "AC_Het_AFR_unrel",
+       "AF_EUR_unrel",
+       "AF_EAS_unrel",
+       "AF_AMR_unrel",
+       "AF_SAS_unrel",
+       "AF_AFR_unrel",
+       "HWE_EUR_unrel",
+       "HWE_EAS_unrel",
+       "HWE_AMR_unrel",
+       "HWE_SAS_unrel",
+       "HWE_AFR_unrel"
+      ],
+      "filters_defined": [
+       "PASS",
+       "LowQual",
+       "VQSRTrancheINDEL99.00to100.00+",
+       "VQSRTrancheINDEL99.00to100.00",
+       "VQSRTrancheSNP99.80to100.00+",
+       "VQSRTrancheSNP99.80to100.00"
+      ],
+      "records_scanned": 26798,
+      "scan_complete": true,
+      "variant_types": {
+       "SNV": 24788,
+       "indel": 3246,
+       "MNV": 156,
+       "spanning_deletion": 616
+      },
+      "filter_counts": {
+       "PASS": 25321,
+       "VQSRTrancheINDEL99.00to100.00": 837,
+       "VQSRTrancheSNP99.80to100.00": 640
+      },
+      "genotype_counts": {
+       "hom_ref": 25432,
+       "het": 734,
+       "hom_alt": 586,
+       "no_call": 46
+      },
+      "phased_genotypes": 0,
+      "validation_status": "PASS"
+     },
+     "normalization": {
+      "tool_version": "1.24 (pysam)+htslib-1.24",
+      "records_in": 26798,
+      "records_out": 28806,
+      "multiallelic_sites": 1472,
+      "split_records": 3480,
+      "realigned_records": 0,
+      "het_alt_sites": 26,
+      "ref_mismatches": 0,
+      "ref_mismatch_examples": [],
+      "validation_status": "WARN"
+     },
+     "qc": {
+      "ref_blocks": 0,
+      "status_counts": {
+       "PASS": 26008,
+       "FILTERED": 1527,
+       "UNSUPPORTED": 616,
+       "ALLELE_IMBALANCE": 14,
+       "LOW_GQ": 488,
+       "NO_CALL": 69,
+       "INSUFFICIENT_DEPTH": 84
+      },
+      "reason_counts": {
+       "FILTERED": 1527,
+       "UNSUPPORTED": 616,
+       "ALLELE_IMBALANCE": 25,
+       "LOW_GQ": 699,
+       "INSUFFICIENT_DEPTH": 268,
+       "NO_CALL": 69
+      },
+      "pass_variant_genotypes": 1213,
+      "snv_transitions": 653,
+      "snv_transversions": 371,
+      "ti_tv": 1.76,
+      "het": 652,
+      "hom_alt": 522,
+      "het_hom_ratio": 1.249,
+      "call_rate": 0.9762,
+      "qc_pass_rate": 0.9029,
+      "notes": [
+       "Ti/Tv and het/hom are computed on a few hundred kb of targeted genes; genome-wide expectations (Ti/Tv ~2.0-2.1 for WGS) do not apply directly."
+      ],
+      "validation_status": "WARN"
+     }
+    }
+   },
+   "verdicts": {
+    "CYP2C19": {
+     "ours": [
+      "*2/*3"
+     ],
+     "getrm": "*2/*3",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Poor Metabolizer",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "getrm_detail": {
+      "raw": "*2/*3",
+      "kind": "star"
+     }
+    },
+    "CYP2C9": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Normal Metabolizer",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "getrm_detail": {
+      "raw": "*1/*1",
+      "kind": "star"
+     }
+    },
+    "VKORC1": {
+     "ours": [
+      "T/T"
+     ],
+     "getrm": "AA",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "rs9923231 T/T",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "our_evidence_source": "OBSERVED",
+     "our_evidence_meaning": "a variant record for this position",
+     "getrm_detail": {
+      "raw": "AA",
+      "kind": "variant",
+      "normalised": "T/T",
+      "rsid": "rs9923231",
+      "representations": {
+       "consensus": "NM_024006.5:c.-1639G>A",
+       "genomic": "g.31096368C>T"
+      }
+     }
+    },
+    "SLCO1B1": {
+     "ours": [
+      "*1/*37"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "DISAGREE",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Normal Function",
+     "phenotype_resolution": "PARTIAL",
+     "compatible_diplotypes": 2,
+     "competing_outcomes": [
+      "*37/*45 -> Decreased Function"
+     ],
+     "getrm_detail": {
+      "raw": "*1/*1",
+      "kind": "star"
+     },
+     "refines_consensus_in_current_definitions": true,
+     "consensus_alleles_not_in_definitions": [],
+     "genotype_only": false
+    },
+    "TPMT": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Normal Metabolizer",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "getrm_detail": {
+      "raw": "*1/*1",
+      "kind": "star"
+     }
+    },
+    "NUDT15": {
+     "ours": [
+      "*1/*3"
+     ],
+     "getrm": "*1/*3",
+     "verdict": "AGREE",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Intermediate Metabolizer",
+     "phenotype_resolution": "PARTIAL",
+     "compatible_diplotypes": 3,
+     "competing_outcomes": [
+      "*3/*13 -> Poor Metabolizer"
+     ],
+     "getrm_detail": {
+      "raw": "*1/*3",
+      "kind": "star"
+     }
+    },
+    "CYP2B6": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Normal Metabolizer",
+     "phenotype_resolution": "PARTIAL",
+     "compatible_diplotypes": 6,
+     "competing_outcomes": [
+      "*1/*4 -> Rapid Metabolizer",
+      "*1/*12 -> Intermediate Metabolizer",
+      "*4/*4 -> Ultrarapid Metabolizer",
+      "*12/*12 -> Poor Metabolizer"
+     ],
+     "getrm_detail": {
+      "raw": "*1/*1",
+      "kind": "star"
+     }
+    },
+    "CYP3A5": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Normal Metabolizer",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "getrm_detail": {
+      "raw": "*1/*1",
+      "kind": "star"
+     }
+    },
+    "CYP4F2": {
+     "ours": [
+      "*3/*4"
+     ],
+     "getrm": "*3/*3",
+     "verdict": "DISAGREE",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "*3/*4",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "getrm_detail": {
+      "raw": "*3/*3",
+      "kind": "star"
+     },
+     "refines_consensus_in_current_definitions": true,
+     "consensus_alleles_not_in_definitions": [],
+     "genotype_only": true
+    }
+   }
+  },
+  {
+   "sample": "NA18992",
+   "cram": "NA18992.final.cram",
+   "steps": {},
+   "reused": true,
+   "callable": {
+    "callable_bp": 549408,
+    "regions_bp": 550526,
+    "mean_depth": 29.3,
+    "intervals": 185
+   },
+   "run": {
+    "run_id": "20261229T115325Z-172930",
+    "storage_id": "NA18992",
+    "analysed_utc": "2026-12-29T11:54:51+00:00",
+    "pipeline_version": "0.1.0",
+    "inputs": {
+     "genome_build": "GRCh38",
+     "reference_fasta": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa",
+     "input_vcf": "NA18992_1kgp_raw_pgx.vcf.gz",
+     "run_id": "20261229T115325Z-172930",
+     "callable_bed": "NA18992_callable.bed",
+     "pharmcat_knowledge": "v3.4.0 (41f21b7188)",
+     "pharmcat_data_version": "2026-07-13-11-40",
+     "pharmcat_jar": "3.4.0",
+     "ensembl_release": "[116]",
+     "bcftools": "1.24 (pysam)+htslib-1.24",
+     "qc_config": {
+      "profile": "default",
+      "require_pass_filter": true,
+      "min_qual": 30.0,
+      "min_depth": 10,
+      "min_genotype_quality": 20,
+      "ab_min": 0.25,
+      "ab_max": 0.75,
+      "required_metrics": [
+       "DP",
+       "GQ"
+      ],
+      "require_qual": true,
+      "missing_filter_is_unknown": true
+     }
+    },
+    "quality": {
+     "ingestion": {
+      "sample_id": "NA18992",
+      "samples_in_file": [
+       "NA18992"
+      ],
+      "genome_build": "GRCh38",
+      "build_evidence": "contig chr1 length = 248,956,422",
+      "chrom_style": "chr",
+      "is_gvcf": true,
+      "is_indexed": true,
+      "format_fields": [
+       "AB",
+       "AD",
+       "DP",
+       "GQ",
+       "GT",
+       "MIN_DP",
+       "MQ0",
+       "PGT",
+       "PID",
+       "PL",
+       "RGQ",
+       "SB"
+      ],
+      "info_fields": [
+       "DP",
+       "MQ0",
+       "AC",
+       "AF",
+       "AN",
+       "BaseQRankSum",
+       "ClippingRankSum",
+       "DS",
+       "END",
+       "FS",
+       "HaplotypeScore",
+       "InbreedingCoeff",
+       "MLEAC",
+       "MLEAF",
+       "MQ",
+       "MQRankSum",
+       "NEGATIVE_TRAIN_SITE",
+       "POSITIVE_TRAIN_SITE",
+       "QD",
+       "RAW_MQ",
+       "ReadPosRankSum",
+       "SOR",
+       "VQSLOD",
+       "VariantType",
+       "culprit",
+       "AN_EUR",
+       "AN_EAS",
+       "AN_AMR",
+       "AN_SAS",
+       "AN_AFR",
+       "AC_EUR",
+       "AC_EAS",
+       "AC_AMR",
+       "AC_SAS",
+       "AC_AFR",
+       "AC_Hom_EUR",
+       "AC_Hom_EAS",
+       "AC_Hom_AMR",
+       "AC_Hom_SAS",
+       "AC_Hom_AFR",
+       "AC_Hom",
+       "AC_Het_EUR",
+       "AC_Het_EAS",
+       "AC_Het_AMR",
+       "AC_Het_SAS",
+       "AC_Het_AFR",
+       "AC_Het",
+       "AF_EUR",
+       "AF_EAS",
+       "AF_AMR",
+       "AF_SAS",
+       "AF_AFR",
+       "HWE_EUR",
+       "HWE_EAS",
+       "HWE_AMR",
+       "HWE_SAS",
+       "HWE_AFR",
+       "HWE",
+       "ExcHet_EUR",
+       "ExcHet_EAS",
+       "ExcHet_AMR",
+       "ExcHet_SAS",
+       "ExcHet_AFR",
+       "ExcHet",
+       "ME",
+       "AN_EUR_unrel",
+       "AN_EAS_unrel",
+       "AN_AMR_unrel",
+       "AN_SAS_unrel",
+       "AN_AFR_unrel",
+       "AC_EUR_unrel",
+       "AC_EAS_unrel",
+       "AC_AMR_unrel",
+       "AC_SAS_unrel",
+       "AC_AFR_unrel",
+       "AC_Hom_EUR_unrel",
+       "AC_Hom_EAS_unrel",
+       "AC_Hom_AMR_unrel",
+       "AC_Hom_SAS_unrel",
+       "AC_Hom_AFR_unrel",
+       "AC_Het_EUR_unrel",
+       "AC_Het_EAS_unrel",
+       "AC_Het_AMR_unrel",
+       "AC_Het_SAS_unrel",
+       "AC_Het_AFR_unrel",
+       "AF_EUR_unrel",
+       "AF_EAS_unrel",
+       "AF_AMR_unrel",
+       "AF_SAS_unrel",
+       "AF_AFR_unrel",
+       "HWE_EUR_unrel",
+       "HWE_EAS_unrel",
+       "HWE_AMR_unrel",
+       "HWE_SAS_unrel",
+       "HWE_AFR_unrel"
+      ],
+      "filters_defined": [
+       "PASS",
+       "LowQual",
+       "VQSRTrancheINDEL99.00to100.00+",
+       "VQSRTrancheINDEL99.00to100.00",
+       "VQSRTrancheSNP99.80to100.00+",
+       "VQSRTrancheSNP99.80to100.00"
+      ],
+      "records_scanned": 26798,
+      "scan_complete": true,
+      "variant_types": {
+       "SNV": 24788,
+       "indel": 3246,
+       "MNV": 156,
+       "spanning_deletion": 616
+      },
+      "filter_counts": {
+       "PASS": 25321,
+       "VQSRTrancheINDEL99.00to100.00": 837,
+       "VQSRTrancheSNP99.80to100.00": 640
+      },
+      "genotype_counts": {
+       "hom_ref": 25970,
+       "hom_alt": 193,
+       "het": 603,
+       "no_call": 32
+      },
+      "phased_genotypes": 0,
+      "validation_status": "PASS"
+     },
+     "normalization": {
+      "tool_version": "1.24 (pysam)+htslib-1.24",
+      "records_in": 26798,
+      "records_out": 28806,
+      "multiallelic_sites": 1472,
+      "split_records": 3480,
+      "realigned_records": 0,
+      "het_alt_sites": 13,
+      "ref_mismatches": 0,
+      "ref_mismatch_examples": [],
+      "validation_status": "WARN"
+     },
+     "qc": {
+      "ref_blocks": 0,
+      "status_counts": {
+       "PASS": 26103,
+       "FILTERED": 1539,
+       "UNSUPPORTED": 616,
+       "LOW_GQ": 418,
+       "ALLELE_IMBALANCE": 36,
+       "NO_CALL": 47,
+       "INSUFFICIENT_DEPTH": 47
+      },
+      "reason_counts": {
+       "FILTERED": 1539,
+       "LOW_GQ": 609,
+       "UNSUPPORTED": 616,
+       "ALLELE_IMBALANCE": 51,
+       "INSUFFICIENT_DEPTH": 144,
+       "NO_CALL": 47
+      },
+      "pass_variant_genotypes": 690,
+      "snv_transitions": 375,
+      "snv_transversions": 196,
+      "ti_tv": 1.913,
+      "het": 486,
+      "hom_alt": 188,
+      "het_hom_ratio": 2.585,
+      "call_rate": 0.977,
+      "qc_pass_rate": 0.9062,
+      "notes": [
+       "Ti/Tv and het/hom are computed on a few hundred kb of targeted genes; genome-wide expectations (Ti/Tv ~2.0-2.1 for WGS) do not apply directly."
+      ],
+      "validation_status": "WARN"
+     }
+    }
+   },
+   "verdicts": {
+    "CYP2C19": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Normal Metabolizer",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "getrm_detail": {
+      "raw": "*1/*1",
+      "kind": "star"
+     }
+    },
+    "CYP2C9": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Normal Metabolizer",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "getrm_detail": {
+      "raw": "*1/*1",
+      "kind": "star"
+     }
+    },
+    "VKORC1": {
+     "ours": [
+      "T/T"
+     ],
+     "getrm": "AA",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "rs9923231 T/T",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "our_evidence_source": "OBSERVED",
+     "our_evidence_meaning": "a variant record for this position",
+     "getrm_detail": {
+      "raw": "AA",
+      "kind": "variant",
+      "normalised": "T/T",
+      "rsid": "rs9923231",
+      "representations": {
+       "consensus": "NM_024006.5:c.-1639G>A",
+       "genomic": "g.31096368C>T"
+      }
+     }
+    },
+    "SLCO1B1": {
+     "ours": [
+      "*1/*15",
+      "*1/*45"
+     ],
+     "getrm": "*1/*17",
+     "verdict": "DISAGREE",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Decreased Function",
+     "phenotype_resolution": "PARTIAL",
+     "compatible_diplotypes": 5,
+     "competing_outcomes": [
+      "*15/*45 -> Poor Function"
+     ],
+     "getrm_detail": {
+      "raw": "*1/*17",
+      "kind": "star"
+     },
+     "refines_consensus_in_current_definitions": null,
+     "consensus_alleles_not_in_definitions": [
+      "*17"
+     ],
+     "genotype_only": false
+    },
+    "TPMT": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Normal Metabolizer",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "getrm_detail": {
+      "raw": "*1/*1",
+      "kind": "star"
+     }
+    },
+    "NUDT15": {
+     "ours": [
+      "*1/*3"
+     ],
+     "getrm": "*1/*3",
+     "verdict": "AGREE",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Intermediate Metabolizer",
+     "phenotype_resolution": "PARTIAL",
+     "compatible_diplotypes": 3,
+     "competing_outcomes": [
+      "*3/*13 -> Poor Metabolizer"
+     ],
+     "getrm_detail": {
+      "raw": "*1/*3",
+      "kind": "star"
+     }
+    },
+    "CYP2B6": {
+     "ours": [
+      "*1/*6",
+      "*1/*9"
+     ],
+     "getrm": "*1/*6",
+     "verdict": "AMBIGUOUS",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Intermediate Metabolizer",
+     "phenotype_resolution": "PARTIAL",
+     "compatible_diplotypes": 6,
+     "competing_outcomes": [
+      "*6/*12 -> Poor Metabolizer"
+     ],
+     "getrm_detail": {
+      "raw": "*1/*6",
+      "kind": "star"
+     },
+     "refines_consensus_in_current_definitions": null,
+     "consensus_alleles_not_in_definitions": [],
+     "genotype_only": false
+    },
+    "CYP3A5": {
+     "ours": [
+      "*3/*3"
+     ],
+     "getrm": "*3/*3",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Poor Metabolizer",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "getrm_detail": {
+      "raw": "*3/*3",
+      "kind": "star"
+     }
+    },
+    "CYP4F2": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "*1/*1",
+     "phenotype_resolution": "PARTIAL",
+     "compatible_diplotypes": 3,
+     "competing_outcomes": [
+      "*1/*17 -> *1/*17",
+      "*17/*17 -> *17/*17"
+     ],
+     "getrm_detail": {
+      "raw": "*1/*1",
+      "kind": "star"
+     }
+    }
+   }
+  },
+  {
+   "sample": "NA07000",
+   "cram": "NA07000.final.cram",
+   "steps": {},
+   "reused": true,
+   "callable": {
+    "callable_bp": 550199,
+    "regions_bp": 550526,
+    "mean_depth": 36.14,
+    "intervals": 62
+   },
+   "run": {
+    "run_id": "20261229T120445Z-a5dfb4",
+    "storage_id": "NA07000",
+    "analysed_utc": "2026-12-29T12:06:19+00:00",
+    "pipeline_version": "0.1.0",
+    "inputs": {
+     "genome_build": "GRCh38",
+     "reference_fasta": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa",
+     "input_vcf": "NA07000_1kgp_raw_pgx.vcf.gz",
+     "run_id": "20261229T120445Z-a5dfb4",
+     "callable_bed": "NA07000_callable.bed",
+     "pharmcat_knowledge": "v3.4.0 (41f21b7188)",
+     "pharmcat_data_version": "2026-07-13-11-40",
+     "pharmcat_jar": "3.4.0",
+     "ensembl_release": "[116]",
+     "bcftools": "1.24 (pysam)+htslib-1.24",
+     "qc_config": {
+      "profile": "default",
+      "require_pass_filter": true,
+      "min_qual": 30.0,
+      "min_depth": 10,
+      "min_genotype_quality": 20,
+      "ab_min": 0.25,
+      "ab_max": 0.75,
+      "required_metrics": [
+       "DP",
+       "GQ"
+      ],
+      "require_qual": true,
+      "missing_filter_is_unknown": true
+     }
+    },
+    "quality": {
+     "ingestion": {
+      "sample_id": "NA07000",
+      "samples_in_file": [
+       "NA07000"
+      ],
+      "genome_build": "GRCh38",
+      "build_evidence": "contig chr1 length = 248,956,422",
+      "chrom_style": "chr",
+      "is_gvcf": true,
+      "is_indexed": true,
+      "format_fields": [
+       "AB",
+       "AD",
+       "DP",
+       "GQ",
+       "GT",
+       "MIN_DP",
+       "MQ0",
+       "PGT",
+       "PID",
+       "PL",
+       "RGQ",
+       "SB"
+      ],
+      "info_fields": [
+       "DP",
+       "MQ0",
+       "AC",
+       "AF",
+       "AN",
+       "BaseQRankSum",
+       "ClippingRankSum",
+       "DS",
+       "END",
+       "FS",
+       "HaplotypeScore",
+       "InbreedingCoeff",
+       "MLEAC",
+       "MLEAF",
+       "MQ",
+       "MQRankSum",
+       "NEGATIVE_TRAIN_SITE",
+       "POSITIVE_TRAIN_SITE",
+       "QD",
+       "RAW_MQ",
+       "ReadPosRankSum",
+       "SOR",
+       "VQSLOD",
+       "VariantType",
+       "culprit",
+       "AN_EUR",
+       "AN_EAS",
+       "AN_AMR",
+       "AN_SAS",
+       "AN_AFR",
+       "AC_EUR",
+       "AC_EAS",
+       "AC_AMR",
+       "AC_SAS",
+       "AC_AFR",
+       "AC_Hom_EUR",
+       "AC_Hom_EAS",
+       "AC_Hom_AMR",
+       "AC_Hom_SAS",
+       "AC_Hom_AFR",
+       "AC_Hom",
+       "AC_Het_EUR",
+       "AC_Het_EAS",
+       "AC_Het_AMR",
+       "AC_Het_SAS",
+       "AC_Het_AFR",
+       "AC_Het",
+       "AF_EUR",
+       "AF_EAS",
+       "AF_AMR",
+       "AF_SAS",
+       "AF_AFR",
+       "HWE_EUR",
+       "HWE_EAS",
+       "HWE_AMR",
+       "HWE_SAS",
+       "HWE_AFR",
+       "HWE",
+       "ExcHet_EUR",
+       "ExcHet_EAS",
+       "ExcHet_AMR",
+       "ExcHet_SAS",
+       "ExcHet_AFR",
+       "ExcHet",
+       "ME",
+       "AN_EUR_unrel",
+       "AN_EAS_unrel",
+       "AN_AMR_unrel",
+       "AN_SAS_unrel",
+       "AN_AFR_unrel",
+       "AC_EUR_unrel",
+       "AC_EAS_unrel",
+       "AC_AMR_unrel",
+       "AC_SAS_unrel",
+       "AC_AFR_unrel",
+       "AC_Hom_EUR_unrel",
+       "AC_Hom_EAS_unrel",
+       "AC_Hom_AMR_unrel",
+       "AC_Hom_SAS_unrel",
+       "AC_Hom_AFR_unrel",
+       "AC_Het_EUR_unrel",
+       "AC_Het_EAS_unrel",
+       "AC_Het_AMR_unrel",
+       "AC_Het_SAS_unrel",
+       "AC_Het_AFR_unrel",
+       "AF_EUR_unrel",
+       "AF_EAS_unrel",
+       "AF_AMR_unrel",
+       "AF_SAS_unrel",
+       "AF_AFR_unrel",
+       "HWE_EUR_unrel",
+       "HWE_EAS_unrel",
+       "HWE_AMR_unrel",
+       "HWE_SAS_unrel",
+       "HWE_AFR_unrel"
+      ],
+      "filters_defined": [
+       "PASS",
+       "LowQual",
+       "VQSRTrancheINDEL99.00to100.00+",
+       "VQSRTrancheINDEL99.00to100.00",
+       "VQSRTrancheSNP99.80to100.00+",
+       "VQSRTrancheSNP99.80to100.00"
+      ],
+      "records_scanned": 26798,
+      "scan_complete": true,
+      "variant_types": {
+       "SNV": 24788,
+       "indel": 3246,
+       "MNV": 156,
+       "spanning_deletion": 616
+      },
+      "filter_counts": {
+       "PASS": 25321,
+       "VQSRTrancheINDEL99.00to100.00": 837,
+       "VQSRTrancheSNP99.80to100.00": 640
+      },
+      "genotype_counts": {
+       "hom_ref": 25934,
+       "no_call": 20,
+       "hom_alt": 198,
+       "het": 646
+      },
+      "phased_genotypes": 0,
+      "validation_status": "PASS"
+     },
+     "normalization": {
+      "tool_version": "1.24 (pysam)+htslib-1.24",
+      "records_in": 26798,
+      "records_out": 28806,
+      "multiallelic_sites": 1472,
+      "split_records": 3480,
+      "realigned_records": 0,
+      "het_alt_sites": 17,
+      "ref_mismatches": 0,
+      "ref_mismatch_examples": [],
+      "validation_status": "WARN"
+     },
+     "qc": {
+      "ref_blocks": 0,
+      "status_counts": {
+       "PASS": 26231,
+       "FILTERED": 1545,
+       "NO_CALL": 46,
+       "UNSUPPORTED": 616,
+       "LOW_GQ": 332,
+       "ALLELE_IMBALANCE": 22,
+       "INSUFFICIENT_DEPTH": 14
+      },
+      "reason_counts": {
+       "FILTERED": 1545,
+       "NO_CALL": 46,
+       "UNSUPPORTED": 616,
+       "LOW_GQ": 503,
+       "ALLELE_IMBALANCE": 27,
+       "INSUFFICIENT_DEPTH": 49
+      },
+      "pass_variant_genotypes": 778,
+      "snv_transitions": 427,
+      "snv_transversions": 236,
+      "ti_tv": 1.809,
+      "het": 578,
+      "hom_alt": 182,
+      "het_hom_ratio": 3.176,
+      "call_rate": 0.977,
+      "qc_pass_rate": 0.9106,
+      "notes": [
+       "Ti/Tv and het/hom are computed on a few hundred kb of targeted genes; genome-wide expectations (Ti/Tv ~2.0-2.1 for WGS) do not apply directly."
+      ],
+      "validation_status": "WARN"
+     }
+    }
+   },
+   "verdicts": {
+    "CYP2C19": {
+     "ours": [
+      "*1/*17"
+     ],
+     "getrm": "*1/*17",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Rapid Metabolizer",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "getrm_detail": {
+      "raw": "*1/*17",
+      "kind": "star"
+     }
+    },
+    "CYP2C9": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Normal Metabolizer",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "getrm_detail": {
+      "raw": "*1/*1",
+      "kind": "star"
+     }
+    },
+    "VKORC1": {
+     "ours": [
+      "C/T"
+     ],
+     "getrm": "GA",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "rs9923231 C/T",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "our_evidence_source": "OBSERVED",
+     "our_evidence_meaning": "a variant record for this position",
+     "getrm_detail": {
+      "raw": "GA",
+      "kind": "variant",
+      "normalised": "C/T",
+      "rsid": "rs9923231",
+      "representations": {
+       "consensus": "NM_024006.5:c.-1639G>A",
+       "genomic": "g.31096368C>T"
+      }
+     }
+    },
+    "SLCO1B1": {
+     "ours": [
+      "*1/*15",
+      "*1/*45"
+     ],
+     "getrm": "*1/*15",
+     "verdict": "AMBIGUOUS",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Decreased Function",
+     "phenotype_resolution": "PARTIAL",
+     "compatible_diplotypes": 5,
+     "competing_outcomes": [
+      "*15/*45 -> Poor Function"
+     ],
+     "getrm_detail": {
+      "raw": "*1/*15",
+      "kind": "star"
+     },
+     "refines_consensus_in_current_definitions": null,
+     "consensus_alleles_not_in_definitions": [],
+     "genotype_only": false
+    },
+    "TPMT": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Normal Metabolizer",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "getrm_detail": {
+      "raw": "*1/*1",
+      "kind": "star"
+     }
+    },
+    "NUDT15": {
+     "ours": [
+      "*1/*6"
+     ],
+     "getrm": "*1/*6",
+     "verdict": "AGREE",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Intermediate Metabolizer",
+     "phenotype_resolution": "PARTIAL",
+     "compatible_diplotypes": 3,
+     "competing_outcomes": [
+      "*6/*13 -> Poor Metabolizer"
+     ],
+     "getrm_detail": {
+      "raw": "*1/*6",
+      "kind": "star"
+     }
+    },
+    "CYP2B6": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Normal Metabolizer",
+     "phenotype_resolution": "PARTIAL",
+     "compatible_diplotypes": 3,
+     "competing_outcomes": [
+      "*1/*4 -> Rapid Metabolizer",
+      "*4/*4 -> Ultrarapid Metabolizer"
+     ],
+     "getrm_detail": {
+      "raw": "*1/*1",
+      "kind": "star"
+     }
+    },
+    "CYP3A5": {
+     "ours": [
+      "*1/*3"
+     ],
+     "getrm": "*1/*3",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Intermediate Metabolizer",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "getrm_detail": {
+      "raw": "*1/*3",
+      "kind": "star"
+     }
+    },
+    "CYP4F2": {
+     "ours": [
+      "*3/*4"
+     ],
+     "getrm": null,
+     "verdict": "NO_TRUTH",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "*3/*4",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": []
+    }
+   }
+  },
+  {
+   "sample": "HG00276",
+   "cram": "HG00276.final.cram",
+   "steps": {},
+   "reused": true,
+   "callable": {
+    "callable_bp": 548895,
+    "regions_bp": 550526,
+    "mean_depth": 28.78,
+    "intervals": 147
+   },
+   "run": {
+    "run_id": "20261229T110649Z-cd7db2",
+    "storage_id": "HG00276",
+    "analysed_utc": "2026-12-29T11:08:46+00:00",
+    "pipeline_version": "0.1.0",
+    "inputs": {
+     "genome_build": "GRCh38",
+     "reference_fasta": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa",
+     "input_vcf": "HG00276_1kgp_raw_pgx.vcf.gz",
+     "run_id": "20261229T110649Z-cd7db2",
+     "callable_bed": "HG00276_callable.bed",
+     "pharmcat_knowledge": "v3.4.0 (41f21b7188)",
+     "pharmcat_data_version": "2026-07-13-11-40",
+     "pharmcat_jar": "3.4.0",
+     "ensembl_release": "[116]",
+     "bcftools": "1.24 (pysam)+htslib-1.24",
+     "qc_config": {
+      "profile": "default",
+      "require_pass_filter": true,
+      "min_qual": 30.0,
+      "min_depth": 10,
+      "min_genotype_quality": 20,
+      "ab_min": 0.25,
+      "ab_max": 0.75,
+      "required_metrics": [
+       "DP",
+       "GQ"
+      ],
+      "require_qual": true,
+      "missing_filter_is_unknown": true
+     }
+    },
+    "quality": {
+     "ingestion": {
+      "sample_id": "HG00276",
+      "samples_in_file": [
+       "HG00276"
+      ],
+      "genome_build": "GRCh38",
+      "build_evidence": "contig chr1 length = 248,956,422",
+      "chrom_style": "chr",
+      "is_gvcf": true,
+      "is_indexed": true,
+      "format_fields": [
+       "AB",
+       "AD",
+       "DP",
+       "GQ",
+       "GT",
+       "MIN_DP",
+       "MQ0",
+       "PGT",
+       "PID",
+       "PL",
+       "RGQ",
+       "SB"
+      ],
+      "info_fields": [
+       "DP",
+       "MQ0",
+       "AC",
+       "AF",
+       "AN",
+       "BaseQRankSum",
+       "ClippingRankSum",
+       "DS",
+       "END",
+       "FS",
+       "HaplotypeScore",
+       "InbreedingCoeff",
+       "MLEAC",
+       "MLEAF",
+       "MQ",
+       "MQRankSum",
+       "NEGATIVE_TRAIN_SITE",
+       "POSITIVE_TRAIN_SITE",
+       "QD",
+       "RAW_MQ",
+       "ReadPosRankSum",
+       "SOR",
+       "VQSLOD",
+       "VariantType",
+       "culprit",
+       "AN_EUR",
+       "AN_EAS",
+       "AN_AMR",
+       "AN_SAS",
+       "AN_AFR",
+       "AC_EUR",
+       "AC_EAS",
+       "AC_AMR",
+       "AC_SAS",
+       "AC_AFR",
+       "AC_Hom_EUR",
+       "AC_Hom_EAS",
+       "AC_Hom_AMR",
+       "AC_Hom_SAS",
+       "AC_Hom_AFR",
+       "AC_Hom",
+       "AC_Het_EUR",
+       "AC_Het_EAS",
+       "AC_Het_AMR",
+       "AC_Het_SAS",
+       "AC_Het_AFR",
+       "AC_Het",
+       "AF_EUR",
+       "AF_EAS",
+       "AF_AMR",
+       "AF_SAS",
+       "AF_AFR",
+       "HWE_EUR",
+       "HWE_EAS",
+       "HWE_AMR",
+       "HWE_SAS",
+       "HWE_AFR",
+       "HWE",
+       "ExcHet_EUR",
+       "ExcHet_EAS",
+       "ExcHet_AMR",
+       "ExcHet_SAS",
+       "ExcHet_AFR",
+       "ExcHet",
+       "ME",
+       "AN_EUR_unrel",
+       "AN_EAS_unrel",
+       "AN_AMR_unrel",
+       "AN_SAS_unrel",
+       "AN_AFR_unrel",
+       "AC_EUR_unrel",
+       "AC_EAS_unrel",
+       "AC_AMR_unrel",
+       "AC_SAS_unrel",
+       "AC_AFR_unrel",
+       "AC_Hom_EUR_unrel",
+       "AC_Hom_EAS_unrel",
+       "AC_Hom_AMR_unrel",
+       "AC_Hom_SAS_unrel",
+       "AC_Hom_AFR_unrel",
+       "AC_Het_EUR_unrel",
+       "AC_Het_EAS_unrel",
+       "AC_Het_AMR_unrel",
+       "AC_Het_SAS_unrel",
+       "AC_Het_AFR_unrel",
+       "AF_EUR_unrel",
+       "AF_EAS_unrel",
+       "AF_AMR_unrel",
+       "AF_SAS_unrel",
+       "AF_AFR_unrel",
+       "HWE_EUR_unrel",
+       "HWE_EAS_unrel",
+       "HWE_AMR_unrel",
+       "HWE_SAS_unrel",
+       "HWE_AFR_unrel"
+      ],
+      "filters_defined": [
+       "PASS",
+       "LowQual",
+       "VQSRTrancheINDEL99.00to100.00+",
+       "VQSRTrancheINDEL99.00to100.00",
+       "VQSRTrancheSNP99.80to100.00+",
+       "VQSRTrancheSNP99.80to100.00"
+      ],
+      "records_scanned": 26798,
+      "scan_complete": true,
+      "variant_types": {
+       "SNV": 24788,
+       "indel": 3246,
+       "MNV": 156,
+       "spanning_deletion": 616
+      },
+      "filter_counts": {
+       "PASS": 25321,
+       "VQSRTrancheINDEL99.00to100.00": 837,
+       "VQSRTrancheSNP99.80to100.00": 640
+      },
+      "genotype_counts": {
+       "hom_ref": 25902,
+       "het": 701,
+       "hom_alt": 181,
+       "no_call": 14
+      },
+      "phased_genotypes": 0,
+      "validation_status": "PASS"
+     },
+     "normalization": {
+      "tool_version": "1.24 (pysam)+htslib-1.24",
+      "records_in": 26798,
+      "records_out": 28806,
+      "multiallelic_sites": 1472,
+      "split_records": 3480,
+      "realigned_records": 0,
+      "het_alt_sites": 14,
+      "ref_mismatches": 0,
+      "ref_mismatch_examples": [],
+      "validation_status": "WARN"
+     },
+     "qc": {
+      "ref_blocks": 0,
+      "status_counts": {
+       "PASS": 26189,
+       "FILTERED": 1547,
+       "UNSUPPORTED": 616,
+       "ALLELE_IMBALANCE": 31,
+       "LOW_GQ": 288,
+       "NO_CALL": 27,
+       "INSUFFICIENT_DEPTH": 108
+      },
+      "reason_counts": {
+       "FILTERED": 1547,
+       "UNSUPPORTED": 616,
+       "ALLELE_IMBALANCE": 38,
+       "LOW_GQ": 489,
+       "NO_CALL": 27,
+       "INSUFFICIENT_DEPTH": 207
+      },
+      "pass_variant_genotypes": 786,
+      "snv_transitions": 438,
+      "snv_transversions": 226,
+      "ti_tv": 1.938,
+      "het": 606,
+      "hom_alt": 156,
+      "het_hom_ratio": 3.885,
+      "call_rate": 0.9777,
+      "qc_pass_rate": 0.9092,
+      "notes": [
+       "Ti/Tv and het/hom are computed on a few hundred kb of targeted genes; genome-wide expectations (Ti/Tv ~2.0-2.1 for WGS) do not apply directly."
+      ],
+      "validation_status": "WARN"
+     }
+    }
+   },
+   "verdicts": {
+    "CYP2C19": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Normal Metabolizer",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "getrm_detail": {
+      "raw": "*1/*1",
+      "kind": "star"
+     }
+    },
+    "CYP2C9": {
+     "ours": [
+      "*1/*2"
+     ],
+     "getrm": "*1/*2",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Intermediate Metabolizer",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "getrm_detail": {
+      "raw": "*1/*2",
+      "kind": "star"
+     }
+    },
+    "VKORC1": {
+     "ours": [
+      "C/T"
+     ],
+     "getrm": "GA",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "rs9923231 C/T",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "our_evidence_source": "OBSERVED",
+     "our_evidence_meaning": "a variant record for this position",
+     "getrm_detail": {
+      "raw": "GA",
+      "kind": "variant",
+      "normalised": "C/T",
+      "rsid": "rs9923231",
+      "representations": {
+       "consensus": "NM_024006.5:c.-1639G>A",
+       "genomic": "g.31096368C>T"
+      }
+     }
+    },
+    "SLCO1B1": {
+     "ours": [
+      "*1/*15",
+      "*1/*45"
+     ],
+     "getrm": "*1/*15",
+     "verdict": "AMBIGUOUS",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Decreased Function",
+     "phenotype_resolution": "PARTIAL",
+     "compatible_diplotypes": 5,
+     "competing_outcomes": [
+      "*15/*45 -> Poor Function"
+     ],
+     "getrm_detail": {
+      "raw": "*1/*15",
+      "kind": "star"
+     },
+     "refines_consensus_in_current_definitions": null,
+     "consensus_alleles_not_in_definitions": [],
+     "genotype_only": false
+    },
+    "TPMT": {
+     "ours": [
+      "*1/*16"
+     ],
+     "getrm": "*1/*16",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Intermediate Metabolizer",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "getrm_detail": {
+      "raw": "*1/*16",
+      "kind": "star"
+     }
+    },
+    "NUDT15": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": null,
+     "verdict": "NO_TRUTH",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Normal Metabolizer",
+     "phenotype_resolution": "PARTIAL",
+     "compatible_diplotypes": 6,
+     "competing_outcomes": [
+      "*1/*13 -> Intermediate Metabolizer",
+      "*13/*13 -> Poor Metabolizer"
+     ]
+    },
+    "CYP2B6": {
+     "ours": [
+      "*1/*2"
+     ],
+     "getrm": "*2/(*4)",
+     "verdict": "UNCERTAIN_TRUTH",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Normal Metabolizer",
+     "phenotype_resolution": "PARTIAL",
+     "compatible_diplotypes": 2,
+     "competing_outcomes": [
+      "*2/*4 -> Rapid Metabolizer"
+     ],
+     "getrm_detail": {
+      "raw": "*2/(*4)",
+      "kind": "star"
+     }
+    },
+    "CYP3A5": {
+     "ours": [
+      "*3/*3"
+     ],
+     "getrm": "*3/*3",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Poor Metabolizer",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "getrm_detail": {
+      "raw": "*3/*3",
+      "kind": "star"
+     }
+    },
+    "CYP4F2": {
+     "ours": [
+      "*1/*5"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "DISAGREE",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "*1/*5",
+     "phenotype_resolution": "PARTIAL",
+     "compatible_diplotypes": 2,
+     "competing_outcomes": [
+      "*5/*17 -> *5/*17"
+     ],
+     "getrm_detail": {
+      "raw": "*1/*1",
+      "kind": "star"
+     },
+     "refines_consensus_in_current_definitions": true,
+     "consensus_alleles_not_in_definitions": [],
+     "genotype_only": true
+    }
+   }
+  },
+  {
+   "sample": "NA19819",
+   "cram": "NA19819.final.cram",
+   "steps": {},
+   "reused": true,
+   "callable": {
+    "callable_bp": 549828,
+    "regions_bp": 550526,
+    "mean_depth": 32.84,
+    "intervals": 101
+   },
+   "run": {
+    "run_id": "20261229T112539Z-10b8ce",
+    "storage_id": "NA19819",
+    "analysed_utc": "2026-12-29T11:28:09+00:00",
+    "pipeline_version": "0.1.0",
+    "inputs": {
+     "genome_build": "GRCh38",
+     "reference_fasta": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa",
+     "input_vcf": "NA19819_1kgp_raw_pgx.vcf.gz",
+     "run_id": "20261229T112539Z-10b8ce",
+     "callable_bed": "NA19819_callable.bed",
+     "pharmcat_knowledge": "v3.4.0 (41f21b7188)",
+     "pharmcat_data_version": "2026-07-13-11-40",
+     "pharmcat_jar": "3.4.0",
+     "ensembl_release": "[116]",
+     "bcftools": "1.24 (pysam)+htslib-1.24",
+     "qc_config": {
+      "profile": "default",
+      "require_pass_filter": true,
+      "min_qual": 30.0,
+      "min_depth": 10,
+      "min_genotype_quality": 20,
+      "ab_min": 0.25,
+      "ab_max": 0.75,
+      "required_metrics": [
+       "DP",
+       "GQ"
+      ],
+      "require_qual": true,
+      "missing_filter_is_unknown": true
+     }
+    },
+    "quality": {
+     "ingestion": {
+      "sample_id": "NA19819",
+      "samples_in_file": [
+       "NA19819"
+      ],
+      "genome_build": "GRCh38",
+      "build_evidence": "contig chr1 length = 248,956,422",
+      "chrom_style": "chr",
+      "is_gvcf": true,
+      "is_indexed": true,
+      "format_fields": [
+       "AB",
+       "AD",
+       "DP",
+       "GQ",
+       "GT",
+       "MIN_DP",
+       "MQ0",
+       "PGT",
+       "PID",
+       "PL",
+       "RGQ",
+       "SB"
+      ],
+      "info_fields": [
+       "DP",
+       "MQ0",
+       "AC",
+       "AF",
+       "AN",
+       "BaseQRankSum",
+       "ClippingRankSum",
+       "DS",
+       "END",
+       "FS",
+       "HaplotypeScore",
+       "InbreedingCoeff",
+       "MLEAC",
+       "MLEAF",
+       "MQ",
+       "MQRankSum",
+       "NEGATIVE_TRAIN_SITE",
+       "POSITIVE_TRAIN_SITE",
+       "QD",
+       "RAW_MQ",
+       "ReadPosRankSum",
+       "SOR",
+       "VQSLOD",
+       "VariantType",
+       "culprit",
+       "AN_EUR",
+       "AN_EAS",
+       "AN_AMR",
+       "AN_SAS",
+       "AN_AFR",
+       "AC_EUR",
+       "AC_EAS",
+       "AC_AMR",
+       "AC_SAS",
+       "AC_AFR",
+       "AC_Hom_EUR",
+       "AC_Hom_EAS",
+       "AC_Hom_AMR",
+       "AC_Hom_SAS",
+       "AC_Hom_AFR",
+       "AC_Hom",
+       "AC_Het_EUR",
+       "AC_Het_EAS",
+       "AC_Het_AMR",
+       "AC_Het_SAS",
+       "AC_Het_AFR",
+       "AC_Het",
+       "AF_EUR",
+       "AF_EAS",
+       "AF_AMR",
+       "AF_SAS",
+       "AF_AFR",
+       "HWE_EUR",
+       "HWE_EAS",
+       "HWE_AMR",
+       "HWE_SAS",
+       "HWE_AFR",
+       "HWE",
+       "ExcHet_EUR",
+       "ExcHet_EAS",
+       "ExcHet_AMR",
+       "ExcHet_SAS",
+       "ExcHet_AFR",
+       "ExcHet",
+       "ME",
+       "AN_EUR_unrel",
+       "AN_EAS_unrel",
+       "AN_AMR_unrel",
+       "AN_SAS_unrel",
+       "AN_AFR_unrel",
+       "AC_EUR_unrel",
+       "AC_EAS_unrel",
+       "AC_AMR_unrel",
+       "AC_SAS_unrel",
+       "AC_AFR_unrel",
+       "AC_Hom_EUR_unrel",
+       "AC_Hom_EAS_unrel",
+       "AC_Hom_AMR_unrel",
+       "AC_Hom_SAS_unrel",
+       "AC_Hom_AFR_unrel",
+       "AC_Het_EUR_unrel",
+       "AC_Het_EAS_unrel",
+       "AC_Het_AMR_unrel",
+       "AC_Het_SAS_unrel",
+       "AC_Het_AFR_unrel",
+       "AF_EUR_unrel",
+       "AF_EAS_unrel",
+       "AF_AMR_unrel",
+       "AF_SAS_unrel",
+       "AF_AFR_unrel",
+       "HWE_EUR_unrel",
+       "HWE_EAS_unrel",
+       "HWE_AMR_unrel",
+       "HWE_SAS_unrel",
+       "HWE_AFR_unrel"
+      ],
+      "filters_defined": [
+       "PASS",
+       "LowQual",
+       "VQSRTrancheINDEL99.00to100.00+",
+       "VQSRTrancheINDEL99.00to100.00",
+       "VQSRTrancheSNP99.80to100.00+",
+       "VQSRTrancheSNP99.80to100.00"
+      ],
+      "records_scanned": 26798,
+      "scan_complete": true,
+      "variant_types": {
+       "SNV": 24788,
+       "indel": 3246,
+       "MNV": 156,
+       "spanning_deletion": 616
+      },
+      "filter_counts": {
+       "PASS": 25321,
+       "VQSRTrancheINDEL99.00to100.00": 837,
+       "VQSRTrancheSNP99.80to100.00": 640
+      },
+      "genotype_counts": {
+       "hom_ref": 25810,
+       "het": 828,
+       "hom_alt": 135,
+       "no_call": 25
+      },
+      "phased_genotypes": 0,
+      "validation_status": "PASS"
+     },
+     "normalization": {
+      "tool_version": "1.24 (pysam)+htslib-1.24",
+      "records_in": 26798,
+      "records_out": 28806,
+      "multiallelic_sites": 1472,
+      "split_records": 3480,
+      "realigned_records": 0,
+      "het_alt_sites": 10,
+      "ref_mismatches": 0,
+      "ref_mismatch_examples": [],
+      "validation_status": "WARN"
+     },
+     "qc": {
+      "ref_blocks": 0,
+      "status_counts": {
+       "PASS": 26260,
+       "FILTERED": 1541,
+       "UNSUPPORTED": 616,
+       "ALLELE_IMBALANCE": 23,
+       "LOW_GQ": 282,
+       "INSUFFICIENT_DEPTH": 43,
+       "NO_CALL": 41
+      },
+      "reason_counts": {
+       "FILTERED": 1541,
+       "UNSUPPORTED": 616,
+       "ALLELE_IMBALANCE": 29,
+       "LOW_GQ": 437,
+       "INSUFFICIENT_DEPTH": 101,
+       "NO_CALL": 41
+      },
+      "pass_variant_genotypes": 870,
+      "snv_transitions": 473,
+      "snv_transversions": 258,
+      "ti_tv": 1.833,
+      "het": 727,
+      "hom_alt": 123,
+      "het_hom_ratio": 5.911,
+      "call_rate": 0.9772,
+      "qc_pass_rate": 0.9116,
+      "notes": [
+       "Ti/Tv and het/hom are computed on a few hundred kb of targeted genes; genome-wide expectations (Ti/Tv ~2.0-2.1 for WGS) do not apply directly."
+      ],
+      "validation_status": "WARN"
+     }
+    }
+   },
+   "verdicts": {
+    "CYP2C19": {
+     "ours": [
+      "*1/*17"
+     ],
+     "getrm": "*1/*17",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Rapid Metabolizer",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "getrm_detail": {
+      "raw": "*1/*17",
+      "kind": "star"
+     }
+    },
+    "CYP2C9": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Normal Metabolizer",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "getrm_detail": {
+      "raw": "*1/*1",
+      "kind": "star"
+     }
+    },
+    "VKORC1": {
+     "ours": [
+      "C/T"
+     ],
+     "getrm": "GA",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "rs9923231 C/T",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "our_evidence_source": "OBSERVED",
+     "our_evidence_meaning": "a variant record for this position",
+     "getrm_detail": {
+      "raw": "GA",
+      "kind": "variant",
+      "normalised": "C/T",
+      "rsid": "rs9923231",
+      "representations": {
+       "consensus": "NM_024006.5:c.-1639G>A",
+       "genomic": "g.31096368C>T"
+      }
+     }
+    },
+    "SLCO1B1": {
+     "ours": [
+      "*37/*37"
+     ],
+     "getrm": "*1B/*1B",
+     "verdict": "DISAGREE",
+     "status": "CALLED",
+     "phenotype": "Normal Function",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "getrm_detail": {
+      "raw": "*1B/*1B",
+      "kind": "star"
+     },
+     "refines_consensus_in_current_definitions": null,
+     "consensus_alleles_not_in_definitions": [
+      "*1B",
+      "*1B"
+     ],
+     "genotype_only": false
+    },
+    "TPMT": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Normal Metabolizer",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "getrm_detail": {
+      "raw": "*1/*1",
+      "kind": "star"
+     }
+    },
+    "NUDT15": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": null,
+     "verdict": "NO_TRUTH",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Normal Metabolizer",
+     "phenotype_resolution": "PARTIAL",
+     "compatible_diplotypes": 6,
+     "competing_outcomes": [
+      "*1/*13 -> Intermediate Metabolizer",
+      "*13/*13 -> Poor Metabolizer"
+     ]
+    },
+    "CYP2B6": {
+     "ours": [
+      "*1/*1"
+     ],
+     "getrm": "*1/*1",
+     "verdict": "AGREE",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "Normal Metabolizer",
+     "phenotype_resolution": "PARTIAL",
+     "compatible_diplotypes": 6,
+     "competing_outcomes": [
+      "*1/*4 -> Rapid Metabolizer",
+      "*1/*12 -> Intermediate Metabolizer",
+      "*4/*4 -> Ultrarapid Metabolizer",
+      "*12/*12 -> Poor Metabolizer"
+     ],
+     "getrm_detail": {
+      "raw": "*1/*1",
+      "kind": "star"
+     }
+    },
+    "CYP3A5": {
+     "ours": [
+      "*3/*6"
+     ],
+     "getrm": "*3/*6",
+     "verdict": "AGREE",
+     "status": "CALLED",
+     "phenotype": "Poor Metabolizer",
+     "phenotype_resolution": "UNIQUE",
+     "compatible_diplotypes": 1,
+     "competing_outcomes": [],
+     "getrm_detail": {
+      "raw": "*3/*6",
+      "kind": "star"
+     }
+    },
+    "CYP4F2": {
+     "ours": [
+      "*1/*4"
+     ],
+     "getrm": "(*2)/*3",
+     "verdict": "UNCERTAIN_TRUTH",
+     "status": "CALLED_WITH_MISSING",
+     "phenotype": "*1/*4",
+     "phenotype_resolution": "PARTIAL",
+     "compatible_diplotypes": 3,
+     "competing_outcomes": [
+      "*4/*17 -> *4/*17",
+      "*2/*3 -> *2/*3"
+     ],
+     "getrm_detail": {
+      "raw": "(*2)/*3",
+      "kind": "star"
+     }
+    }
+   }
+  }
+ ]
+}

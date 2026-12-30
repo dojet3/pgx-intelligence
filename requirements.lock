@@ -17,6 +17,8 @@ charset-normalizer==3.5.3
     # via requests
 click==8.5.1
     # via uvicorn
+et-xmlfile==2.0.0
+    # via openpyxl
 fastapi==0.167.0
     # via pgx-intelligence (pyproject.toml)
 h11==0.16.0
@@ -35,6 +37,8 @@ markupsafe==3.0.4
     # via jinja2
 mdurl==0.1.2
     # via markdown-it-py
+openpyxl==3.1.5
+    # via pgx-intelligence (pyproject.toml)
 opentelemetry-api==1.46.1
     # via fastapi
 pydantic==2.14.4
